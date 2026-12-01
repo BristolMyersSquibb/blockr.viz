@@ -251,7 +251,7 @@ cards_row_hex <- function(rows, prep, data, scale_map) {
   }
   pal_for <- function(col) {
     if (is.null(col) || !col %in% names(data)) return(NULL)
-    tryCatch(dd_resolve_scales(scale_map, col, data[[col]])$color,
+    tryCatch(dd_resolve_scales(scale_map, col, data[[col]], data)$color,
              error = function(e) NULL)
   }
   inner <- pal_for(chr_state(prep$group))

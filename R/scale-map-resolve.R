@@ -58,16 +58,50 @@ dd_levels <- function(col) {
 # levels ("All Xanomeline"), which no map pins. A pool takes the colour of a
 # member (see group_pool_colour_levels()) unless the map pins the pool name,
 # and the level order is the group order.
-dd_resolve_scales <- function(map, var, column) {
+#
+# `data` is the table `column` comes from. Level colors the table carries in
+# `attr(data, "blockr_provenance")$colors` rank behind the map's fixed colors
+# and ahead of its pool (see dd_data_colors()).
+dd_resolve_scales <- function(map, var, column, data = NULL) {
   if (is.null(map) || is.null(var)) {
     return(NULL)
   }
+  dc <- dd_data_colors(data, var, column)
   reps <- group_pool_colour_levels(column)
   if (!length(reps)) {
-    return(blockr.theme::resolve_scales_col(map, var, column,
-                                            palette = dd_palette()))
+    return(dd_theme_resolve_col(map, var, column, dc))
   }
-  dd_resolve_group_scales(map, var, column, reps)
+  dd_resolve_group_scales(map, var, column, reps, dc)
+}
+
+# Level colors a table carries with it: `colors[[var]]`, else the entry of the
+# column's `blockr_source` (a picker copy reads its source's colors).
+dd_data_colors <- function(data, var, column = NULL) {
+  cols <- attr(data, "blockr_provenance", exact = TRUE)$colors
+  if (!is.list(cols) || !length(cols)) {
+    return(NULL)
+  }
+  src <- attr(column, "blockr_source", exact = TRUE)
+  out <- cols[[var]]
+  if (is.null(out) && is.character(src) && length(src) == 1L && !is.na(src)) {
+    out <- cols[[src]]
+  }
+  if (is.null(out) || !length(out) || is.null(names(out))) {
+    return(NULL)
+  }
+  out
+}
+
+# resolve_scales_col() with data colors, when the installed blockr.theme has
+# the argument; an older one resolves without them.
+dd_theme_resolve_col <- function(map, var, column, data_colors = NULL) {
+  if (!is.null(data_colors) &&
+        "data_colors" %in% names(formals(blockr.theme::resolve_scales_col))) {
+    return(blockr.theme::resolve_scales_col(
+      map, var, column, palette = dd_palette(), data_colors = data_colors
+    ))
+  }
+  blockr.theme::resolve_scales_col(map, var, column, palette = dd_palette())
 }
 
 # A channel's entries split into pins (named) and pool (unnamed). blockr.theme
@@ -81,7 +115,8 @@ dd_spec_fixed <- function(spec) {
   as.character(nm[!is.na(nm) & nzchar(nm)])
 }
 
-dd_resolve_group_scales <- function(map, var, column, reps) {
+dd_resolve_group_scales <- function(map, var, column, reps,
+                                    data_colors = NULL) {
   lv <- dd_levels(column)
   reps <- reps[names(reps) %in% lv]
   src <- attr(column, "blockr_source", exact = TRUE)
@@ -90,7 +125,7 @@ dd_resolve_group_scales <- function(map, var, column, reps) {
   # each level is answered on its own.
   ext <- unique(c(lv, unname(reps)))
   attr(ext, "blockr_source") <- src
-  res <- blockr.theme::resolve_scales_col(map, var, ext, palette = dd_palette())
+  res <- dd_theme_resolve_col(map, var, ext, data_colors)
   if (is.null(res)) {
     return(NULL)
   }
@@ -131,7 +166,7 @@ dd_scales_config <- function(map, chart_type, color, group, data) {
 
   # Resolve through provenance (picker copies), but emit the chart's column name
   # as `var`: the JS matches `scales.var` against the mapped column.
-  res <- dd_resolve_scales(map, var, data[[var]])
+  res <- dd_resolve_scales(map, var, data[[var]], data)
   if (is.null(res)) {
     return(NULL)
   }
@@ -155,7 +190,7 @@ dd_row_hex <- function(map, col, data) {
     return(NULL)
   }
 
-  pal <- dd_resolve_scales(map, col, data[[col]])$color
+  pal <- dd_resolve_scales(map, col, data[[col]], data)$color
   if (is.null(pal)) {
     return(NULL)
   }
