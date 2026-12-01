@@ -997,13 +997,12 @@ test_that("facet_scales = free hands every panel back its own axis", {
   )
 })
 
-# --- Colour-split boxplot: every box ON its slot's tick ---------------------
-# A colour-split boxplot is one series per level with each box already in
-# its own (group, level) slot. ECharts dodges series that share a category
-# axis, which pushed level 0 left of its tick and the last level right of
-# it, so each level rides its own hidden category axis over the same slots.
-# The boxes are solid, drawn by custom series (one group per box); what is
-# asserted is the geometry: every drawn box is centred on its tick.
+# --- Colour-split boxplot: levels dodged around their group's tick ---------
+# A colour-split boxplot is one series per level. The category axis holds one
+# entry per group; the boxes sit on a hidden value axis that runs along it,
+# group i at i, and a group's levels are dodged inside its band, a step
+# apart, symmetric around its tick. The boxes are solid, drawn by custom
+# series (one group per box); what is asserted is the geometry.
 
 box_geometry <- function(block_id) {
   sel <- view_sel(block_id, "chart")
@@ -1011,21 +1010,27 @@ box_geometry <- function(block_id) {
     "JSON.stringify((function() {
        var c = echarts.getInstanceByDom(document.querySelector('%s @chart@'));
        var m = c.getModel();
-       var out = { series: 0, x_axes: 0, shown_x_axes: 0, offsets: [] };
+       var out = { series: 0, axes: [], boxes: [] };
        m.eachComponent('xAxis', function(a) {
-         out.x_axes++;
-         if (a.get('show') !== false) out.shown_x_axes++;
+         out.axes.push({ type: a.get('type'), shown: a.get('show') !== false,
+                         n: (a.get('data') || []).length });
        });
        m.eachSeries(function(s) {
          if (s.subType !== 'custom') return;
-         out.series++;
+         var li = out.series++;
          var d = s.getData();
          for (var k = 0; k < d.count(); k++) {
            var g = d.getItemGraphicEl(k);
            if (!g) continue;
            var r = g.getBoundingRect();
-           var cx = r.x + r.width / 2;
-           out.offsets.push(cx - c.convertToPixel({xAxisIndex: 0}, k));
+           var pos = d.get(d.mapDimension('x'), k);
+           var grp = Math.round(pos);
+           out.boxes.push({
+             level: li, group: grp,
+             cx: r.x + r.width / 2,
+             tick: c.convertToPixel({ xAxisIndex: 0 }, grp),
+             at: c.convertToPixel({ xAxisIndex: 1 }, pos)
+           });
          }
        });
        return out;
@@ -1033,19 +1038,37 @@ box_geometry <- function(block_id) {
   )), simplifyVector = TRUE)
 }
 
-test_that("a colour-split boxplot centres every box on its own slot", {
+test_that("a colour-split boxplot dodges each group's levels around its tick", {
   skip_if_no_app()
   chart_settle("chart_box_split")
 
   geo <- box_geometry("chart_box_split")
   # One series per product level: the legend band toggles by series name.
   expect_equal(geo$series, 2L)
-  # ...each on its own category axis, only the first of them drawn.
-  expect_equal(geo$x_axes, 2L)
-  expect_equal(geo$shown_x_axes, 1L)
-  # Six (region, product) slots; each box within a pixel of its tick.
-  expect_length(geo$offsets, 6L)
-  expect_lt(max(abs(geo$offsets)), 1)
+  # A shown category axis with one entry per region, and the hidden value
+  # axis the boxes are placed on.
+  expect_equal(geo$axes$type, c("category", "value"))
+  expect_equal(geo$axes$shown, c(TRUE, FALSE))
+  expect_equal(geo$axes$n[1], 4L)
+
+  b <- geo$boxes
+  b$offset <- b$cx - b$tick
+  # Six (region, product) boxes, each drawn where the hidden axis puts it.
+  expect_equal(nrow(b), 6L)
+  expect_lt(max(abs(b$cx - b$at)), 1)
+  # Two regions hold both products: the levels sit symmetric around the
+  # region's tick, level 0 left, a step apart, the same step in both. The
+  # other two hold one product, drawn on the tick.
+  n <- table(b$group)
+  expect_equal(sort(as.vector(n)), c(1L, 1L, 2L, 2L))
+  pair <- b[b$group %in% names(n)[n == 2], ]
+  for (g in unique(pair$group)) {
+    o <- pair$offset[pair$group == g][order(pair$level[pair$group == g])]
+    expect_lt(abs(sum(o)), 1)
+    expect_lt(o[1], -1)
+  }
+  expect_lt(diff(range(abs(pair$offset))), 1)
+  expect_lt(max(abs(b$offset[b$group %in% names(n)[n == 1]])), 1)
 })
 
 # --- Many-category axis: the thinning has to be visible ---------------------
