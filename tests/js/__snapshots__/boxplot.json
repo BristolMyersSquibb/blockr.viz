@@ -77,33 +77,41 @@
        "top": 30,
        "bottom": 46
       },
-      "xAxis": {
-       "type": "category",
-       "data": [
-        "Baseline",
-        "Week 2",
-        "Week 4",
-        "Week 8",
-        "Week 12"
-       ],
-       "axisLabel": {
-        "color": "#6b7280",
-        "fontSize": 12,
-        "interval": 0,
-        "lineHeight": 15,
-        "rotate": 0,
-        "__wrapAt": 0,
-        "__lines": 1
-       },
-       "axisLine": {
-        "lineStyle": {
-         "color": "#d1d5db"
+      "xAxis": [
+       {
+        "type": "category",
+        "data": [
+         "Baseline",
+         "Week 2",
+         "Week 4",
+         "Week 8",
+         "Week 12"
+        ],
+        "axisLabel": {
+         "color": "#6b7280",
+         "fontSize": 12,
+         "interval": 0,
+         "lineHeight": 15,
+         "rotate": 0,
+         "__wrapAt": 0,
+         "__lines": 1
+        },
+        "axisLine": {
+         "lineStyle": {
+          "color": "#d1d5db"
+         }
+        },
+        "axisTick": {
+         "show": false
         }
        },
-       "axisTick": {
-        "show": false
+       {
+        "type": "value",
+        "show": false,
+        "min": -0.5,
+        "max": 4.5
        }
-      },
+      ],
       "yAxis": {
        "type": "value",
        "name": "Analysis Value",
@@ -120,7 +128,8 @@
        "axisLine": {
         "lineStyle": {
          "color": "#d1d5db"
-        }
+        },
+        "onZero": false
        },
        "splitLine": {
         "lineStyle": {
@@ -211,6 +220,7 @@
          "color": "#0072B2",
          "cursor": "pointer"
         },
+        "xAxisIndex": 1,
         "emphasis": {
          "disabled": true,
          "scale": false

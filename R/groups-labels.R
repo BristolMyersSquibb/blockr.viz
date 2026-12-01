@@ -11,7 +11,7 @@ groups_color_groups <- function(summaries, data, drawn, scale_map) {
     lv <- groups_color_levels(data[[cc]], drawn)
     if (length(lv) < 2L) return(NULL)
     list(column = cc, title = groups_col_name(data, cc), levels = lv,
-         palette = groups_level_colors(scale_map, cc, lv, data[[cc]]))
+         palette = groups_level_colors(scale_map, cc, lv, data[[cc]], data))
   }))
   # A custom column's split colours its marks as a colour mapping does, but
   # groups_custom_setup() sets only `.color`, so it is read here, with the
@@ -23,7 +23,7 @@ groups_color_groups <- function(summaries, data, drawn, scale_map) {
     if (cc %in% vapply(color_groups, function(g) g$column, "")) next
     color_groups[[length(color_groups) + 1L]] <- list(
       column = cc, title = groups_col_name(data, cc), levels = lv,
-      palette = groups_level_colors(scale_map, cc, lv, data[[cc]])
+      palette = groups_level_colors(scale_map, cc, lv, data[[cc]], data)
     )
   }
   # A swimlane's event shapes: one group per shape column, drawn in ink.
@@ -77,7 +77,8 @@ groups_color_groups <- function(summaries, data, drawn, scale_map) {
       column = s$.fill,
       title = paste("Worst", groups_col_name(data, s$.fill)),
       levels = lv,
-      palette = groups_tile_colors(scale_map, s$.fill, lv, data[[s$.fill]])
+      palette = groups_tile_colors(scale_map, s$.fill, lv, data[[s$.fill]],
+                                   data)
     )
   }
   color_groups

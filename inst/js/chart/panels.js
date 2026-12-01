@@ -126,31 +126,26 @@
     }
   };
 
-  /** In a grid, which axis carries the value and how each axis is shared:
-   * the value axis within a row ("free_y", "free") or across all panels
-   * ("fixed"); the other axis within a column ("free") or across all. The
-   * value runs along x on horizontal bars and on a gantt. Null outside a grid.
+  /** In a grid, how each axis is shared: x down a column when free ("free_x", "free"), y along
+   * a row when free ("free_y", "free"), else across all panels. A free category axis lists each
+   * panel's own categories (model), so its title shows on every panel. Null outside a grid.
    * @param {ChartSettings} cfg
-   * @returns {{ valueKey: string, otherKey: string, valueBy: 'row' | 'all', otherBy: 'col' | 'all' } | null} */
+   * @returns {{ xBy: 'col' | 'all', yBy: 'row' | 'all', xOwn: boolean, yOwn: boolean } | null} */
   const share = (cfg) => {
     if (!cfg.facet_grid) return null;
-    const valueOnX = cfg.type === 'gantt' ||
-      (NS.familyOf(cfg.type) === 'aggregated' && cfg.orientation === 'horizontal');
-    return {
-      valueKey: valueOnX ? 'xAxis' : 'yAxis',
-      otherKey: valueOnX ? 'yAxis' : 'xAxis',
-      valueBy: cfg.facet_scales === 'fixed' ? 'all' : 'row',
-      otherBy: cfg.facet_scales === 'free' ? 'col' : 'all'
-    };
+    const free = NS.facetFree(cfg);
+    const cat = NS.freeCategories(cfg) ? NS.categoryAxis(cfg) : null;
+    return { xBy: free.x ? 'col' : 'all', yBy: free.y ? 'row' : 'all',
+             xOwn: cat === 'x', yOwn: cat === 'y' };
   };
 
   // One numeric domain across the panels ("fixed"), read back off what each drew.
   // In a grid see share(). A shared value axis lands on a nice step.
   /** @param {ChartView} view */
   const harmonise = (view) => {
-    const mode = NS.facetScales(view.settings);
+    const free = NS.facetFree(view.settings);
     const gs = share(view.settings);
-    if (mode === 'free' && !gs) return;
+    if (free.x && free.y && !gs) return;
     const slots = view._slots.filter((s) => s && s.chart);
     if (slots.length < 2) return;
     /** @param {string} key @param {ChartSlot[]} group */
@@ -182,12 +177,12 @@
       for (const s of group) s.chart.setOption({ [key]: [patch] }, { lazyUpdate: true });
     };
     if (!gs) {
-      shareAxis('xAxis', slots);
-      if (mode === 'fixed') shareAxis('yAxis', slots);
+      if (!free.x) shareAxis('xAxis', slots);
+      if (!free.y) shareAxis('yAxis', slots);
       return;
     }
-    for (const g of groups(slots, gs.valueBy)) shareAxis(gs.valueKey, g);
-    for (const g of groups(slots, gs.otherBy)) shareAxis(gs.otherKey, g);
+    for (const g of groups(slots, gs.xBy)) shareAxis('xAxis', g);
+    for (const g of groups(slots, gs.yBy)) shareAxis('yAxis', g);
   };
 
   /** The slots by grid row, by grid column, or all in one group.
@@ -214,8 +209,8 @@
     const slots = view._slots.filter((s) => s && s.chart);
     for (const s of slots) s.innerTitles = null;
     if (!gs) return;
-    const yAlongRow = gs.valueKey === 'yAxis' || gs.otherBy === 'all';
-    const xAlongCol = gs.otherKey === 'xAxis' || gs.valueBy === 'all';
+    const yAlongRow = !gs.yOwn;
+    const xAlongCol = !gs.xOwn;
     /** @type {Map<any, number>} */ const firstCol = new Map();
     /** @type {Map<any, number>} */ const lastRow = new Map();
     for (const s of slots) {

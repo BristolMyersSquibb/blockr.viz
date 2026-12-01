@@ -61,12 +61,16 @@ dd_levels <- function(col) {
 #
 # `data` is the table `column` comes from. Level colors the table carries in
 # `attr(data, "blockr_provenance")$colors` rank behind the map's fixed colors
-# and ahead of its pool (see dd_data_colors()).
+# and ahead of its pool (see dd_data_colors()). They apply on a board without
+# a map too; NULL only when there is neither.
 dd_resolve_scales <- function(map, var, column, data = NULL) {
-  if (is.null(map) || is.null(var)) {
+  if (is.null(var)) {
     return(NULL)
   }
   dc <- dd_data_colors(data, var, column)
+  if (is.null(map) && is.null(dc)) {
+    return(NULL)
+  }
   reps <- group_pool_colour_levels(column)
   if (!length(reps)) {
     return(dd_theme_resolve_col(map, var, column, dc))
@@ -90,6 +94,18 @@ dd_data_colors <- function(data, var, column = NULL) {
     return(NULL)
   }
   out
+}
+
+# resolve_scales() with data colors, when the installed blockr.theme has the
+# argument; an older one resolves without them.
+dd_theme_resolve <- function(map, var, levels, data_colors = NULL) {
+  if (!is.null(data_colors) &&
+        "data_colors" %in% names(formals(blockr.theme::resolve_scales))) {
+    return(blockr.theme::resolve_scales(
+      map, var, levels, data_colors = data_colors
+    ))
+  }
+  blockr.theme::resolve_scales(map, var, levels)
 }
 
 # resolve_scales_col() with data colors, when the installed blockr.theme has
@@ -155,8 +171,7 @@ dd_resolve_group_scales <- function(map, var, column, reps,
 dd_scales_config <- function(map, chart_type, color, group, data) {
   var <- dd_colored_var(chart_type, color, group)
 
-  if (is.null(map) || is.null(var) || !is.data.frame(data) ||
-        !var %in% names(data)) {
+  if (is.null(var) || !is.data.frame(data) || !var %in% names(data)) {
     return(NULL)
   }
 
@@ -178,11 +193,10 @@ dd_scales_config <- function(map, chart_type, color, group, data) {
 # (e.g. SEX: F = teal, M = orange): the chart's colors, via the same resolver.
 # This is separate from the numeric `cell_color` heatmap (sequential or
 # diverging over the body cells): the swatch rides the categorical column and
-# the heatmap owns the numeric body, so both coexist. NULL without a map, a
-# binding for `col` in it, or blockr.theme.
+# the heatmap owns the numeric body, so both coexist. NULL without a binding
+# for `col` or colors for it carried by the data, or without blockr.theme.
 dd_row_hex <- function(map, col, data) {
-  if (is.null(map) || is.null(col) || !is.data.frame(data) ||
-        !col %in% names(data)) {
+  if (is.null(col) || !is.data.frame(data) || !col %in% names(data)) {
     return(NULL)
   }
 

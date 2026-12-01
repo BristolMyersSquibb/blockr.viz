@@ -3,8 +3,12 @@
  * Chart block: the boxplot and point range options. The model has already
  * summarised each slot (a group, or group and colour level); this draws a box
  * or a centre dot on an interval per slot. A colour split gives each level
- * its own series, and a split boxplot its own hidden category axis on which
- * it draws only its own slots.
+ * its own series.
+ *
+ * The category axis holds one entry per group. The marks sit on a hidden value
+ * axis that runs along it, group i at i: a split dodges its levels inside the
+ * group's band, side by side, with the gap between groups wider than the gap
+ * between levels.
  */
 (function () {
   'use strict';
@@ -14,7 +18,8 @@
   const option = /** @type {any} */ (NS.option = NS.option || {});
 
   /** The interval of a point range or an error bar as a custom series: a 1.5px line from lo to
-   * hi without caps, as the box's whiskers. `encode` maps both ends to the value axis. @param {any} name @param {any[]} pts [slot, lo, hi] each
+   * hi without caps, as the box's whiskers. `encode` maps both ends to the value axis. @param {any} name @param {any[]} pts [slot, lo, hi]
+   * each, or a datum `{ value: [slot, lo, hi], name }`
    * @param {string} clr @param {boolean} horizontal */
   const whiskerSeries = (name, pts, clr, horizontal) => ({
     type: 'custom',
@@ -38,6 +43,38 @@
     }
   });
 
+  // A split's levels fill this share of their group's band, and a box this
+  // share of its level's place in it.
+  const DODGE_SPAN = 0.75;
+  const BOX_FILL = 0.8;
+  // The bounds of ECharts' boxWidth default.
+  const BOX_MIN = 7, BOX_MAX = 50;
+
+  /** Where each slot sits on the position axis, and how wide a box is there, both in groups.
+   * Group i is centred at i. A split puts a group's slots side by side around it, a step apart;
+   * every group takes the step of the group with the most levels, so boxes are one width.
+   * `bandPx`, the pixels a group gets, caps the step so a box at its widest keeps its gap.
+   * @param {any[]} slots @param {boolean} split @param {number} bandPx
+   * @returns {{ groups: string[], pos: number[], width: number }} */
+  const slotLayout = (slots, split, bandPx) => {
+    /** @type {Map<string, any[]>} */
+    const byGroup = new Map();
+    for (const s of slots) {
+      if (!byGroup.has(s.group)) byGroup.set(s.group, []);
+      /** @type {any[]} */ (byGroup.get(s.group)).push(s);
+    }
+    const groups = [...byGroup.keys()];
+    if (!split) return { groups, pos: slots.map((s) => groups.indexOf(s.group)), width: 0.5 };
+    const most = Math.max(1, ...[...byGroup.values()].map((l) => l.length));
+    const cap = bandPx > 0 ? BOX_MAX / BOX_FILL / bandPx : Infinity;
+    const step = Math.min(DODGE_SPAN / most, cap);
+    const pos = slots.map((s) => {
+      const peers = /** @type {any[]} */ (byGroup.get(s.group));
+      return groups.indexOf(s.group) + (peers.indexOf(s) - (peers.length - 1) / 2) * step;
+    });
+    return { groups, pos, width: step * BOX_FILL };
+  };
+
   /** What every part of a distribution's option reads.
    * @param {any} m @param {any} panel @param {any} look @param {number} plotW
    */
@@ -51,46 +88,52 @@
     const hexFor = (/** @type {string} */ lv, /** @type {number} */ i) =>
       (scale && scale.color && scale.color[lv]) || NS.paletteAt(palette, i);
     const slots = panel.slots;
+    const vertical = cfg.orientation !== 'horizontal';
+    // The plot's extent along the categories (the grid margins of distribution()).
+    const alongPx = vertical ? (plotW ? plotW - 65 : 0)
+      : Math.min(NS.PANEL_H_CAP, slots.length * 28);
+    const groupCount = new Set(slots.map((/** @type {any} */ s) => s.group)).size;
+    const layout = slotLayout(slots, split, alongPx / Math.max(1, groupCount));
     /** One entry per series level: its name (split only) and colour. */
     const levelInfo = (split ? m.levels : ['__all__']).map(
       (/** @type {string} */ lv, /** @type {number} */ li) =>
         ({ lv, li, name: split ? lv : undefined, hex: split ? hexFor(lv, li) : palette[0] }));
     return {
-      m, look, cfg, ink: look.ink, plotW, P, isBox, split, hexFor, slots, levelInfo,
+      m, panel, look, cfg, ink: look.ink, plotW, P, isBox, split, hexFor, slots, levelInfo,
+      pos: layout.pos, boxWidth: layout.width, groups: layout.groups,
       SEP: NS.model.BOX_CAT_SEP,
       // A category's printed text (NS.displayOf()); the slots stay keyed by the value.
       shown: NS.displayOf(look.derived, cfg.category) || ((/** @type {any} */ v) => String(v)),
-      vertical: cfg.orientation !== 'horizontal',
+      vertical,
       bodyMeta: NS.agg.statMeta(cfg.summary || (isBox ? 'median_q1_q3' : 'mean_se')),
       whiskMeta: NS.agg.statMeta(cfg.whiskers || 'tukey'),
       levels: m.levels,
+      // Each slot's key: its group, or group and level.
       cats: slots.map((/** @type {any} */ s) => s.cat),
       axisOn: NS.countOn(cfg, 'axis')
     };
   };
 
-  /** The slots of a level that drew a body, with their category position. @param {any} k
+  /** The slots of a level that drew a body, with their slot index. @param {any} k
    * @param {string} lv @returns {Array<{ s: any, ci: number }>} */
   const drawnSlots = (k, lv) => k.slots
     .map((/** @type {any} */ s, /** @type {number} */ ci) => ({ s, ci }))
     .filter((/** @type {any} */ e) => e.s.level === lv && e.s.body);
 
-  // One datum per category, so the datum index is the category index. An empty slot is NaNs.
-  const emptyBox = (/** @type {number} */ ci) => ({ value: [ci, NaN, NaN, NaN, NaN, NaN], n: 0 });
-
   /** The box of one slot: a solid body in the level's colour, the median cut out of it in the
    * surface colour, whiskers without caps. ECharts' own boxplot draws body outline, whiskers and
    * median in one colour, so a solid body would hide the median; this draws the parts apart.
-   * The datum is [category, whisker lo, body lo, centre, body hi, whisker hi]. @param {string} clr
-   * @param {string} cut @param {boolean} horizontal */
-  const boxRender = (clr, cut, horizontal) => (/** @type {any} */ params, /** @type {any} */ api) => {
+   * The datum is [position, whisker lo, body lo, centre, body hi, whisker hi]; the box is `width`
+   * wide on the position axis, in pixels within [BOX_MIN, BOX_MAX] (a split's narrower boxes go
+   * down to 2). @param {string} clr @param {string} cut @param {boolean} horizontal
+   * @param {number} width @param {boolean} split */
+  const boxRender = (clr, cut, horizontal, width, split) => (/** @type {any} */ params, /** @type {any} */ api) => {
     const ci = api.value(0);
     const v = [1, 2, 3, 4, 5].map((i) => api.value(i));
     if (v.some((x) => !Number.isFinite(x))) return null;
     const at = (/** @type {number} */ x) => horizontal ? api.coord([x, ci]) : api.coord([ci, x]);
-    const band = horizontal ? api.size([0, 1])[1] : api.size([1, 0])[0];
-    // The bounds of ECharts' boxWidth default, [7, 50].
-    const half = Math.max(7, Math.min(50, band * 0.5)) / 2;
+    const px = horizontal ? api.size([0, width])[1] : api.size([width, 0])[0];
+    const half = Math.max(split ? 2 : BOX_MIN, Math.min(BOX_MAX, px)) / 2;
     const st = api.style ? api.style() : null;
     const opacity = st && st.opacity != null ? st.opacity : 1;
     const [wLo, bLo, mid, bHi, wHi] = v.map(at);
@@ -122,29 +165,28 @@
     };
   };
 
-  /** One box series per level, a custom series (see boxRender). @param {any} k */
+  /** One box series per level, a custom series (see boxRender), a datum per drawn slot named by
+   * the slot's key. @param {any} k */
   const distBoxSeries = (k) => k.levelInfo.map((/** @type {any} */ { lv, li, name, hex }) => ({
     type: 'custom', name, id: '__box_' + li,
-    data: k.slots.map((/** @type {any} */ s, /** @type {number} */ ci) => (s.level === lv && s.body)
-      ? { value: [ci, s.whisker.lo, s.body.lo, s.body.center, s.body.hi, s.whisker.hi], n: s.n,
-          name: s.cat }
-      : emptyBox(ci)),
+    data: drawnSlots(k, lv).map(({ s, ci }) => ({
+      value: [k.pos[ci], s.whisker.lo, s.body.lo, s.body.center, s.body.hi, s.whisker.hi], n: s.n,
+      name: s.cat })),
     encode: k.vertical ? { x: 0, y: [1, 2, 3, 4, 5] } : { y: 0, x: [1, 2, 3, 4, 5] },
-    renderItem: boxRender(hex, k.ink.surface, !k.vertical),
-    ...(k.split ? (k.vertical ? { xAxisIndex: li } : { yAxisIndex: li }) : {}),
+    renderItem: boxRender(hex, k.ink.surface, !k.vertical, k.boxWidth, k.split),
     itemStyle: { color: hex }
   }));
 
   /** Per level: a silent interval under a clickable centre dot, and a line through the centres with
    * connect_centers, all under the level's name. @param {any} k */
   const distRangeSeries = (k) => {
-    const { cfg, cats, vertical } = k;
+    const { cfg, cats, vertical, pos } = k;
     /** @type {any[]} */
     const series = [];
     for (const { lv, name, hex } of k.levelInfo) {
       const drawn = drawnSlots(k, lv);
       const centers = drawn.map(({ s: { body: b, n }, ci }) => ({
-        value: vertical ? [ci, b.center] : [b.center, ci], name: cats[ci],
+        value: vertical ? [pos[ci], b.center] : [b.center, pos[ci]], name: cats[ci],
         center: b.center, n, lo: b.lo, hi: b.hi }));
       if (cfg.connect_centers === true && centers.length > 1) {
         series.push({
@@ -155,8 +197,8 @@
         });
       }
       if (drawn.length) {
-        series.push(whiskerSeries(name, drawn.map(({ s, ci }) => [ci, s.body.lo, s.body.hi]),
-                                  hex, !vertical));
+        series.push(whiskerSeries(name, drawn.map(({ s, ci }) =>
+          ({ value: [pos[ci], s.body.lo, s.body.hi], name: cats[ci] })), hex, !vertical));
       }
       series.push({
         // The dot is ringed in the surface colour, as the box's median is cut out of it, and
@@ -178,7 +220,7 @@
     const marks = [];
     for (const { lv, li } of k.levelInfo) {
       const at = drawnSlots(k, lv).map(({ s, ci }) =>
-        vertical ? [ci, s.body.center] : [s.body.center, ci]);
+        vertical ? [k.pos[ci], s.body.center] : [s.body.center, k.pos[ci]]);
       const c = NS.cloudCentre(at);
       if (!c) continue;
       const mark = NS.nameMark('__legend_' + li, lv, c, vertical ? 'top' : 'right', ink,
@@ -191,14 +233,16 @@
 
   /** Outliers on their box's centre line, silent so the box keeps the click. @param {any} k */
   const distOutlierSeries = (k) => {
-    const { cfg, isBox, slots, vertical } = k;
+    const { cfg, isBox, slots, vertical, pos } = k;
     if (!(isBox && cfg.box_points === 'outliers')) return [];
     return k.levelInfo.map((/** @type {any} */ { lv, name, hex }) => {
-      /** @type {[number, number][]} */
+      /** @type {Array<{ value: [number, number], name: string }>} */
       const pts = [];
       slots.forEach((/** @type {any} */ s, /** @type {number} */ ci) => {
         if (s.level !== lv) return;
-        for (const v of s.outliers) pts.push(vertical ? [ci, v] : [v, ci]);
+        for (const v of s.outliers) {
+          pts.push({ value: vertical ? [pos[ci], v] : [v, pos[ci]], name: s.cat });
+        }
       });
       return {
         type: 'scatter', name, data: pts, silent: true,
@@ -208,23 +252,28 @@
     }).filter((/** @type {any} */ s) => s.data.length > 0);
   };
 
-  /** The slots' category labels, gutter, x-label fit and formatter.
+  /** The groups' category labels, gutter, x-label fit and formatter. With show_n on the axis a
+   * group's label carries its count: the slot's, or on a split the panel's count over the group's
+   * levels (`axisCounts`, distinct ids with an `id`), else the sum of its slots'.
    * @param {any} k
    */
   const distCategories = (k) => {
-    const { look, plotW, SEP, split, slots, cats, axisOn, vertical, shown } = k;
+    const { look, plotW, split, slots, groups, axisOn, vertical, shown, panel } = k;
     /** @type {Map<string, string> | null} */
     const catLabelMap = axisOn ? new Map() : null;
     if (catLabelMap) {
-      for (const s of slots) catLabelMap.set(s.cat, shown(s.group) + ' (' + s.count + ')');
+      /** @type {Map<string, number>} */
+      const sums = new Map();
+      for (const s of slots) sums.set(s.group, (sums.get(s.group) || 0) + s.count);
+      const counts = split && panel.axisCounts && k.cfg.id ? panel.axisCounts : sums;
+      for (const g of groups) catLabelMap.set(g, shown(g) + ' (' + (counts.get(g) ?? 0) + ')');
     }
-    const short = (/** @type {string} */ v) => shown(String(v).split(SEP)[0]);
-    const catLabels = cats.map((/** @type {string} */ c) => catLabelMap
-      ? /** @type {string} */ (catLabelMap.get(c)) : short(c));
-    const plain = cats.every((/** @type {string} */ c, /** @type {number} */ i) => catLabels[i] === c);
+    const catLabels = groups.map((/** @type {string} */ g) => catLabelMap
+      ? /** @type {string} */ (catLabelMap.get(g)) : shown(g));
+    const plain = groups.every((/** @type {string} */ g, /** @type {number} */ i) => catLabels[i] === g);
     const catFmt = catLabelMap
-      ? (/** @type {string} */ v) => catLabelMap.get(v) || short(v)
-      : (plain ? null : short);
+      ? (/** @type {string} */ v) => catLabelMap.get(v) || shown(v)
+      : (plain ? null : shown);
     const fit = vertical ? option.barMarkParts.fitXLabels(catLabels, plotW, look, catFmt) : null;
     return { catLabels, gut: NS.axes.yGutter(catLabels, look.measure), catFmt,
              xlab: fit && fit.xlab, xFit: fit ? fit.xFit : undefined };
@@ -279,10 +328,11 @@
     return split ? splitTooltipFmt : pointTooltipFmt;
   };
 
-  /** The value axis and the category axis (one per level on a split boxplot). @param {any} k
-   * @param {any} cat the result of `distCategories` */
+  /** The value axis, and along the categories the visible category axis (one entry per group)
+   * with the hidden position axis the marks sit on, group i at i (slotLayout()).
+   * @param {any} k @param {any} cat the result of `distCategories` */
   const distAxes = (k, cat) => {
-    const { cfg, ink, P, isBox, split, cats, vertical, levelInfo } = k;
+    const { cfg, ink, P, groups, vertical } = k;
     // The value axis fits the data rather than holding zero.
     const valAxis = {
       ...NS.axes.valueAxis(ink, 'value', NS.unitTitle(P.title(cfg.measure), cfg),
@@ -290,13 +340,13 @@
                                                  grid: vertical ? 'dashed' : undefined }),
       scale: true
     };
-    const catAxis = NS.axes.categoryAxis(cats, ink,
+    // Off the position axis's zero, which is the first group's centre.
+    valAxis.axisLine = { ...valAxis.axisLine, onZero: false };
+    const catAxis = NS.axes.categoryAxis(groups, ink,
       { xlab: cat.xlab, display: cat.catFmt, gut: cat.gut, ticks: true });
-    const catAxes = (isBox && split)
-      ? levelInfo.map((/** @type {any} */ _, /** @type {number} */ i) =>
-          (i === 0 ? catAxis : { ...catAxis, show: false }))
-      : catAxis;
-    return { valAxis, catAxes };
+    const posAxis = { type: 'value', show: false, min: -0.5, max: groups.length - 0.5,
+                      ...(catAxis.inverse ? { inverse: true } : {}) };
+    return { valAxis, catAxes: [catAxis, posAxis] };
   };
 
   /**
@@ -305,7 +355,7 @@
   const distribution = (m, panel, look, plotW) => {
     if (m.noValue) return null;
     const k = distributionContext(m, panel, look, plotW);
-    const { cfg, ink, P, isBox, split, levels, cats, vertical } = k;
+    const { cfg, ink, P, isBox, split, levels, cats, groups, vertical } = k;
     const series = isBox ? distBoxSeries(k) : distRangeSeries(k);
     if (!isBox && split && NS.legendPlan(m, cfg).marks === 'centroid') {
       series.push(...distCentroidMarks(k));
@@ -316,13 +366,15 @@
     const bottomBase = 46 + (xlab ? xlab.bottom : 0);
     const { valAxis, catAxes } = distAxes(k, cat);
     NS.axes.addValueLines(series, valAxis, !vertical, false, cfg.value_lines, ink);
+    const onPos = vertical ? { xAxisIndex: 1 } : { yAxisIndex: 1 };
+    const allSeries = [...series, ...pointSeries].map((s) => ({ ...s, ...onPos }));
     return {
       xFit: cat.xFit,
       // Horizontal: one 28 px row per drawn slot, capped.
       panelH: vertical ? NS.panelH(cfg, 350) + (xlab ? xlab.bottom : 0)
         : 30 + Math.min(NS.PANEL_H_CAP, cats.length * 28) + bottomBase,
-      labelNote: (!vertical && cats.length * 28 > NS.PANEL_H_CAP)
-        ? NS.axes.thinnedLabelNote(NS.PANEL_H_CAP, cats.length, P.title(cfg.category)) : null,
+      labelNote: (!vertical && groups.length * 28 > NS.PANEL_H_CAP)
+        ? NS.axes.thinnedLabelNote(NS.PANEL_H_CAP, groups.length, P.title(cfg.category)) : null,
       option: {
         ...P.base,
         tooltip: { trigger: 'item', confine: true, formatter: distTooltip(k) },
@@ -332,7 +384,7 @@
           : { left: gut.gridLeft, right: 5, top: 30, bottom: bottomBase },
         xAxis: vertical ? catAxes : valAxis,
         yAxis: vertical ? valAxis : catAxes,
-        series: [...series, ...pointSeries]
+        series: allSeries
       }
     };
   };
