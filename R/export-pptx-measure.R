@@ -253,9 +253,21 @@ ft_cell_text <- function(p, j) {
 
 # Width in inches of each string, with bold weight unless `weight` says
 # otherwise.
+#
+# On macOS a family that is not installed can match a font file freetype
+# cannot open (bold Calibri matches PingFangUI.ttc), and Helvetica.ttc
+# refuses sizes below 8pt. The width then comes from the generic sans at
+# 12pt, scaled to `size`.
 ft_string_width <- function(x, font, size, weight = "bold") {
-  systemfonts::string_width(x, family = font, size = size, weight = weight,
-                            res = 72) / 72
+  width <- function(family, size) {
+    systemfonts::string_width(x, family = family, size = size,
+                              weight = weight, res = 72)
+  }
+  w <- tryCatch(width(font, size), error = function(e) NULL)
+  if (is.null(w)) {
+    w <- width("sans", 12) * size / 12
+  }
+  w / 72
 }
 
 # Lines a string takes at a given width, wrapping greedily on whitespace and
