@@ -7,8 +7,11 @@
 # the levels stand in for it. A column that names its own colours (attribute
 # `blockr_colors`, a named vector) keeps them for the levels it names: a block
 # that builds the frame (a swimmer's response and drug colours) decides them.
+# `data` is the table `column` comes from, for the level colours it carries in
+# its provenance (dd_data_colors()).
 #' @noRd
-groups_level_colors <- function(map, col, levels, column = NULL) {
+groups_level_colors <- function(map, col, levels, column = NULL,
+                                data = NULL) {
   levels <- as.character(levels)
   if (!length(levels)) {
     return(character())
@@ -18,11 +21,10 @@ groups_level_colors <- function(map, col, levels, column = NULL) {
   own <- if (length(col)) attr(column, "blockr_colors", exact = TRUE)
   if (length(own) && all(levels %in% names(own))) {
     out <- stats::setNames(unname(own[levels]), levels)
-    return(groups_theme_keyed(out, map, column))
+    return(groups_theme_keyed(out, map, column, data))
   }
-  if (!is.null(map) && !is.null(col) &&
-        has_blockr_theme()) {
-    res <- dd_resolve_scales(map, col, column %||% levels)
+  if (!is.null(col) && has_blockr_theme()) {
+    res <- dd_resolve_scales(map, col, column %||% levels, data)
     pal <- res$color
     if (!is.null(pal) && all(levels %in% names(pal))) {
       out <- stats::setNames(unname(pal[levels]), levels)
@@ -251,28 +253,34 @@ groups_group_label <- function(data, group, parent) {
 # the board's scale map sets for that variable and value wins over the
 # column's own: a pinned value, or any value of a binding with its own pool.
 # The board palette alone does not count, so an unpinned level keeps the
-# block's colour. A level with several keys takes the first that resolves.
+# block's colour. A colour the table `data` carries for that variable and
+# value (dd_data_colors()) counts as well, behind a pinned one. A level with
+# several keys takes the first that resolves.
 #' @noRd
-groups_theme_keyed <- function(out, map, column) {
+groups_theme_keyed <- function(out, map, column, data = NULL) {
   keys <- attr(column, "blockr_scale_keys", exact = TRUE)
-  if (is.null(map) || !is.data.frame(keys) || !nrow(keys) ||
-        !has_blockr_theme()) {
+  if (!is.data.frame(keys) || !nrow(keys) || !has_blockr_theme()) {
     return(out)
   }
   m <- blockr.theme::as_scale_map(map)
-  keys <- keys[keys$level %in% names(out) & keys$var %in% names(m), ,
+  dcs <- lapply(stats::setNames(nm = unique(keys$var)),
+                function(v) dd_data_colors(data, v))
+  known <- c(names(m), names(Filter(length, dcs)))
+  keys <- keys[keys$level %in% names(out) & keys$var %in% known, ,
                drop = FALSE]
   done <- character()
   for (i in seq_len(nrow(keys))) {
     lv <- keys$level[[i]]
     if (lv %in% done) next
-    spec <- m[[keys$var[[i]]]]$color
+    var <- keys$var[[i]]
+    spec <- m[[var]]$color
     key <- as.character(keys$key[[i]])
     nm <- names(spec)
     pinned <- !is.null(nm) && key %in% nm[nzchar(nm)]
     pool <- length(spec) && (is.null(nm) || any(!nzchar(nm)))
-    if (!pinned && !pool) next
-    hit <- blockr.theme::resolve_scales(m, keys$var[[i]], key)$color
+    dc <- dcs[[var]]
+    if (!pinned && !pool && !key %in% names(dc)) next
+    hit <- dd_theme_resolve(m, var, key, dc)$color
     if (length(hit) && !is.na(hit[[1L]])) {
       out[[lv]] <- unname(hit[[1L]])
       done <- c(done, lv)

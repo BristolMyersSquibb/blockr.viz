@@ -94,36 +94,46 @@
        "axisLine": {
         "lineStyle": {
          "color": "#d1d5db"
-        }
+        },
+        "onZero": false
        },
        "scale": true
       },
-      "yAxis": {
-       "type": "category",
-       "data": [
-        "Rash",
-        "Upper respiratory tract infection",
-        "Fatigue",
-        "",
-        "Nausea",
-        "Headache",
-        "Dizziness"
-       ],
-       "inverse": true,
-       "axisLabel": {
-        "color": "#6b7280",
-        "fontSize": 12,
-        "align": "left",
-        "margin": 150,
-        "width": 145,
-        "overflow": "truncate",
-        "ellipsis": "…",
-        "formatter": "[fn]"
+      "yAxis": [
+       {
+        "type": "category",
+        "data": [
+         "Rash",
+         "Upper respiratory tract infection",
+         "Fatigue",
+         "",
+         "Nausea",
+         "Headache",
+         "Dizziness"
+        ],
+        "inverse": true,
+        "axisLabel": {
+         "color": "#6b7280",
+         "fontSize": 12,
+         "align": "left",
+         "margin": 150,
+         "width": 145,
+         "overflow": "truncate",
+         "ellipsis": "…",
+         "formatter": "[fn]"
+        },
+        "axisLine": {
+         "show": false
+        }
        },
-       "axisLine": {
-        "show": false
+       {
+        "type": "value",
+        "show": false,
+        "min": -0.5,
+        "max": 6.5,
+        "inverse": true
        }
-      },
+      ],
       "series": [
        {
         "type": "custom",
@@ -229,6 +239,7 @@
          "color": "#0072B2",
          "cursor": "pointer"
         },
+        "yAxisIndex": 1,
         "emphasis": {
          "disabled": true,
          "scale": false

@@ -1,4 +1,4 @@
-// blockr.viz bundle e63ddfa5514269379a83a0bb032e679d, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 18e8da95fd9fdfd41a61fb9206bf1654, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -190,10 +190,29 @@
   const familyOf = (type) => AGGREGATED_TYPES.includes(type) ? 'aggregated'
     : type === 'gantt' ? 'timeline' : 'individual';
 
-  /** Panel scales: free_y only exists where the value axis is y.
-   * @param {Record<string, any>} cfg @returns {'fixed' | 'free' | 'free_y'} */
-  const facetScales = (cfg) =>
-    (cfg.facet_scales === 'free_y' && familyOf(cfg.type) !== 'individual' ? 'free' : cfg.facet_scales);
+  /** Which axes, as drawn, each panel fits to its own data: `facet_scales` "free_x", "free_y",
+   * or "free" for both. @param {Record<string, any>} cfg @returns {{ x: boolean, y: boolean }} */
+  const facetFree = (cfg) => {
+    const s = cfg.facet_scales;
+    return { x: s === 'free' || s === 'free_x', y: s === 'free' || s === 'free_y' };
+  };
+
+  /** The axis that lists the categories: x on a vertical aggregated chart, y on a horizontal
+   * one and on a gantt (its lanes). Null on a scatter, line or band.
+   * @param {Record<string, any>} cfg @returns {'x' | 'y' | null} */
+  const categoryAxis = (cfg) => {
+    const fam = familyOf(cfg.type);
+    if (fam === 'timeline') return 'y';
+    if (fam !== 'aggregated') return null;
+    return cfg.orientation === 'horizontal' ? 'y' : 'x';
+  };
+
+  /** Whether each panel lists only its own categories: the category axis is free.
+   * @param {Record<string, any>} cfg @returns {boolean} */
+  const freeCategories = (cfg) => {
+    const ax = categoryAxis(cfg);
+    return ax != null && facetFree(cfg)[ax];
+  };
 
   /** The axes drawn on a log scale: `y_transform` on a scatter, line or band, `x_transform`
    * on a scatter (the model also needs a numeric axis).
@@ -206,7 +225,7 @@
     };
   };
 
-  Object.assign(NS, { DISTRIBUTION_TYPES, familyOf, isLineType, facetScales, logAxes });
+  Object.assign(NS, { DISTRIBUTION_TYPES, familyOf, isLineType, facetFree, categoryAxis, freeCategories, logAxes });
 })();
 // --- chart/colors.js
 // @ts-check
@@ -2263,8 +2282,8 @@
     const sortTerms = termSorter(columns, cfg, x, y, xCoord);
 
     const facetLabel = model.facetLabels(rows, cfg, out.nFacets);
-    // Fixed scales give every panel the same lanes; free scales keep each its own.
-    const sharedTerms = NS.facetScales(cfg) !== 'free' ? sortTerms(rows) : null;
+    // A shared y gives every panel the same lanes; a free y keeps each its own.
+    const sharedTerms = !NS.freeCategories(cfg) ? sortTerms(rows) : null;
     const countAxis = NS.countOn(cfg, 'axis');
 
     for (const fv of facets) {
@@ -2362,30 +2381,12 @@
   const NS = V.chart;
   const model = /** @type {any} */ (NS.model = NS.model || {});
 
-  // A colour-split distribution slot is `group + SEP + level`: ECharts
-  // dedupes a category axis by value, so the bare group would collapse the
-  // boxes of one group into one slot.
+  // A colour-split distribution slot is `group + SEP + level`, the name its
+  // marks carry, so a click, tooltip or highlight finds the slot.
   const BOX_CAT_SEP = '\u0000';
 
-  // Whether each panel picks its own categories. In a grid only "free" does:
-  // "free_y" frees the value axis per row and keeps the categories shared.
-  /** @param {any} cfg @returns {boolean} */
-  const freeCategories = (cfg) => (cfg.facet_grid ? cfg.facet_scales === 'free'
-    : NS.facetScales(cfg) === 'free');
-
-  /** In a grid, each column's categories over the panels of that column.
-   * @param {any[]} agg @param {any[]} rows @param {VizColumn[]} columns
-   * @param {any} cfg @param {any} derived @returns {Map<string, string[]>} */
-  const columnGroups = (agg, rows, columns, cfg, derived) => {
-    const colOf = (/** @type {any} */ key) => (key == null ? null : model.gridLevels(key).col);
-    /** @type {Map<string, string[]>} */ const out = new Map();
-    for (const c of new Set(agg.map((/** @type {any} */ a) => colOf(a.facet)))) {
-      const cells = agg.filter((/** @type {any} */ a) => colOf(a.facet) === c);
-      const crows = rows.filter((r) => colOf(r[model.GRID_COL]) === c);
-      out.set(/** @type {string} */ (c), orderGroups(cells, crows, columns, cfg, derived));
-    }
-    return out;
-  };
+  /** @param {any} cfg */
+  const freeCategories = (cfg) => NS.freeCategories(cfg);
 
   /**
    * R's cells as the aggregation engine gives them: {facet, group, color,
@@ -2630,14 +2631,10 @@
     }
     out.split = out.levels.length > 0;
 
-    // Fixed scales give every panel the same categories; pie and treemap
-    // label their own slices.
+    // A shared category axis gives every panel the same categories, a free one (in a wrap or a
+    // grid) each panel its own; pie and treemap label their own slices.
     const sharedGroups = (!freeCategories(cfg) && ct !== 'pie' && ct !== 'treemap')
       ? orderGroups(agg, rows, columns, cfg, derived) : null;
-    // A free grid shares the categories down a column, as the panels of a
-    // column share the category axis.
-    const colGroups = (!sharedGroups && cfg.facet_grid && ct !== 'pie' && ct !== 'treemap')
-      ? columnGroups(agg, rows, columns, cfg, derived) : null;
 
     const isBar = (ct === 'bar' || ct === 'waterfall');
     out.ttFields = (isBar && !out.cumulative) ? model.tooltipFields(cfg) : [];
@@ -2647,12 +2644,13 @@
       out.markLabels = markLabels(rows, cfg, ct === 'bar');
     }
     const ttRep = out.ttFields.length ? ttRepValues(rows, cfg, out.ttFields) : null;
-    const countAxis = isBar && NS.countOn(cfg, 'axis');
+    // A split distribution labels a group once, with the count over its levels.
+    const countAxis = (isBar || (distribution && out.split)) && NS.countOn(cfg, 'axis');
     const facetLabel = model.facetLabels(rows, cfg, out.nFacets);
 
     for (const fv of facets) {
       const cells = ix.get(agg, 'facet', 'raw', fv);
-      const groups = sharedGroups || (colGroups && colGroups.get(model.gridLevels(fv).col)) ||
+      const groups = sharedGroups ||
         orderGroups(cells, rows, columns, cfg, derived);
       const restrict = !!facet && fv !== '__all__';
       let axisCounts = null;
@@ -4436,8 +4434,12 @@
  * Chart block: the boxplot and point range options. The model has already
  * summarised each slot (a group, or group and colour level); this draws a box
  * or a centre dot on an interval per slot. A colour split gives each level
- * its own series, and a split boxplot its own hidden category axis on which
- * it draws only its own slots.
+ * its own series.
+ *
+ * The category axis holds one entry per group. The marks sit on a hidden value
+ * axis that runs along it, group i at i: a split dodges its levels inside the
+ * group's band, side by side, with the gap between groups wider than the gap
+ * between levels.
  */
 (function () {
   'use strict';
@@ -4447,7 +4449,8 @@
   const option = /** @type {any} */ (NS.option = NS.option || {});
 
   /** The interval of a point range or an error bar as a custom series: a 1.5px line from lo to
-   * hi without caps, as the box's whiskers. `encode` maps both ends to the value axis. @param {any} name @param {any[]} pts [slot, lo, hi] each
+   * hi without caps, as the box's whiskers. `encode` maps both ends to the value axis. @param {any} name @param {any[]} pts [slot, lo, hi]
+   * each, or a datum `{ value: [slot, lo, hi], name }`
    * @param {string} clr @param {boolean} horizontal */
   const whiskerSeries = (name, pts, clr, horizontal) => ({
     type: 'custom',
@@ -4471,6 +4474,38 @@
     }
   });
 
+  // A split's levels fill this share of their group's band, and a box this
+  // share of its level's place in it.
+  const DODGE_SPAN = 0.75;
+  const BOX_FILL = 0.8;
+  // The bounds of ECharts' boxWidth default.
+  const BOX_MIN = 7, BOX_MAX = 50;
+
+  /** Where each slot sits on the position axis, and how wide a box is there, both in groups.
+   * Group i is centred at i. A split puts a group's slots side by side around it, a step apart;
+   * every group takes the step of the group with the most levels, so boxes are one width.
+   * `bandPx`, the pixels a group gets, caps the step so a box at its widest keeps its gap.
+   * @param {any[]} slots @param {boolean} split @param {number} bandPx
+   * @returns {{ groups: string[], pos: number[], width: number }} */
+  const slotLayout = (slots, split, bandPx) => {
+    /** @type {Map<string, any[]>} */
+    const byGroup = new Map();
+    for (const s of slots) {
+      if (!byGroup.has(s.group)) byGroup.set(s.group, []);
+      /** @type {any[]} */ (byGroup.get(s.group)).push(s);
+    }
+    const groups = [...byGroup.keys()];
+    if (!split) return { groups, pos: slots.map((s) => groups.indexOf(s.group)), width: 0.5 };
+    const most = Math.max(1, ...[...byGroup.values()].map((l) => l.length));
+    const cap = bandPx > 0 ? BOX_MAX / BOX_FILL / bandPx : Infinity;
+    const step = Math.min(DODGE_SPAN / most, cap);
+    const pos = slots.map((s) => {
+      const peers = /** @type {any[]} */ (byGroup.get(s.group));
+      return groups.indexOf(s.group) + (peers.indexOf(s) - (peers.length - 1) / 2) * step;
+    });
+    return { groups, pos, width: step * BOX_FILL };
+  };
+
   /** What every part of a distribution's option reads.
    * @param {any} m @param {any} panel @param {any} look @param {number} plotW
    */
@@ -4484,46 +4519,52 @@
     const hexFor = (/** @type {string} */ lv, /** @type {number} */ i) =>
       (scale && scale.color && scale.color[lv]) || NS.paletteAt(palette, i);
     const slots = panel.slots;
+    const vertical = cfg.orientation !== 'horizontal';
+    // The plot's extent along the categories (the grid margins of distribution()).
+    const alongPx = vertical ? (plotW ? plotW - 65 : 0)
+      : Math.min(NS.PANEL_H_CAP, slots.length * 28);
+    const groupCount = new Set(slots.map((/** @type {any} */ s) => s.group)).size;
+    const layout = slotLayout(slots, split, alongPx / Math.max(1, groupCount));
     /** One entry per series level: its name (split only) and colour. */
     const levelInfo = (split ? m.levels : ['__all__']).map(
       (/** @type {string} */ lv, /** @type {number} */ li) =>
         ({ lv, li, name: split ? lv : undefined, hex: split ? hexFor(lv, li) : palette[0] }));
     return {
-      m, look, cfg, ink: look.ink, plotW, P, isBox, split, hexFor, slots, levelInfo,
+      m, panel, look, cfg, ink: look.ink, plotW, P, isBox, split, hexFor, slots, levelInfo,
+      pos: layout.pos, boxWidth: layout.width, groups: layout.groups,
       SEP: NS.model.BOX_CAT_SEP,
       // A category's printed text (NS.displayOf()); the slots stay keyed by the value.
       shown: NS.displayOf(look.derived, cfg.category) || ((/** @type {any} */ v) => String(v)),
-      vertical: cfg.orientation !== 'horizontal',
+      vertical,
       bodyMeta: NS.agg.statMeta(cfg.summary || (isBox ? 'median_q1_q3' : 'mean_se')),
       whiskMeta: NS.agg.statMeta(cfg.whiskers || 'tukey'),
       levels: m.levels,
+      // Each slot's key: its group, or group and level.
       cats: slots.map((/** @type {any} */ s) => s.cat),
       axisOn: NS.countOn(cfg, 'axis')
     };
   };
 
-  /** The slots of a level that drew a body, with their category position. @param {any} k
+  /** The slots of a level that drew a body, with their slot index. @param {any} k
    * @param {string} lv @returns {Array<{ s: any, ci: number }>} */
   const drawnSlots = (k, lv) => k.slots
     .map((/** @type {any} */ s, /** @type {number} */ ci) => ({ s, ci }))
     .filter((/** @type {any} */ e) => e.s.level === lv && e.s.body);
 
-  // One datum per category, so the datum index is the category index. An empty slot is NaNs.
-  const emptyBox = (/** @type {number} */ ci) => ({ value: [ci, NaN, NaN, NaN, NaN, NaN], n: 0 });
-
   /** The box of one slot: a solid body in the level's colour, the median cut out of it in the
    * surface colour, whiskers without caps. ECharts' own boxplot draws body outline, whiskers and
    * median in one colour, so a solid body would hide the median; this draws the parts apart.
-   * The datum is [category, whisker lo, body lo, centre, body hi, whisker hi]. @param {string} clr
-   * @param {string} cut @param {boolean} horizontal */
-  const boxRender = (clr, cut, horizontal) => (/** @type {any} */ params, /** @type {any} */ api) => {
+   * The datum is [position, whisker lo, body lo, centre, body hi, whisker hi]; the box is `width`
+   * wide on the position axis, in pixels within [BOX_MIN, BOX_MAX] (a split's narrower boxes go
+   * down to 2). @param {string} clr @param {string} cut @param {boolean} horizontal
+   * @param {number} width @param {boolean} split */
+  const boxRender = (clr, cut, horizontal, width, split) => (/** @type {any} */ params, /** @type {any} */ api) => {
     const ci = api.value(0);
     const v = [1, 2, 3, 4, 5].map((i) => api.value(i));
     if (v.some((x) => !Number.isFinite(x))) return null;
     const at = (/** @type {number} */ x) => horizontal ? api.coord([x, ci]) : api.coord([ci, x]);
-    const band = horizontal ? api.size([0, 1])[1] : api.size([1, 0])[0];
-    // The bounds of ECharts' boxWidth default, [7, 50].
-    const half = Math.max(7, Math.min(50, band * 0.5)) / 2;
+    const px = horizontal ? api.size([0, width])[1] : api.size([width, 0])[0];
+    const half = Math.max(split ? 2 : BOX_MIN, Math.min(BOX_MAX, px)) / 2;
     const st = api.style ? api.style() : null;
     const opacity = st && st.opacity != null ? st.opacity : 1;
     const [wLo, bLo, mid, bHi, wHi] = v.map(at);
@@ -4555,29 +4596,28 @@
     };
   };
 
-  /** One box series per level, a custom series (see boxRender). @param {any} k */
+  /** One box series per level, a custom series (see boxRender), a datum per drawn slot named by
+   * the slot's key. @param {any} k */
   const distBoxSeries = (k) => k.levelInfo.map((/** @type {any} */ { lv, li, name, hex }) => ({
     type: 'custom', name, id: '__box_' + li,
-    data: k.slots.map((/** @type {any} */ s, /** @type {number} */ ci) => (s.level === lv && s.body)
-      ? { value: [ci, s.whisker.lo, s.body.lo, s.body.center, s.body.hi, s.whisker.hi], n: s.n,
-          name: s.cat }
-      : emptyBox(ci)),
+    data: drawnSlots(k, lv).map(({ s, ci }) => ({
+      value: [k.pos[ci], s.whisker.lo, s.body.lo, s.body.center, s.body.hi, s.whisker.hi], n: s.n,
+      name: s.cat })),
     encode: k.vertical ? { x: 0, y: [1, 2, 3, 4, 5] } : { y: 0, x: [1, 2, 3, 4, 5] },
-    renderItem: boxRender(hex, k.ink.surface, !k.vertical),
-    ...(k.split ? (k.vertical ? { xAxisIndex: li } : { yAxisIndex: li }) : {}),
+    renderItem: boxRender(hex, k.ink.surface, !k.vertical, k.boxWidth, k.split),
     itemStyle: { color: hex }
   }));
 
   /** Per level: a silent interval under a clickable centre dot, and a line through the centres with
    * connect_centers, all under the level's name. @param {any} k */
   const distRangeSeries = (k) => {
-    const { cfg, cats, vertical } = k;
+    const { cfg, cats, vertical, pos } = k;
     /** @type {any[]} */
     const series = [];
     for (const { lv, name, hex } of k.levelInfo) {
       const drawn = drawnSlots(k, lv);
       const centers = drawn.map(({ s: { body: b, n }, ci }) => ({
-        value: vertical ? [ci, b.center] : [b.center, ci], name: cats[ci],
+        value: vertical ? [pos[ci], b.center] : [b.center, pos[ci]], name: cats[ci],
         center: b.center, n, lo: b.lo, hi: b.hi }));
       if (cfg.connect_centers === true && centers.length > 1) {
         series.push({
@@ -4588,8 +4628,8 @@
         });
       }
       if (drawn.length) {
-        series.push(whiskerSeries(name, drawn.map(({ s, ci }) => [ci, s.body.lo, s.body.hi]),
-                                  hex, !vertical));
+        series.push(whiskerSeries(name, drawn.map(({ s, ci }) =>
+          ({ value: [pos[ci], s.body.lo, s.body.hi], name: cats[ci] })), hex, !vertical));
       }
       series.push({
         // The dot is ringed in the surface colour, as the box's median is cut out of it, and
@@ -4611,7 +4651,7 @@
     const marks = [];
     for (const { lv, li } of k.levelInfo) {
       const at = drawnSlots(k, lv).map(({ s, ci }) =>
-        vertical ? [ci, s.body.center] : [s.body.center, ci]);
+        vertical ? [k.pos[ci], s.body.center] : [s.body.center, k.pos[ci]]);
       const c = NS.cloudCentre(at);
       if (!c) continue;
       const mark = NS.nameMark('__legend_' + li, lv, c, vertical ? 'top' : 'right', ink,
@@ -4624,14 +4664,16 @@
 
   /** Outliers on their box's centre line, silent so the box keeps the click. @param {any} k */
   const distOutlierSeries = (k) => {
-    const { cfg, isBox, slots, vertical } = k;
+    const { cfg, isBox, slots, vertical, pos } = k;
     if (!(isBox && cfg.box_points === 'outliers')) return [];
     return k.levelInfo.map((/** @type {any} */ { lv, name, hex }) => {
-      /** @type {[number, number][]} */
+      /** @type {Array<{ value: [number, number], name: string }>} */
       const pts = [];
       slots.forEach((/** @type {any} */ s, /** @type {number} */ ci) => {
         if (s.level !== lv) return;
-        for (const v of s.outliers) pts.push(vertical ? [ci, v] : [v, ci]);
+        for (const v of s.outliers) {
+          pts.push({ value: vertical ? [pos[ci], v] : [v, pos[ci]], name: s.cat });
+        }
       });
       return {
         type: 'scatter', name, data: pts, silent: true,
@@ -4641,23 +4683,28 @@
     }).filter((/** @type {any} */ s) => s.data.length > 0);
   };
 
-  /** The slots' category labels, gutter, x-label fit and formatter.
+  /** The groups' category labels, gutter, x-label fit and formatter. With show_n on the axis a
+   * group's label carries its count: the slot's, or on a split the panel's count over the group's
+   * levels (`axisCounts`, distinct ids with an `id`), else the sum of its slots'.
    * @param {any} k
    */
   const distCategories = (k) => {
-    const { look, plotW, SEP, slots, cats, axisOn, vertical, shown } = k;
+    const { look, plotW, split, slots, groups, axisOn, vertical, shown, panel } = k;
     /** @type {Map<string, string> | null} */
     const catLabelMap = axisOn ? new Map() : null;
     if (catLabelMap) {
-      for (const s of slots) catLabelMap.set(s.cat, shown(s.group) + ' (' + s.count + ')');
+      /** @type {Map<string, number>} */
+      const sums = new Map();
+      for (const s of slots) sums.set(s.group, (sums.get(s.group) || 0) + s.count);
+      const counts = split && panel.axisCounts && k.cfg.id ? panel.axisCounts : sums;
+      for (const g of groups) catLabelMap.set(g, shown(g) + ' (' + (counts.get(g) ?? 0) + ')');
     }
-    const short = (/** @type {string} */ v) => shown(String(v).split(SEP)[0]);
-    const catLabels = cats.map((/** @type {string} */ c) => catLabelMap
-      ? /** @type {string} */ (catLabelMap.get(c)) : short(c));
-    const plain = cats.every((/** @type {string} */ c, /** @type {number} */ i) => catLabels[i] === c);
+    const catLabels = groups.map((/** @type {string} */ g) => catLabelMap
+      ? /** @type {string} */ (catLabelMap.get(g)) : shown(g));
+    const plain = groups.every((/** @type {string} */ g, /** @type {number} */ i) => catLabels[i] === g);
     const catFmt = catLabelMap
-      ? (/** @type {string} */ v) => catLabelMap.get(v) || short(v)
-      : (plain ? null : short);
+      ? (/** @type {string} */ v) => catLabelMap.get(v) || shown(v)
+      : (plain ? null : shown);
     const fit = vertical ? option.barMarkParts.fitXLabels(catLabels, plotW, look, catFmt) : null;
     return { catLabels, gut: NS.axes.yGutter(catLabels, look.measure), catFmt,
              xlab: fit && fit.xlab, xFit: fit ? fit.xFit : undefined };
@@ -4712,10 +4759,11 @@
     return split ? splitTooltipFmt : pointTooltipFmt;
   };
 
-  /** The value axis and the category axis (one per level on a split boxplot). @param {any} k
-   * @param {any} cat the result of `distCategories` */
+  /** The value axis, and along the categories the visible category axis (one entry per group)
+   * with the hidden position axis the marks sit on, group i at i (slotLayout()).
+   * @param {any} k @param {any} cat the result of `distCategories` */
   const distAxes = (k, cat) => {
-    const { cfg, ink, P, isBox, split, cats, vertical, levelInfo } = k;
+    const { cfg, ink, P, groups, vertical } = k;
     // The value axis fits the data rather than holding zero.
     const valAxis = {
       ...NS.axes.valueAxis(ink, 'value', NS.unitTitle(P.title(cfg.measure), cfg),
@@ -4723,13 +4771,13 @@
                                                  grid: vertical ? 'dashed' : undefined }),
       scale: true
     };
-    const catAxis = NS.axes.categoryAxis(cats, ink,
+    // Off the position axis's zero, which is the first group's centre.
+    valAxis.axisLine = { ...valAxis.axisLine, onZero: false };
+    const catAxis = NS.axes.categoryAxis(groups, ink,
       { xlab: cat.xlab, display: cat.catFmt, gut: cat.gut, ticks: true });
-    const catAxes = (isBox && split)
-      ? levelInfo.map((/** @type {any} */ _, /** @type {number} */ i) =>
-          (i === 0 ? catAxis : { ...catAxis, show: false }))
-      : catAxis;
-    return { valAxis, catAxes };
+    const posAxis = { type: 'value', show: false, min: -0.5, max: groups.length - 0.5,
+                      ...(catAxis.inverse ? { inverse: true } : {}) };
+    return { valAxis, catAxes: [catAxis, posAxis] };
   };
 
   /**
@@ -4738,7 +4786,7 @@
   const distribution = (m, panel, look, plotW) => {
     if (m.noValue) return null;
     const k = distributionContext(m, panel, look, plotW);
-    const { cfg, ink, P, isBox, split, levels, cats, vertical } = k;
+    const { cfg, ink, P, isBox, split, levels, cats, groups, vertical } = k;
     const series = isBox ? distBoxSeries(k) : distRangeSeries(k);
     if (!isBox && split && NS.legendPlan(m, cfg).marks === 'centroid') {
       series.push(...distCentroidMarks(k));
@@ -4749,13 +4797,15 @@
     const bottomBase = 46 + (xlab ? xlab.bottom : 0);
     const { valAxis, catAxes } = distAxes(k, cat);
     NS.axes.addValueLines(series, valAxis, !vertical, false, cfg.value_lines, ink);
+    const onPos = vertical ? { xAxisIndex: 1 } : { yAxisIndex: 1 };
+    const allSeries = [...series, ...pointSeries].map((s) => ({ ...s, ...onPos }));
     return {
       xFit: cat.xFit,
       // Horizontal: one 28 px row per drawn slot, capped.
       panelH: vertical ? NS.panelH(cfg, 350) + (xlab ? xlab.bottom : 0)
         : 30 + Math.min(NS.PANEL_H_CAP, cats.length * 28) + bottomBase,
-      labelNote: (!vertical && cats.length * 28 > NS.PANEL_H_CAP)
-        ? NS.axes.thinnedLabelNote(NS.PANEL_H_CAP, cats.length, P.title(cfg.category)) : null,
+      labelNote: (!vertical && groups.length * 28 > NS.PANEL_H_CAP)
+        ? NS.axes.thinnedLabelNote(NS.PANEL_H_CAP, groups.length, P.title(cfg.category)) : null,
       option: {
         ...P.base,
         tooltip: { trigger: 'item', confine: true, formatter: distTooltip(k) },
@@ -4765,7 +4815,7 @@
           : { left: gut.gridLeft, right: 5, top: 30, bottom: bottomBase },
         xAxis: vertical ? catAxes : valAxis,
         yAxis: vertical ? valAxis : catAxes,
-        series: [...series, ...pointSeries]
+        series: allSeries
       }
     };
   };
@@ -4934,12 +4984,11 @@
         return { data: (s.data || []).map((/** @type {any} */ d) => d == null ? d
           : withItemStyle(d, look(on(d.name, null), s))) };
       }
-      // A box series is custom, one datum per category (option-distribution.js).
+      // A box series is custom, one datum per drawn slot, named by the slot (option-distribution.js).
       if (typeof s.id === 'string' && s.id.indexOf('__box_') === 0) {
-        if (cats.length === 0) return {};
-        return { data: (s.data || []).map((/** @type {any} */ v, /** @type {number} */ i) => {
+        return { data: (s.data || []).map((/** @type {any} */ v) => {
           if (!v || typeof v !== 'object') return v;
-          const [g, lv] = slotMark(cats[i]);
+          const [g, lv] = slotMark(v.name);
           return withItemStyle(v, look(on(g, lv), s));
         }) };
       }
@@ -5858,7 +5907,7 @@
    * facet scales are, and the count of guide lines and band outliers at or below zero a log axis
    * leaves out. @param {any} m @param {ChartSettings} cfg @param {ChartDerived} derived */
   const logDomains = (m, cfg, derived) => {
-    const mode = NS.facetScales(cfg);
+    const free = NS.facetFree(cfg);
     const n = m.panels.length;
     /** @param {'x' | 'y'} axis @param {boolean} on @param {boolean} shared */
     const per = (axis, on, shared) => {
@@ -5883,8 +5932,8 @@
     }
     if (m.logX) dropped += NS.labelled(cfg.x_lines).filter((/** @type {{ value: any }} */ x) => !pos(x.value)).length;
     return {
-      x: per('x', m.logX, mode !== 'free'),
-      y: per('y', m.logY, mode === 'fixed'),
+      x: per('x', m.logX, !free.x),
+      y: per('y', m.logY, !free.y),
       dropped
     };
   };
@@ -6711,10 +6760,6 @@
   const MAX_FACET_LEVELS = 10;
   const MAX_FACET_ROW_LEVELS = 20;
   const MAX_CATEGORY_LEVELS = 50;
-  /** The panel scale choices in a grid (facet_row). */
-  const GRID_SCALES = [{ value: 'fixed', label: 'Shared across panels' },
-                       { value: 'free', label: 'Free per row and column' },
-                       { value: 'free_y', label: 'Free per row' }];
 
   /** @param {string} type */
   const autoLabel = (type) => {
@@ -6817,8 +6862,6 @@
           return [{ value: '', label: 'None' }].concat(list);
         }
         if (key === 'facet_cols') return FACET_COLS.map((n) => ({ value: n, label: n + ' per row' }));
-        // A grid frees its scales by row and by column, not by panel.
-        if (key === 'facet_scales' && v.facet_row) return GRID_SCALES;
         if (key === 'sort_by') return sortChoices(type, meta());
         if (key === 'waterfall_totals') return levels(String(v.category ?? ''));
         if (key === 'highlight') {
@@ -8473,31 +8516,26 @@
     }
   };
 
-  /** In a grid, which axis carries the value and how each axis is shared:
-   * the value axis within a row ("free_y", "free") or across all panels
-   * ("fixed"); the other axis within a column ("free") or across all. The
-   * value runs along x on horizontal bars and on a gantt. Null outside a grid.
+  /** In a grid, how each axis is shared: x down a column when free ("free_x", "free"), y along
+   * a row when free ("free_y", "free"), else across all panels. A free category axis lists each
+   * panel's own categories (model), so its title shows on every panel. Null outside a grid.
    * @param {ChartSettings} cfg
-   * @returns {{ valueKey: string, otherKey: string, valueBy: 'row' | 'all', otherBy: 'col' | 'all' } | null} */
+   * @returns {{ xBy: 'col' | 'all', yBy: 'row' | 'all', xOwn: boolean, yOwn: boolean } | null} */
   const share = (cfg) => {
     if (!cfg.facet_grid) return null;
-    const valueOnX = cfg.type === 'gantt' ||
-      (NS.familyOf(cfg.type) === 'aggregated' && cfg.orientation === 'horizontal');
-    return {
-      valueKey: valueOnX ? 'xAxis' : 'yAxis',
-      otherKey: valueOnX ? 'yAxis' : 'xAxis',
-      valueBy: cfg.facet_scales === 'fixed' ? 'all' : 'row',
-      otherBy: cfg.facet_scales === 'free' ? 'col' : 'all'
-    };
+    const free = NS.facetFree(cfg);
+    const cat = NS.freeCategories(cfg) ? NS.categoryAxis(cfg) : null;
+    return { xBy: free.x ? 'col' : 'all', yBy: free.y ? 'row' : 'all',
+             xOwn: cat === 'x', yOwn: cat === 'y' };
   };
 
   // One numeric domain across the panels ("fixed"), read back off what each drew.
   // In a grid see share(). A shared value axis lands on a nice step.
   /** @param {ChartView} view */
   const harmonise = (view) => {
-    const mode = NS.facetScales(view.settings);
+    const free = NS.facetFree(view.settings);
     const gs = share(view.settings);
-    if (mode === 'free' && !gs) return;
+    if (free.x && free.y && !gs) return;
     const slots = view._slots.filter((s) => s && s.chart);
     if (slots.length < 2) return;
     /** @param {string} key @param {ChartSlot[]} group */
@@ -8529,12 +8567,12 @@
       for (const s of group) s.chart.setOption({ [key]: [patch] }, { lazyUpdate: true });
     };
     if (!gs) {
-      shareAxis('xAxis', slots);
-      if (mode === 'fixed') shareAxis('yAxis', slots);
+      if (!free.x) shareAxis('xAxis', slots);
+      if (!free.y) shareAxis('yAxis', slots);
       return;
     }
-    for (const g of groups(slots, gs.valueBy)) shareAxis(gs.valueKey, g);
-    for (const g of groups(slots, gs.otherBy)) shareAxis(gs.otherKey, g);
+    for (const g of groups(slots, gs.xBy)) shareAxis('xAxis', g);
+    for (const g of groups(slots, gs.yBy)) shareAxis('yAxis', g);
   };
 
   /** The slots by grid row, by grid column, or all in one group.
@@ -8561,8 +8599,8 @@
     const slots = view._slots.filter((s) => s && s.chart);
     for (const s of slots) s.innerTitles = null;
     if (!gs) return;
-    const yAlongRow = gs.valueKey === 'yAxis' || gs.otherBy === 'all';
-    const xAlongCol = gs.otherKey === 'xAxis' || gs.valueBy === 'all';
+    const yAlongRow = !gs.yOwn;
+    const xAlongCol = !gs.xOwn;
     /** @type {Map<any, number>} */ const firstCol = new Map();
     /** @type {Map<any, number>} */ const lastRow = new Map();
     for (const s of slots) {

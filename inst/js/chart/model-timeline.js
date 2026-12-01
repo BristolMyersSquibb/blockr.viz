@@ -136,8 +136,8 @@
     const sortTerms = termSorter(columns, cfg, x, y, xCoord);
 
     const facetLabel = model.facetLabels(rows, cfg, out.nFacets);
-    // Fixed scales give every panel the same lanes; free scales keep each its own.
-    const sharedTerms = NS.facetScales(cfg) !== 'free' ? sortTerms(rows) : null;
+    // A shared y gives every panel the same lanes; a free y keeps each its own.
+    const sharedTerms = !NS.freeCategories(cfg) ? sortTerms(rows) : null;
     const countAxis = NS.countOn(cfg, 'axis');
 
     for (const fv of facets) {

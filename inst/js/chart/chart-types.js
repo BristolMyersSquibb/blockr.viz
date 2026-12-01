@@ -22,10 +22,29 @@
   const familyOf = (type) => AGGREGATED_TYPES.includes(type) ? 'aggregated'
     : type === 'gantt' ? 'timeline' : 'individual';
 
-  /** Panel scales: free_y only exists where the value axis is y.
-   * @param {Record<string, any>} cfg @returns {'fixed' | 'free' | 'free_y'} */
-  const facetScales = (cfg) =>
-    (cfg.facet_scales === 'free_y' && familyOf(cfg.type) !== 'individual' ? 'free' : cfg.facet_scales);
+  /** Which axes, as drawn, each panel fits to its own data: `facet_scales` "free_x", "free_y",
+   * or "free" for both. @param {Record<string, any>} cfg @returns {{ x: boolean, y: boolean }} */
+  const facetFree = (cfg) => {
+    const s = cfg.facet_scales;
+    return { x: s === 'free' || s === 'free_x', y: s === 'free' || s === 'free_y' };
+  };
+
+  /** The axis that lists the categories: x on a vertical aggregated chart, y on a horizontal
+   * one and on a gantt (its lanes). Null on a scatter, line or band.
+   * @param {Record<string, any>} cfg @returns {'x' | 'y' | null} */
+  const categoryAxis = (cfg) => {
+    const fam = familyOf(cfg.type);
+    if (fam === 'timeline') return 'y';
+    if (fam !== 'aggregated') return null;
+    return cfg.orientation === 'horizontal' ? 'y' : 'x';
+  };
+
+  /** Whether each panel lists only its own categories: the category axis is free.
+   * @param {Record<string, any>} cfg @returns {boolean} */
+  const freeCategories = (cfg) => {
+    const ax = categoryAxis(cfg);
+    return ax != null && facetFree(cfg)[ax];
+  };
 
   /** The axes drawn on a log scale: `y_transform` on a scatter, line or band, `x_transform`
    * on a scatter (the model also needs a numeric axis).
@@ -38,5 +57,5 @@
     };
   };
 
-  Object.assign(NS, { DISTRIBUTION_TYPES, familyOf, isLineType, facetScales, logAxes });
+  Object.assign(NS, { DISTRIBUTION_TYPES, familyOf, isLineType, facetFree, categoryAxis, freeCategories, logAxes });
 })();

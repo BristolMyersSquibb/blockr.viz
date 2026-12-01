@@ -121,17 +121,59 @@ test('pie and treemap: a slice per group with a value, the board scale colours i
   assert.deepStrictEqual(plain(tm.series[0].data.map((d) => d.name)), ['Rash', 'Fever']);
 });
 
-test('boxplot: five numbers per slot, a NaN box for an empty one, outliers beside', () => {
+test('boxplot: five numbers per slot, an empty group on the axis without a box, outliers beside', () => {
   const rows = [1, 2, 3, 4, 100].map((V) => ({ T: 'a', V })).concat([{ T: 'b', V: null }]);
   const { opt } = build({ type: 'boxplot', category: 'T', value: 'V', orientation: 'vertical', sort_by: 'data',
                           sort_dir: 'asc', box_points: 'outliers' }, {}, rows);
-  assert.deepStrictEqual(plain(opt.xAxis.data), ['a', 'b']);
+  assert.deepStrictEqual(plain(opt.xAxis[0].data), ['a', 'b']);
+  assert.deepStrictEqual(plain(opt.xAxis[1]), { type: 'value', show: false, min: -0.5, max: 1.5 });
   assert.strictEqual(opt.series[0].type, 'custom');
-  assert.deepStrictEqual(plain(opt.series[0].data[0]), { value: [0, 1, 2, 3, 4, 7], n: 5, name: 'a' });
-  assert.deepStrictEqual(plain(opt.series[0].data[1].value), [1, null, null, null, null, null]);
-  assert.strictEqual(opt.series[0].data[1].n, 0);
-  assert.deepStrictEqual(plain(opt.series[1].data), [[0, 100]]);
+  assert.strictEqual(opt.series[0].xAxisIndex, 1);
+  assert.deepStrictEqual(plain(opt.series[0].data), [{ value: [0, 1, 2, 3, 4, 7], n: 5, name: 'a' }]);
+  assert.deepStrictEqual(plain(opt.series[1].data), [{ value: [0, 100], name: 'a' }]);
   assert.strictEqual(opt.yAxis.scale, true);
+  assert.strictEqual(opt.yAxis.axisLine.onZero, false);
+});
+
+test('a split boxplot: one axis entry per group, its levels dodged inside the group', () => {
+  const rows = [['Rash', 'MILD', 1], ['Rash', 'MILD', 3], ['Rash', 'SEVERE', 5], ['Rash', 'SEVERE', 6],
+                ['Fever', 'MILD', 2], ['Fever', 'MILD', 4]]
+    .map(([T, SEV, V]) => ({ T, SEV, V }));
+  const { opt } = build({ type: 'boxplot', category: 'T', value: 'V', color: 'SEV', orientation: 'vertical',
+                          sort_by: 'data', sort_dir: 'asc' }, { widths: [0] }, rows);
+  assert.deepStrictEqual(plain(opt.xAxis[0].data), ['Rash', 'Fever']);
+  assert.strictEqual(opt.xAxis[1].max, 1.5);
+  const at = (s) => s.data.map((d) => [d.name, d.value[0]]);
+  // Two levels at most, so a step of 0.75 / 2 between them; Fever has MILD alone, at its centre.
+  assert.deepStrictEqual(plain(opt.series.map(at)), [
+    [['Rash\u0000MILD', -0.1875], ['Fever\u0000MILD', 1]],
+    [['Rash\u0000SEVERE', 0.1875]]]);
+  assert.ok(opt.series.every((s) => s.xAxisIndex === 1));
+  // A click names the slot by the datum.
+  assert.deepStrictEqual(plain(C.model.aggregatedMarkAt({ distribution: true, split: true }, {},
+    { componentType: 'series', name: opt.series[1].data[0].name })), { group: 'Rash', level: 'SEVERE' });
+});
+
+test('a split distribution: a wide plot caps the step, so a box stays within its maximum', () => {
+  const rows = [['a', 'MILD', 1], ['a', 'MILD', 2], ['a', 'SEVERE', 3], ['a', 'SEVERE', 4]]
+    .map(([T, SEV, V]) => ({ T, SEV, V }));
+  const { opt } = build({ type: 'pointrange', category: 'T', value: 'V', color: 'SEV',
+                          orientation: 'vertical' }, { widths: [2065] }, rows);
+  // 2000 px for one group: a 50 px box fills 0.8 of a 62.5 px step.
+  const centres = opt.series.filter((s) => s.type === 'scatter').map((s) => s.data[0].value[0]);
+  assert.deepStrictEqual(plain(centres), [-62.5 / 2 / 2000, 62.5 / 2 / 2000]);
+});
+
+test('a split distribution with show_n labels each group once, with the sum over its levels', () => {
+  const rows = [['Rash', 'MILD', 1], ['Rash', 'SEVERE', 5], ['Rash', 'SEVERE', 6], ['Fever', 'MILD', 2]]
+    .map(([T, SEV, V]) => ({ T, SEV, V }));
+  const { opt } = build({ type: 'boxplot', category: 'T', value: 'V', color: 'SEV', show_n: 'axis',
+                          orientation: 'horizontal', sort_by: 'data', sort_dir: 'asc' }, {}, rows);
+  assert.deepStrictEqual(plain(opt.yAxis[0].data), ['Rash', 'Fever']);
+  assert.strictEqual(opt.yAxis[0].axisLabel.formatter('Rash'), 'Rash (3)');
+  assert.strictEqual(opt.yAxis[0].axisLabel.formatter('Fever'), 'Fever (1)');
+  // Horizontal: the position axis runs down, as the category axis.
+  assert.strictEqual(opt.yAxis[1].inverse, true);
 });
 
 test('point range: an interval under a centre dot, the slot as the dot name', () => {
@@ -141,7 +183,8 @@ test('point range: an interval under a centre dot, the slot as the dot name', ()
                          [['custom', 'MILD'], ['scatter', 'MILD'], ['custom', 'SEVERE'],
                           ['scatter', 'SEVERE']]);
   assert.strictEqual(opt.series[1].data[0].name, 'Rash\u0000MILD');
-  assert.strictEqual(opt.yAxis.axisLabel.formatter('Rash\u0000MILD'), 'Rash');
+  assert.deepStrictEqual(plain(opt.yAxis[0].data), ['Rash', 'Nausea', 'Fever']);
+  assert.strictEqual(opt.series[0].data[0].name, opt.series[1].data[0].name);
 });
 
 test('a distribution without a numeric value draws nothing in its panel', () => {
@@ -200,6 +243,14 @@ test('D5: point ranges dim too, and stay untouched while nothing is filtered', (
                          [[0.25, 1, 0.25], [0.25, 1, 0.25]]);
   assert.strictEqual(p.dimmed, true);
   assert.deepStrictEqual(patch(cfg, null).series, [{}, {}]);
+});
+
+test('D5: a split boxplot lights its boxes by the slot each one names', () => {
+  const cfg = { type: 'boxplot', category: 'T', value: 'V', color: 'SEV', orientation: 'vertical',
+                sort_by: 'data', sort_dir: 'asc' };
+  const p = patch(cfg, { T: ['Rash'], SEV: ['SEVERE'] });
+  // MILD: Rash, Fever; SEVERE: Rash, Nausea.
+  assert.deepStrictEqual(opacities(p), [[0.25, 0.25], [1, 0.25]]);
 });
 
 // -- format / unit (format.js) -------------------------------------------------
@@ -306,7 +357,7 @@ test('display: a waterfall labels its steps and its tooltip head', () => {
 test('display: a boxplot names its slots by the display text', () => {
   const { opt } = build({ type: 'boxplot', category: 'ID', value: 'V', derived: SHORT,
                           orientation: 'horizontal' });
-  assert.strictEqual(opt.yAxis.axisLabel.formatter('S01'), '1');
+  assert.strictEqual(opt.yAxis[0].axisLabel.formatter('S01'), '1');
 });
 
 test('display: no map for the category leaves the labels alone', () => {
