@@ -17,7 +17,7 @@ groups_color_split <- function(s, sid, stats, data, scale_map) {
       stats::setNames(groups_col(groups_level_sid(sid, j), stats), stats)
     }),
     fills = unname(groups_level_colors(scale_map, s$.color, lv,
-                                          data[[s$.color]])[lv]),
+                                          data[[s$.color]], data)[lv]),
     cvar = groups_col_name(data, s$.color)
   )
 }
@@ -179,7 +179,7 @@ groups_plan_barsplit <- function(s, sid, base, den, data, scale_map) {
     },
     denom = den,
     fills = unname(groups_level_colors(
-      scale_map, s$.color, s$.levels, data[[s$.color]]
+      scale_map, s$.color, s$.levels, data[[s$.color]], data
     )[s$.levels])
   ))
 }
@@ -196,7 +196,7 @@ groups_plan_tile <- function(s, sid, base, data, scale_map) {
     # groups_build_matrix() works both out once for all its copies.
     fills = if (!is.null(fill)) {
       s$.fills %||% unname(groups_tile_colors(scale_map, fill, s$.fill_levels,
-                                              data[[fill]]))
+                                              data[[fill]], data))
     },
     flevels_fill = s$.fill_levels,
     fvar = if (!is.null(fill)) s$.fvar %||% groups_col_name(data, fill)
@@ -275,7 +275,8 @@ groups_plan_pair <- function(s, sid, base, sub_label, data, scale_map) {
       words = list(from = words[[1L]], to = words[[2L]]),
       fills = if (!is.null(lv)) {
         unname(groups_level_colors(
-          scale_map, chr_state(s$color), lv, data[[chr_state(s$color)]]
+          scale_map, chr_state(s$color), lv, data[[chr_state(s$color)]],
+          data
         )[lv])
       }
     ),
@@ -319,7 +320,8 @@ groups_plan_spans <- function(s, sid, base, data, scale_map) {
     shapes = s$.shape_levels,
     ename = if (!is.null(s$event_x)) groups_col_name(data, s$event_x),
     fills = if (!is.null(lv)) {
-      unname(groups_level_colors(scale_map, color, lv, data[[color]])[lv])
+      unname(groups_level_colors(scale_map, color, lv, data[[color]],
+                                 data)[lv])
     } else {
       dd_palette(1L)
     }
