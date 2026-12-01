@@ -212,7 +212,7 @@
    * @param {any} k
    */
   const distCategories = (k) => {
-    const { look, plotW, SEP, split, slots, cats, axisOn, vertical, shown } = k;
+    const { look, plotW, SEP, slots, cats, axisOn, vertical, shown } = k;
     /** @type {Map<string, string> | null} */
     const catLabelMap = axisOn ? new Map() : null;
     if (catLabelMap) {

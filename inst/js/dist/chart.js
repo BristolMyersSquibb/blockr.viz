@@ -1,4 +1,4 @@
-// blockr.viz bundle 0e4677acd365733edc728d1842801cb3, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle e63ddfa5514269379a83a0bb032e679d, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -4645,7 +4645,7 @@
    * @param {any} k
    */
   const distCategories = (k) => {
-    const { look, plotW, SEP, split, slots, cats, axisOn, vertical, shown } = k;
+    const { look, plotW, SEP, slots, cats, axisOn, vertical, shown } = k;
     /** @type {Map<string, string> | null} */
     const catLabelMap = axisOn ? new Map() : null;
     if (catLabelMap) {
