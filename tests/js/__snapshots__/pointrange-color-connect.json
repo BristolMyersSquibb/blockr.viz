@@ -121,44 +121,43 @@
        "axisLine": {
         "lineStyle": {
          "color": "#d1d5db"
-        }
+        },
+        "onZero": false
        },
        "scale": true
       },
-      "yAxis": {
-       "type": "category",
-       "data": [
-        "Baseline\u0000High Dose",
-        "Baseline\u0000Low Dose",
-        "Baseline\u0000Placebo",
-        "Week 2\u0000High Dose",
-        "Week 2\u0000Low Dose",
-        "Week 2\u0000Placebo",
-        "Week 4\u0000High Dose",
-        "Week 4\u0000Low Dose",
-        "Week 4\u0000Placebo",
-        "Week 8\u0000High Dose",
-        "Week 8\u0000Low Dose",
-        "Week 8\u0000Placebo",
-        "Week 12\u0000High Dose",
-        "Week 12\u0000Low Dose",
-        "Week 12\u0000Placebo"
-       ],
-       "inverse": true,
-       "axisLabel": {
-        "color": "#6b7280",
-        "fontSize": 12,
-        "align": "left",
-        "margin": 71,
-        "width": 66,
-        "overflow": "truncate",
-        "ellipsis": "…",
-        "formatter": "[fn]"
+      "yAxis": [
+       {
+        "type": "category",
+        "data": [
+         "Baseline",
+         "Week 2",
+         "Week 4",
+         "Week 8",
+         "Week 12"
+        ],
+        "inverse": true,
+        "axisLabel": {
+         "color": "#6b7280",
+         "fontSize": 12,
+         "align": "left",
+         "margin": 71,
+         "width": 66,
+         "overflow": "truncate",
+         "ellipsis": "…"
+        },
+        "axisLine": {
+         "show": false
+        }
        },
-       "axisLine": {
-        "show": false
+       {
+        "type": "value",
+        "show": false,
+        "min": -0.5,
+        "max": 4.5,
+        "inverse": true
        }
-      },
+      ],
       "series": [
        {
         "type": "line",
@@ -169,23 +168,23 @@
         "data": [
          [
           27.7033,
-          0
+          -0.25
          ],
          [
           29.5733,
-          3
+          0.75
          ],
          [
           31.4433,
-          6
+          1.75
          ],
          [
           34.8133,
-          9
+          2.75
          ],
          [
           36.3333,
-          12
+          3.75
          ]
         ],
         "showSymbol": false,
@@ -205,6 +204,7 @@
         "tooltip": {
          "show": false
         },
+        "yAxisIndex": 1,
         "cursor": "pointer"
        },
        {
@@ -214,31 +214,46 @@
         "silent": true,
         "z": 1,
         "data": [
-         [
-          0,
-          25.37,
-          30.0367
-         ],
-         [
-          3,
-          27.24,
-          31.9067
-         ],
-         [
-          6,
-          29.11,
-          33.7767
-         ],
-         [
-          9,
-          32.48,
-          37.1467
-         ],
-         [
-          12,
-          34,
-          38.6667
-         ]
+         {
+          "value": [
+           -0.25,
+           25.37,
+           30.0367
+          ],
+          "name": "Baseline\u0000High Dose"
+         },
+         {
+          "value": [
+           0.75,
+           27.24,
+           31.9067
+          ],
+          "name": "Week 2\u0000High Dose"
+         },
+         {
+          "value": [
+           1.75,
+           29.11,
+           33.7767
+          ],
+          "name": "Week 4\u0000High Dose"
+         },
+         {
+          "value": [
+           2.75,
+           32.48,
+           37.1467
+          ],
+          "name": "Week 8\u0000High Dose"
+         },
+         {
+          "value": [
+           3.75,
+           34,
+           38.6667
+          ],
+          "name": "Week 12\u0000High Dose"
+         }
         ],
         "encode": {
          "y": 0,
@@ -248,6 +263,7 @@
          ]
         },
         "renderItem": "[fn]",
+        "yAxisIndex": 1,
         "emphasis": {
          "disabled": true,
          "scale": false
@@ -262,7 +278,7 @@
          {
           "value": [
            27.7033,
-           0
+           -0.25
           ],
           "name": "Baseline\u0000High Dose",
           "center": 27.7033,
@@ -273,7 +289,7 @@
          {
           "value": [
            29.5733,
-           3
+           0.75
           ],
           "name": "Week 2\u0000High Dose",
           "center": 29.5733,
@@ -284,7 +300,7 @@
          {
           "value": [
            31.4433,
-           6
+           1.75
           ],
           "name": "Week 4\u0000High Dose",
           "center": 31.4433,
@@ -295,7 +311,7 @@
          {
           "value": [
            34.8133,
-           9
+           2.75
           ],
           "name": "Week 8\u0000High Dose",
           "center": 34.8133,
@@ -306,7 +322,7 @@
          {
           "value": [
            36.3333,
-           12
+           3.75
           ],
           "name": "Week 12\u0000High Dose",
           "center": 36.3333,
@@ -328,6 +344,7 @@
          "disabled": true,
          "scale": false
         },
+        "yAxisIndex": 1,
         "cursor": "pointer"
        },
        {
@@ -339,23 +356,23 @@
         "data": [
          [
           26.87,
-          1
+          0
          ],
          [
           27.9067,
-          4
+          1
          ],
          [
           30.61,
-          7
+          2
          ],
          [
           33.98,
-          10
+          3
          ],
          [
           35.5,
-          13
+          4
          ]
         ],
         "showSymbol": false,
@@ -375,6 +392,7 @@
         "tooltip": {
          "show": false
         },
+        "yAxisIndex": 1,
         "cursor": "pointer"
        },
        {
@@ -384,31 +402,46 @@
         "silent": true,
         "z": 1,
         "data": [
-         [
-          1,
-          24.4036,
-          29.3364
-         ],
-         [
-          4,
-          24.6237,
-          31.1896
-         ],
-         [
-          7,
-          28.1436,
-          33.0764
-         ],
-         [
-          10,
-          31.5136,
-          36.4464
-         ],
-         [
-          13,
-          33.0336,
-          37.9664
-         ]
+         {
+          "value": [
+           0,
+           24.4036,
+           29.3364
+          ],
+          "name": "Baseline\u0000Low Dose"
+         },
+         {
+          "value": [
+           1,
+           24.6237,
+           31.1896
+          ],
+          "name": "Week 2\u0000Low Dose"
+         },
+         {
+          "value": [
+           2,
+           28.1436,
+           33.0764
+          ],
+          "name": "Week 4\u0000Low Dose"
+         },
+         {
+          "value": [
+           3,
+           31.5136,
+           36.4464
+          ],
+          "name": "Week 8\u0000Low Dose"
+         },
+         {
+          "value": [
+           4,
+           33.0336,
+           37.9664
+          ],
+          "name": "Week 12\u0000Low Dose"
+         }
         ],
         "encode": {
          "y": 0,
@@ -418,6 +451,7 @@
          ]
         },
         "renderItem": "[fn]",
+        "yAxisIndex": 1,
         "emphasis": {
          "disabled": true,
          "scale": false
@@ -432,7 +466,7 @@
          {
           "value": [
            26.87,
-           1
+           0
           ],
           "name": "Baseline\u0000Low Dose",
           "center": 26.87,
@@ -443,7 +477,7 @@
          {
           "value": [
            27.9067,
-           4
+           1
           ],
           "name": "Week 2\u0000Low Dose",
           "center": 27.9067,
@@ -454,7 +488,7 @@
          {
           "value": [
            30.61,
-           7
+           2
           ],
           "name": "Week 4\u0000Low Dose",
           "center": 30.61,
@@ -465,7 +499,7 @@
          {
           "value": [
            33.98,
-           10
+           3
           ],
           "name": "Week 8\u0000Low Dose",
           "center": 33.98,
@@ -476,7 +510,7 @@
          {
           "value": [
            35.5,
-           13
+           4
           ],
           "name": "Week 12\u0000Low Dose",
           "center": 35.5,
@@ -498,6 +532,7 @@
          "disabled": true,
          "scale": false
         },
+        "yAxisIndex": 1,
         "cursor": "pointer"
        },
        {
@@ -509,23 +544,23 @@
         "data": [
          [
           26.37,
-          2
+          0.25
          ],
          [
           28.5733,
-          5
+          1.25
          ],
          [
           30.11,
-          8
+          2.25
          ],
          [
           33.48,
-          11
+          3.25
          ],
          [
           34.6667,
-          14
+          4.25
          ]
         ],
         "showSymbol": false,
@@ -545,6 +580,7 @@
         "tooltip": {
          "show": false
         },
+        "yAxisIndex": 1,
         "cursor": "pointer"
        },
        {
@@ -554,31 +590,46 @@
         "silent": true,
         "z": 1,
         "data": [
-         [
-          2,
-          24.6867,
-          28.0533
-         ],
-         [
-          5,
-          26.24,
-          30.9067
-         ],
-         [
-          8,
-          28.4267,
-          31.7933
-         ],
-         [
-          11,
-          31.7967,
-          35.1633
-         ],
-         [
-          14,
-          32.3333,
-          37
-         ]
+         {
+          "value": [
+           0.25,
+           24.6867,
+           28.0533
+          ],
+          "name": "Baseline\u0000Placebo"
+         },
+         {
+          "value": [
+           1.25,
+           26.24,
+           30.9067
+          ],
+          "name": "Week 2\u0000Placebo"
+         },
+         {
+          "value": [
+           2.25,
+           28.4267,
+           31.7933
+          ],
+          "name": "Week 4\u0000Placebo"
+         },
+         {
+          "value": [
+           3.25,
+           31.7967,
+           35.1633
+          ],
+          "name": "Week 8\u0000Placebo"
+         },
+         {
+          "value": [
+           4.25,
+           32.3333,
+           37
+          ],
+          "name": "Week 12\u0000Placebo"
+         }
         ],
         "encode": {
          "y": 0,
@@ -588,6 +639,7 @@
          ]
         },
         "renderItem": "[fn]",
+        "yAxisIndex": 1,
         "emphasis": {
          "disabled": true,
          "scale": false
@@ -602,7 +654,7 @@
          {
           "value": [
            26.37,
-           2
+           0.25
           ],
           "name": "Baseline\u0000Placebo",
           "center": 26.37,
@@ -613,7 +665,7 @@
          {
           "value": [
            28.5733,
-           5
+           1.25
           ],
           "name": "Week 2\u0000Placebo",
           "center": 28.5733,
@@ -624,7 +676,7 @@
          {
           "value": [
            30.11,
-           8
+           2.25
           ],
           "name": "Week 4\u0000Placebo",
           "center": 30.11,
@@ -635,7 +687,7 @@
          {
           "value": [
            33.48,
-           11
+           3.25
           ],
           "name": "Week 8\u0000Placebo",
           "center": 33.48,
@@ -646,7 +698,7 @@
          {
           "value": [
            34.6667,
-           14
+           4.25
           ],
           "name": "Week 12\u0000Placebo",
           "center": 34.6667,
@@ -668,6 +720,7 @@
          "disabled": true,
          "scale": false
         },
+        "yAxisIndex": 1,
         "cursor": "pointer"
        }
       ],
@@ -685,55 +738,39 @@
       ]
      },
      "probes": {
-      "axisLabels": {
-       "yAxis0": [
-        "Baseline",
-        "Baseline",
-        "Baseline",
-        "Week 2",
-        "Week 2",
-        "Week 2",
-        "Week 4",
-        "Week 4",
-        "Week 4",
-        "Week 8",
-        "Week 8",
-        "Week 8"
-       ]
-      },
       "tooltip": [
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 4</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 4</div>",
-       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.57 (27.24 – 31.91)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">27.91 (24.62 – 31.19)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.57 (26.24 – 30.91)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 4</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 4</div>",
-       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.57 (27.24 – 31.91)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">27.91 (24.62 – 31.19)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.57 (26.24 – 30.91)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
+       "",
+       "",
+       "",
+       "",
        "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
        "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.57 (27.24 – 31.91)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">27.91 (24.62 – 31.19)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.57 (26.24 – 30.91)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
        "<div class=\"vz-tt-head\"><span>Week 4</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">31.44 (29.11 – 33.78)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">30.61 (28.14 – 33.08)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">30.11 (28.43 – 31.79)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
        "<div class=\"vz-tt-head\"><span>Week 8</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">34.81 (32.48 – 37.15)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">33.98 (31.51 – 36.45)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">33.48 (31.8 – 35.16)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
        "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 4</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 4</div>",
        "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.57 (27.24 – 31.91)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">27.91 (24.62 – 31.19)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.57 (26.24 – 30.91)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 4</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 4</div>",
-       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.57 (27.24 – 31.91)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">27.91 (24.62 – 31.19)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.57 (26.24 – 30.91)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
+       "<div class=\"vz-tt-head\"><span>Week 4</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">31.44 (29.11 – 33.78)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">30.61 (28.14 – 33.08)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">30.11 (28.43 – 31.79)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
+       "<div class=\"vz-tt-head\"><span>Week 8</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">34.81 (32.48 – 37.15)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">33.98 (31.51 – 36.45)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">33.48 (31.8 – 35.16)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
+       "",
+       "",
+       "",
+       "",
        "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 4</div>",
        "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.57 (27.24 – 31.91)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">27.91 (24.62 – 31.19)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.57 (26.24 – 30.91)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 3</div>",
        "<div class=\"vz-tt-head\"><span>Week 4</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">31.44 (29.11 – 33.78)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">30.61 (28.14 – 33.08)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">30.11 (28.43 – 31.79)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 4</div>",
        "<div class=\"vz-tt-head\"><span>Week 8</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">34.81 (32.48 – 37.15)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">33.98 (31.51 – 36.45)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">33.48 (31.8 – 35.16)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 4</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
        "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 4</div>",
+       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.57 (27.24 – 31.91)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">27.91 (24.62 – 31.19)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.57 (26.24 – 30.91)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 3</div>",
+       "<div class=\"vz-tt-head\"><span>Week 4</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">31.44 (29.11 – 33.78)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">30.61 (28.14 – 33.08)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">30.11 (28.43 – 31.79)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 4</div>",
+       "<div class=\"vz-tt-head\"><span>Week 8</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">34.81 (32.48 – 37.15)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">33.98 (31.51 – 36.45)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">33.48 (31.8 – 35.16)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 4</div>",
+       "",
+       "",
+       "",
+       "",
        "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 4</div>",
-       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.57 (27.24 – 31.91)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">27.91 (24.62 – 31.19)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.57 (26.24 – 30.91)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 4</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.7 (25.37 – 30.04)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.87 (24.4 – 29.34)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">26.37 (24.69 – 28.05)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 4</div>",
-       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.57 (27.24 – 31.91)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">27.91 (24.62 – 31.19)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.57 (26.24 – 30.91)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 3</div>"
+       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.57 (27.24 – 31.91)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">27.91 (24.62 – 31.19)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.57 (26.24 – 30.91)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 3</div>",
+       "<div class=\"vz-tt-head\"><span>Week 4</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">31.44 (29.11 – 33.78)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">30.61 (28.14 – 33.08)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">30.11 (28.43 – 31.79)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 4</div>",
+       "<div class=\"vz-tt-head\"><span>Week 8</span></div><div class=\"vz-tt-row vz-tt-label\">Mean (±1 SE)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">34.81 (32.48 – 37.15)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">33.98 (31.51 – 36.45)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">33.48 (31.8 – 35.16)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 4</div>"
       ]
      }
     }

@@ -159,12 +159,11 @@
         return { data: (s.data || []).map((/** @type {any} */ d) => d == null ? d
           : withItemStyle(d, look(on(d.name, null), s))) };
       }
-      // A box series is custom, one datum per category (option-distribution.js).
+      // A box series is custom, one datum per drawn slot, named by the slot (option-distribution.js).
       if (typeof s.id === 'string' && s.id.indexOf('__box_') === 0) {
-        if (cats.length === 0) return {};
-        return { data: (s.data || []).map((/** @type {any} */ v, /** @type {number} */ i) => {
+        return { data: (s.data || []).map((/** @type {any} */ v) => {
           if (!v || typeof v !== 'object') return v;
-          const [g, lv] = slotMark(cats[i]);
+          const [g, lv] = slotMark(v.name);
           return withItemStyle(v, look(on(g, lv), s));
         }) };
       }

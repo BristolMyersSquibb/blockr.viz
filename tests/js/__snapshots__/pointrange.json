@@ -77,33 +77,41 @@
        "top": 30,
        "bottom": 46
       },
-      "xAxis": {
-       "type": "category",
-       "data": [
-        "Baseline",
-        "Week 2",
-        "Week 4",
-        "Week 8",
-        "Week 12"
-       ],
-       "axisLabel": {
-        "color": "#6b7280",
-        "fontSize": 12,
-        "interval": 0,
-        "lineHeight": 15,
-        "rotate": 0,
-        "__wrapAt": 0,
-        "__lines": 1
-       },
-       "axisLine": {
-        "lineStyle": {
-         "color": "#d1d5db"
+      "xAxis": [
+       {
+        "type": "category",
+        "data": [
+         "Baseline",
+         "Week 2",
+         "Week 4",
+         "Week 8",
+         "Week 12"
+        ],
+        "axisLabel": {
+         "color": "#6b7280",
+         "fontSize": 12,
+         "interval": 0,
+         "lineHeight": 15,
+         "rotate": 0,
+         "__wrapAt": 0,
+         "__lines": 1
+        },
+        "axisLine": {
+         "lineStyle": {
+          "color": "#d1d5db"
+         }
+        },
+        "axisTick": {
+         "show": false
         }
        },
-       "axisTick": {
-        "show": false
+       {
+        "type": "value",
+        "show": false,
+        "min": -0.5,
+        "max": 4.5
        }
-      },
+      ],
       "yAxis": {
        "type": "value",
        "name": "Analysis Value",
@@ -120,7 +128,8 @@
        "axisLine": {
         "lineStyle": {
          "color": "#d1d5db"
-        }
+        },
+        "onZero": false
        },
        "splitLine": {
         "lineStyle": {
@@ -137,31 +146,46 @@
         "silent": true,
         "z": 1,
         "data": [
-         [
-          0,
-          25.8292,
-          27.9108
-         ],
-         [
-          1,
-          27.418,
-          29.862
-         ],
-         [
-          2,
-          29.5692,
-          31.6508
-         ],
-         [
-          3,
-          32.9392,
-          35.0208
-         ],
-         [
-          4,
-          34.3155,
-          36.5936
-         ]
+         {
+          "value": [
+           0,
+           25.8292,
+           27.9108
+          ],
+          "name": "Baseline"
+         },
+         {
+          "value": [
+           1,
+           27.418,
+           29.862
+          ],
+          "name": "Week 2"
+         },
+         {
+          "value": [
+           2,
+           29.5692,
+           31.6508
+          ],
+          "name": "Week 4"
+         },
+         {
+          "value": [
+           3,
+           32.9392,
+           35.0208
+          ],
+          "name": "Week 8"
+         },
+         {
+          "value": [
+           4,
+           34.3155,
+           36.5936
+          ],
+          "name": "Week 12"
+         }
         ],
         "encode": {
          "x": 0,
@@ -171,6 +195,7 @@
          ]
         },
         "renderItem": "[fn]",
+        "xAxisIndex": 1,
         "emphasis": {
          "disabled": true,
          "scale": false
@@ -250,6 +275,7 @@
          "disabled": true,
          "scale": false
         },
+        "xAxisIndex": 1,
         "cursor": "pointer"
        }
       ],

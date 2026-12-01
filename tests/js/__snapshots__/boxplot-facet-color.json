@@ -115,21 +115,11 @@
        {
         "type": "category",
         "data": [
-         "Baseline\u0000High Dose",
-         "Baseline\u0000Low Dose",
-         "Baseline\u0000Placebo",
-         "Week 2\u0000High Dose",
-         "Week 2\u0000Low Dose",
-         "Week 2\u0000Placebo",
-         "Week 4\u0000High Dose",
-         "Week 4\u0000Low Dose",
-         "Week 4\u0000Placebo",
-         "Week 8\u0000High Dose",
-         "Week 8\u0000Low Dose",
-         "Week 8\u0000Placebo",
-         "Week 12\u0000High Dose",
-         "Week 12\u0000Low Dose",
-         "Week 12\u0000Placebo"
+         "Baseline",
+         "Week 2",
+         "Week 4",
+         "Week 8",
+         "Week 12"
         ],
         "axisLabel": {
          "color": "#6b7280",
@@ -151,82 +141,10 @@
         }
        },
        {
-        "type": "category",
-        "data": [
-         "Baseline\u0000High Dose",
-         "Baseline\u0000Low Dose",
-         "Baseline\u0000Placebo",
-         "Week 2\u0000High Dose",
-         "Week 2\u0000Low Dose",
-         "Week 2\u0000Placebo",
-         "Week 4\u0000High Dose",
-         "Week 4\u0000Low Dose",
-         "Week 4\u0000Placebo",
-         "Week 8\u0000High Dose",
-         "Week 8\u0000Low Dose",
-         "Week 8\u0000Placebo",
-         "Week 12\u0000High Dose",
-         "Week 12\u0000Low Dose",
-         "Week 12\u0000Placebo"
-        ],
-        "axisLabel": {
-         "color": "#6b7280",
-         "fontSize": 12,
-         "interval": 0,
-         "lineHeight": 15,
-         "rotate": 90,
-         "__wrapAt": 160,
-         "__lines": 1,
-         "formatter": "[fn]"
-        },
-        "axisLine": {
-         "lineStyle": {
-          "color": "#d1d5db"
-         }
-        },
-        "axisTick": {
-         "show": false
-        },
-        "show": false
-       },
-       {
-        "type": "category",
-        "data": [
-         "Baseline\u0000High Dose",
-         "Baseline\u0000Low Dose",
-         "Baseline\u0000Placebo",
-         "Week 2\u0000High Dose",
-         "Week 2\u0000Low Dose",
-         "Week 2\u0000Placebo",
-         "Week 4\u0000High Dose",
-         "Week 4\u0000Low Dose",
-         "Week 4\u0000Placebo",
-         "Week 8\u0000High Dose",
-         "Week 8\u0000Low Dose",
-         "Week 8\u0000Placebo",
-         "Week 12\u0000High Dose",
-         "Week 12\u0000Low Dose",
-         "Week 12\u0000Placebo"
-        ],
-        "axisLabel": {
-         "color": "#6b7280",
-         "fontSize": 12,
-         "interval": 0,
-         "lineHeight": 15,
-         "rotate": 90,
-         "__wrapAt": 160,
-         "__lines": 1,
-         "formatter": "[fn]"
-        },
-        "axisLine": {
-         "lineStyle": {
-          "color": "#d1d5db"
-         }
-        },
-        "axisTick": {
-         "show": false
-        },
-        "show": false
+        "type": "value",
+        "show": false,
+        "min": -0.5,
+        "max": 4.5
        }
       ],
       "yAxis": {
@@ -245,7 +163,8 @@
        "axisLine": {
         "lineStyle": {
          "color": "#d1d5db"
-        }
+        },
+        "onZero": false
        },
        "splitLine": {
         "lineStyle": {
@@ -263,7 +182,7 @@
         "data": [
          {
           "value": [
-           0,
+           -0.25,
            23.37,
            23.37,
            23.37,
@@ -275,29 +194,7 @@
          },
          {
           "value": [
-           1,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           2,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           3,
+           0.75,
            25.24,
            25.24,
            25.24,
@@ -309,29 +206,7 @@
          },
          {
           "value": [
-           4,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           5,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           6,
+           1.75,
            27.11,
            27.11,
            27.11,
@@ -343,29 +218,7 @@
          },
          {
           "value": [
-           7,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           8,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           9,
+           2.75,
            30.48,
            30.48,
            30.48,
@@ -377,29 +230,7 @@
          },
          {
           "value": [
-           10,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           11,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           12,
+           3.75,
            32,
            32,
            32,
@@ -408,28 +239,6 @@
           ],
           "n": 1,
           "name": "Week 12\u0000High Dose"
-         },
-         {
-          "value": [
-           13,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           14,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
          }
         ],
         "encode": {
@@ -443,11 +252,11 @@
          ]
         },
         "renderItem": "[fn]",
-        "xAxisIndex": 0,
         "itemStyle": {
          "color": "#0072B2",
          "cursor": "pointer"
         },
+        "xAxisIndex": 1,
         "emphasis": {
          "disabled": true,
          "scale": false
@@ -463,17 +272,6 @@
          {
           "value": [
            0,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           1,
            21.37,
            22.12,
            22.87,
@@ -485,29 +283,7 @@
          },
          {
           "value": [
-           2,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           3,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           4,
+           1,
            23.24,
            23.99,
            24.74,
@@ -519,29 +295,7 @@
          },
          {
           "value": [
-           5,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           6,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           7,
+           2,
            25.11,
            25.86,
            26.61,
@@ -553,29 +307,7 @@
          },
          {
           "value": [
-           8,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           9,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           10,
+           3,
            28.48,
            29.23,
            29.98,
@@ -587,29 +319,7 @@
          },
          {
           "value": [
-           11,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           12,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           13,
+           4,
            30,
            30.75,
            31.5,
@@ -618,17 +328,6 @@
           ],
           "n": 2,
           "name": "Week 12\u0000Low Dose"
-         },
-         {
-          "value": [
-           14,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
          }
         ],
         "encode": {
@@ -642,11 +341,11 @@
          ]
         },
         "renderItem": "[fn]",
-        "xAxisIndex": 1,
         "itemStyle": {
          "color": "#E69F00",
          "cursor": "pointer"
         },
+        "xAxisIndex": 1,
         "emphasis": {
          "disabled": true,
          "scale": false
@@ -661,29 +360,7 @@
         "data": [
          {
           "value": [
-           0,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           1,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           2,
+           0.25,
            22.37,
            23.12,
            23.87,
@@ -695,29 +372,7 @@
          },
          {
           "value": [
-           3,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           4,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           5,
+           1.25,
            24.24,
            24.24,
            24.24,
@@ -729,29 +384,7 @@
          },
          {
           "value": [
-           6,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           7,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           8,
+           2.25,
            26.11,
            26.86,
            27.61,
@@ -763,29 +396,7 @@
          },
          {
           "value": [
-           9,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           10,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           11,
+           3.25,
            29.48,
            30.23,
            30.98,
@@ -797,29 +408,7 @@
          },
          {
           "value": [
-           12,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           13,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           14,
+           4.25,
            31,
            31.75,
            32.5,
@@ -841,11 +430,11 @@
          ]
         },
         "renderItem": "[fn]",
-        "xAxisIndex": 2,
         "itemStyle": {
          "color": "#009E73",
          "cursor": "pointer"
         },
+        "xAxisIndex": 1,
         "emphasis": {
          "disabled": true,
          "scale": false
@@ -871,60 +460,25 @@
       "axisLabels": {
        "xAxis0": [
         "Baseline",
-        "Baseline",
-        "Baseline",
         "Week 2",
-        "Week 2",
-        "Week 2",
-        "Week 4",
-        "Week 4",
         "Week 4",
         "Week 8",
-        "Week 8",
-        "Week 8"
-       ],
-       "xAxis1": [
-        "Baseline",
-        "Baseline",
-        "Baseline",
-        "Week 2",
-        "Week 2",
-        "Week 2",
-        "Week 4",
-        "Week 4",
-        "Week 4",
-        "Week 8",
-        "Week 8",
-        "Week 8"
-       ],
-       "xAxis2": [
-        "Baseline",
-        "Baseline",
-        "Baseline",
-        "Week 2",
-        "Week 2",
-        "Week 2",
-        "Week 4",
-        "Week 4",
-        "Week 4",
-        "Week 8",
-        "Week 8",
-        "Week 8"
+        "Week 12"
        ]
       },
       "tooltip": [
        "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">23.37 (23.37 – 23.37)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">22.87 (22.12 – 23.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">23.87 (23.12 – 24.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 1 · Whiskers (1.5×IQR) 23.37 – 23.37</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">23.37 (23.37 – 23.37)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">22.87 (22.12 – 23.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">23.87 (23.12 – 24.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 2 · Whiskers (1.5×IQR) 21.37 – 24.37</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">23.37 (23.37 – 23.37)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">22.87 (22.12 – 23.62)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">23.87 (23.12 – 24.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 2 · Whiskers (1.5×IQR) 22.37 – 25.37</div>",
        "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">25.24 (25.24 – 25.24)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">24.74 (23.99 – 25.49)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">24.24 (24.24 – 24.24)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 1 · Whiskers (1.5×IQR) 25.24 – 25.24</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">23.37 (23.37 – 23.37)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">22.87 (22.12 – 23.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">23.87 (23.12 – 24.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 1 · Whiskers (1.5×IQR) 23.37 – 23.37</div>",
+       "<div class=\"vz-tt-head\"><span>Week 4</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.11 (27.11 – 27.11)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.61 (25.86 – 27.36)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">27.61 (26.86 – 28.36)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 1 · Whiskers (1.5×IQR) 27.11 – 27.11</div>",
+       "<div class=\"vz-tt-head\"><span>Week 8</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">30.48 (30.48 – 30.48)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">29.98 (29.23 – 30.73)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">30.98 (30.23 – 31.73)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 1 · Whiskers (1.5×IQR) 30.48 – 30.48</div>",
        "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">23.37 (23.37 – 23.37)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">22.87 (22.12 – 23.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">23.87 (23.12 – 24.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 2 · Whiskers (1.5×IQR) 21.37 – 24.37</div>",
+       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">25.24 (25.24 – 25.24)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">24.74 (23.99 – 25.49)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">24.24 (24.24 – 24.24)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 2 · Whiskers (1.5×IQR) 23.24 – 26.24</div>",
+       "<div class=\"vz-tt-head\"><span>Week 4</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.11 (27.11 – 27.11)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.61 (25.86 – 27.36)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">27.61 (26.86 – 28.36)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 2 · Whiskers (1.5×IQR) 25.11 – 28.11</div>",
+       "<div class=\"vz-tt-head\"><span>Week 8</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">30.48 (30.48 – 30.48)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">29.98 (29.23 – 30.73)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">30.98 (30.23 – 31.73)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 2 · Whiskers (1.5×IQR) 28.48 – 31.48</div>",
        "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">23.37 (23.37 – 23.37)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">22.87 (22.12 – 23.62)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">23.87 (23.12 – 24.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 2 · Whiskers (1.5×IQR) 22.37 – 25.37</div>",
-       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">25.24 (25.24 – 25.24)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">24.74 (23.99 – 25.49)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">24.24 (24.24 – 24.24)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 1 · Whiskers (1.5×IQR) 25.24 – 25.24</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">23.37 (23.37 – 23.37)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">22.87 (22.12 – 23.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">23.87 (23.12 – 24.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 1 · Whiskers (1.5×IQR) 23.37 – 23.37</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">23.37 (23.37 – 23.37)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">22.87 (22.12 – 23.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">23.87 (23.12 – 24.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 2 · Whiskers (1.5×IQR) 21.37 – 24.37</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">23.37 (23.37 – 23.37)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">22.87 (22.12 – 23.62)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">23.87 (23.12 – 24.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 2 · Whiskers (1.5×IQR) 22.37 – 25.37</div>",
-       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">25.24 (25.24 – 25.24)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">24.74 (23.99 – 25.49)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">24.24 (24.24 – 24.24)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 1 · Whiskers (1.5×IQR) 25.24 – 25.24</div>"
+       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">25.24 (25.24 – 25.24)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">24.74 (23.99 – 25.49)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">24.24 (24.24 – 24.24)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 1 · Whiskers (1.5×IQR) 24.24 – 24.24</div>",
+       "<div class=\"vz-tt-head\"><span>Week 4</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">27.11 (27.11 – 27.11)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">26.61 (25.86 – 27.36)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">27.61 (26.86 – 28.36)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 2 · Whiskers (1.5×IQR) 26.11 – 29.11</div>",
+       "<div class=\"vz-tt-head\"><span>Week 8</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">30.48 (30.48 – 30.48)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">29.98 (29.23 – 30.73)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">30.98 (30.23 – 31.73)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 2 · Whiskers (1.5×IQR) 29.48 – 32.48</div>"
       ]
      }
     },
@@ -950,7 +504,7 @@
         "data": [
          {
           "value": [
-           0,
+           -0.25,
            23.37,
            23.37,
            23.37,
@@ -967,39 +521,7 @@
          },
          {
           "value": [
-           1,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           2,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           3,
+           0.75,
            25.24,
            25.24,
            25.24,
@@ -1016,39 +538,7 @@
          },
          {
           "value": [
-           4,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           5,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           6,
+           1.75,
            27.11,
            27.11,
            27.11,
@@ -1065,39 +555,7 @@
          },
          {
           "value": [
-           7,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           8,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           9,
+           2.75,
            30.48,
            30.48,
            30.48,
@@ -1114,39 +572,7 @@
          },
          {
           "value": [
-           10,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           11,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           12,
+           3.75,
            32,
            32,
            32,
@@ -1160,38 +586,6 @@
            "borderColor": "transparent",
            "borderWidth": 0
           }
-         },
-         {
-          "value": [
-           13,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           14,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
          }
         ]
        },
@@ -1200,22 +594,6 @@
          {
           "value": [
            0,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           1,
            21.37,
            22.12,
            22.87,
@@ -1232,39 +610,7 @@
          },
          {
           "value": [
-           2,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           3,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           4,
+           1,
            23.24,
            23.99,
            24.74,
@@ -1281,39 +627,7 @@
          },
          {
           "value": [
-           5,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           6,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           7,
+           2,
            25.11,
            25.86,
            26.61,
@@ -1330,39 +644,7 @@
          },
          {
           "value": [
-           8,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           9,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           10,
+           3,
            28.48,
            29.23,
            29.98,
@@ -1379,39 +661,7 @@
          },
          {
           "value": [
-           11,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           12,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           13,
+           4,
            30,
            30.75,
            31.5,
@@ -1425,22 +675,6 @@
            "borderColor": "transparent",
            "borderWidth": 0
           }
-         },
-         {
-          "value": [
-           14,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
          }
         ]
        },
@@ -1448,39 +682,7 @@
         "data": [
          {
           "value": [
-           0,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           1,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           2,
+           0.25,
            22.37,
            23.12,
            23.87,
@@ -1497,39 +699,7 @@
          },
          {
           "value": [
-           3,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           4,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           5,
+           1.25,
            24.24,
            24.24,
            24.24,
@@ -1546,39 +716,7 @@
          },
          {
           "value": [
-           6,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           7,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           8,
+           2.25,
            26.11,
            26.86,
            27.61,
@@ -1595,39 +733,7 @@
          },
          {
           "value": [
-           9,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           10,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           11,
+           3.25,
            29.48,
            30.23,
            30.98,
@@ -1644,39 +750,7 @@
          },
          {
           "value": [
-           12,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           13,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           14,
+           4.25,
            31,
            31.75,
            32.5,
@@ -1745,21 +819,11 @@
        {
         "type": "category",
         "data": [
-         "Baseline\u0000High Dose",
-         "Baseline\u0000Low Dose",
-         "Baseline\u0000Placebo",
-         "Week 2\u0000High Dose",
-         "Week 2\u0000Low Dose",
-         "Week 2\u0000Placebo",
-         "Week 4\u0000High Dose",
-         "Week 4\u0000Low Dose",
-         "Week 4\u0000Placebo",
-         "Week 8\u0000High Dose",
-         "Week 8\u0000Low Dose",
-         "Week 8\u0000Placebo",
-         "Week 12\u0000High Dose",
-         "Week 12\u0000Low Dose",
-         "Week 12\u0000Placebo"
+         "Baseline",
+         "Week 2",
+         "Week 4",
+         "Week 8",
+         "Week 12"
         ],
         "axisLabel": {
          "color": "#6b7280",
@@ -1781,82 +845,10 @@
         }
        },
        {
-        "type": "category",
-        "data": [
-         "Baseline\u0000High Dose",
-         "Baseline\u0000Low Dose",
-         "Baseline\u0000Placebo",
-         "Week 2\u0000High Dose",
-         "Week 2\u0000Low Dose",
-         "Week 2\u0000Placebo",
-         "Week 4\u0000High Dose",
-         "Week 4\u0000Low Dose",
-         "Week 4\u0000Placebo",
-         "Week 8\u0000High Dose",
-         "Week 8\u0000Low Dose",
-         "Week 8\u0000Placebo",
-         "Week 12\u0000High Dose",
-         "Week 12\u0000Low Dose",
-         "Week 12\u0000Placebo"
-        ],
-        "axisLabel": {
-         "color": "#6b7280",
-         "fontSize": 12,
-         "interval": 0,
-         "lineHeight": 15,
-         "rotate": 90,
-         "__wrapAt": 160,
-         "__lines": 1,
-         "formatter": "[fn]"
-        },
-        "axisLine": {
-         "lineStyle": {
-          "color": "#d1d5db"
-         }
-        },
-        "axisTick": {
-         "show": false
-        },
-        "show": false
-       },
-       {
-        "type": "category",
-        "data": [
-         "Baseline\u0000High Dose",
-         "Baseline\u0000Low Dose",
-         "Baseline\u0000Placebo",
-         "Week 2\u0000High Dose",
-         "Week 2\u0000Low Dose",
-         "Week 2\u0000Placebo",
-         "Week 4\u0000High Dose",
-         "Week 4\u0000Low Dose",
-         "Week 4\u0000Placebo",
-         "Week 8\u0000High Dose",
-         "Week 8\u0000Low Dose",
-         "Week 8\u0000Placebo",
-         "Week 12\u0000High Dose",
-         "Week 12\u0000Low Dose",
-         "Week 12\u0000Placebo"
-        ],
-        "axisLabel": {
-         "color": "#6b7280",
-         "fontSize": 12,
-         "interval": 0,
-         "lineHeight": 15,
-         "rotate": 90,
-         "__wrapAt": 160,
-         "__lines": 1,
-         "formatter": "[fn]"
-        },
-        "axisLine": {
-         "lineStyle": {
-          "color": "#d1d5db"
-         }
-        },
-        "axisTick": {
-         "show": false
-        },
-        "show": false
+        "type": "value",
+        "show": false,
+        "min": -0.5,
+        "max": 4.5
        }
       ],
       "yAxis": {
@@ -1875,7 +867,8 @@
        "axisLine": {
         "lineStyle": {
          "color": "#d1d5db"
-        }
+        },
+        "onZero": false
        },
        "splitLine": {
         "lineStyle": {
@@ -1893,7 +886,7 @@
         "data": [
          {
           "value": [
-           0,
+           -0.25,
            28.37,
            29.12,
            29.87,
@@ -1905,29 +898,7 @@
          },
          {
           "value": [
-           1,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           2,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           3,
+           0.75,
            30.24,
            30.99,
            31.74,
@@ -1939,29 +910,7 @@
          },
          {
           "value": [
-           4,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           5,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           6,
+           1.75,
            32.11,
            32.86,
            33.61,
@@ -1973,29 +922,7 @@
          },
          {
           "value": [
-           7,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           8,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           9,
+           2.75,
            35.48,
            36.23,
            36.98,
@@ -2007,29 +934,7 @@
          },
          {
           "value": [
-           10,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           11,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           12,
+           3.75,
            37,
            37.75,
            38.5,
@@ -2038,28 +943,6 @@
           ],
           "n": 2,
           "name": "Week 12\u0000High Dose"
-         },
-         {
-          "value": [
-           13,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           14,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
          }
         ],
         "encode": {
@@ -2073,11 +956,11 @@
          ]
         },
         "renderItem": "[fn]",
-        "xAxisIndex": 0,
         "itemStyle": {
          "color": "#0072B2",
          "cursor": "pointer"
         },
+        "xAxisIndex": 1,
         "emphasis": {
          "disabled": true,
          "scale": false
@@ -2093,17 +976,6 @@
          {
           "value": [
            0,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           1,
            29.37,
            30.12,
            30.87,
@@ -2115,29 +987,7 @@
          },
          {
           "value": [
-           2,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           3,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           4,
+           1,
            34.24,
            34.24,
            34.24,
@@ -2149,29 +999,7 @@
          },
          {
           "value": [
-           5,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           6,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           7,
+           2,
            33.11,
            33.86,
            34.61,
@@ -2183,29 +1011,7 @@
          },
          {
           "value": [
-           8,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           9,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           10,
+           3,
            36.48,
            37.23,
            37.98,
@@ -2217,29 +1023,7 @@
          },
          {
           "value": [
-           11,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           12,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           13,
+           4,
            38,
            38.75,
            39.5,
@@ -2248,17 +1032,6 @@
           ],
           "n": 2,
           "name": "Week 12\u0000Low Dose"
-         },
-         {
-          "value": [
-           14,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
          }
         ],
         "encode": {
@@ -2272,11 +1045,11 @@
          ]
         },
         "renderItem": "[fn]",
-        "xAxisIndex": 1,
         "itemStyle": {
          "color": "#E69F00",
          "cursor": "pointer"
         },
+        "xAxisIndex": 1,
         "emphasis": {
          "disabled": true,
          "scale": false
@@ -2291,29 +1064,7 @@
         "data": [
          {
           "value": [
-           0,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           1,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           2,
+           0.25,
            27.37,
            28.12,
            28.87,
@@ -2325,29 +1076,7 @@
          },
          {
           "value": [
-           3,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           4,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           5,
+           1.25,
            29.24,
            29.99,
            30.74,
@@ -2359,29 +1088,7 @@
          },
          {
           "value": [
-           6,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           7,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           8,
+           2.25,
            31.11,
            31.86,
            32.61,
@@ -2393,29 +1100,7 @@
          },
          {
           "value": [
-           9,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           10,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           11,
+           3.25,
            34.48,
            35.23,
            35.98,
@@ -2427,29 +1112,7 @@
          },
          {
           "value": [
-           12,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           13,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0
-         },
-         {
-          "value": [
-           14,
+           4.25,
            39,
            39,
            39,
@@ -2471,11 +1134,11 @@
          ]
         },
         "renderItem": "[fn]",
-        "xAxisIndex": 2,
         "itemStyle": {
          "color": "#009E73",
          "cursor": "pointer"
         },
+        "xAxisIndex": 1,
         "emphasis": {
          "disabled": true,
          "scale": false
@@ -2501,60 +1164,25 @@
       "axisLabels": {
        "xAxis0": [
         "Baseline",
-        "Baseline",
-        "Baseline",
         "Week 2",
-        "Week 2",
-        "Week 2",
-        "Week 4",
-        "Week 4",
         "Week 4",
         "Week 8",
-        "Week 8",
-        "Week 8"
-       ],
-       "xAxis1": [
-        "Baseline",
-        "Baseline",
-        "Baseline",
-        "Week 2",
-        "Week 2",
-        "Week 2",
-        "Week 4",
-        "Week 4",
-        "Week 4",
-        "Week 8",
-        "Week 8",
-        "Week 8"
-       ],
-       "xAxis2": [
-        "Baseline",
-        "Baseline",
-        "Baseline",
-        "Week 2",
-        "Week 2",
-        "Week 2",
-        "Week 4",
-        "Week 4",
-        "Week 4",
-        "Week 8",
-        "Week 8",
-        "Week 8"
+        "Week 12"
        ]
       },
       "tooltip": [
        "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.87 (29.12 – 30.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">30.87 (30.12 – 31.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.87 (28.12 – 29.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 2 · Whiskers (1.5×IQR) 28.37 – 31.37</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.87 (29.12 – 30.62)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">30.87 (30.12 – 31.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.87 (28.12 – 29.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 2 · Whiskers (1.5×IQR) 29.37 – 32.37</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.87 (29.12 – 30.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">30.87 (30.12 – 31.62)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.87 (28.12 – 29.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 2 · Whiskers (1.5×IQR) 27.37 – 30.37</div>",
        "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">31.74 (30.99 – 32.49)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">34.24 (34.24 – 34.24)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">30.74 (29.99 – 31.49)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 2 · Whiskers (1.5×IQR) 30.24 – 33.24</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.87 (29.12 – 30.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">30.87 (30.12 – 31.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.87 (28.12 – 29.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 2 · Whiskers (1.5×IQR) 28.37 – 31.37</div>",
+       "<div class=\"vz-tt-head\"><span>Week 4</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">33.61 (32.86 – 34.36)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">34.61 (33.86 – 35.36)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">32.61 (31.86 – 33.36)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 2 · Whiskers (1.5×IQR) 32.11 – 35.11</div>",
+       "<div class=\"vz-tt-head\"><span>Week 8</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">36.98 (36.23 – 37.73)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">37.98 (37.23 – 38.73)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">35.98 (35.23 – 36.73)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 2 · Whiskers (1.5×IQR) 35.48 – 38.48</div>",
        "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.87 (29.12 – 30.62)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">30.87 (30.12 – 31.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.87 (28.12 – 29.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 2 · Whiskers (1.5×IQR) 29.37 – 32.37</div>",
+       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">31.74 (30.99 – 32.49)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">34.24 (34.24 – 34.24)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">30.74 (29.99 – 31.49)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 1 · Whiskers (1.5×IQR) 34.24 – 34.24</div>",
+       "<div class=\"vz-tt-head\"><span>Week 4</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">33.61 (32.86 – 34.36)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">34.61 (33.86 – 35.36)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">32.61 (31.86 – 33.36)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 2 · Whiskers (1.5×IQR) 33.11 – 36.11</div>",
+       "<div class=\"vz-tt-head\"><span>Week 8</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">36.98 (36.23 – 37.73)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">37.98 (37.23 – 38.73)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">35.98 (35.23 – 36.73)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 2 · Whiskers (1.5×IQR) 36.48 – 39.48</div>",
        "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.87 (29.12 – 30.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">30.87 (30.12 – 31.62)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.87 (28.12 – 29.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 2 · Whiskers (1.5×IQR) 27.37 – 30.37</div>",
-       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">31.74 (30.99 – 32.49)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">34.24 (34.24 – 34.24)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">30.74 (29.99 – 31.49)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 2 · Whiskers (1.5×IQR) 30.24 – 33.24</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.87 (29.12 – 30.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">30.87 (30.12 – 31.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.87 (28.12 – 29.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 2 · Whiskers (1.5×IQR) 28.37 – 31.37</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.87 (29.12 – 30.62)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">30.87 (30.12 – 31.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.87 (28.12 – 29.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Low Dose · n 2 · Whiskers (1.5×IQR) 29.37 – 32.37</div>",
-       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">29.87 (29.12 – 30.62)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">30.87 (30.12 – 31.62)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">28.87 (28.12 – 29.62)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 2 · Whiskers (1.5×IQR) 27.37 – 30.37</div>",
-       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">31.74 (30.99 – 32.49)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">34.24 (34.24 – 34.24)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">30.74 (29.99 – 31.49)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm High Dose · n 2 · Whiskers (1.5×IQR) 30.24 – 33.24</div>"
+       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">31.74 (30.99 – 32.49)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">34.24 (34.24 – 34.24)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">30.74 (29.99 – 31.49)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 2 · Whiskers (1.5×IQR) 29.24 – 32.24</div>",
+       "<div class=\"vz-tt-head\"><span>Week 4</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">33.61 (32.86 – 34.36)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">34.61 (33.86 – 35.36)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">32.61 (31.86 – 33.36)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 2 · Whiskers (1.5×IQR) 31.11 – 34.11</div>",
+       "<div class=\"vz-tt-head\"><span>Week 8</span></div><div class=\"vz-tt-row vz-tt-label\">Median (Q1–Q3)</div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#0072B2\"></span><span class=\"vz-tt-label\">Planned Arm High Dose</span><span class=\"vz-tt-value\">36.98 (36.23 – 37.73)</span></div><div class=\"vz-tt-row is-dim\"><span class=\"vz-tt-sw\" style=\"background:#E69F00\"></span><span class=\"vz-tt-label\">Planned Arm Low Dose</span><span class=\"vz-tt-value\">37.98 (37.23 – 38.73)</span></div><div class=\"vz-tt-row is-hit\"><span class=\"vz-tt-sw\" style=\"background:#009E73\"></span><span class=\"vz-tt-label\">Planned Arm Placebo</span><span class=\"vz-tt-value\">35.98 (35.23 – 36.73)</span></div><div class=\"vz-tt-sep\"></div><div class=\"vz-tt-row vz-tt-label\">Planned Arm Placebo · n 2 · Whiskers (1.5×IQR) 34.48 – 37.48</div>"
       ]
      }
     },
@@ -2580,7 +1208,7 @@
         "data": [
          {
           "value": [
-           0,
+           -0.25,
            28.37,
            29.12,
            29.87,
@@ -2597,39 +1225,7 @@
          },
          {
           "value": [
-           1,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           2,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           3,
+           0.75,
            30.24,
            30.99,
            31.74,
@@ -2646,39 +1242,7 @@
          },
          {
           "value": [
-           4,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           5,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           6,
+           1.75,
            32.11,
            32.86,
            33.61,
@@ -2695,39 +1259,7 @@
          },
          {
           "value": [
-           7,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           8,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           9,
+           2.75,
            35.48,
            36.23,
            36.98,
@@ -2744,39 +1276,7 @@
          },
          {
           "value": [
-           10,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           11,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           12,
+           3.75,
            37,
            37.75,
            38.5,
@@ -2790,38 +1290,6 @@
            "borderColor": "transparent",
            "borderWidth": 0
           }
-         },
-         {
-          "value": [
-           13,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           14,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
          }
         ]
        },
@@ -2830,22 +1298,6 @@
          {
           "value": [
            0,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           1,
            29.37,
            30.12,
            30.87,
@@ -2862,39 +1314,7 @@
          },
          {
           "value": [
-           2,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           3,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           4,
+           1,
            34.24,
            34.24,
            34.24,
@@ -2911,39 +1331,7 @@
          },
          {
           "value": [
-           5,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           6,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           7,
+           2,
            33.11,
            33.86,
            34.61,
@@ -2960,39 +1348,7 @@
          },
          {
           "value": [
-           8,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           9,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           10,
+           3,
            36.48,
            37.23,
            37.98,
@@ -3009,39 +1365,7 @@
          },
          {
           "value": [
-           11,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           12,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           13,
+           4,
            38,
            38.75,
            39.5,
@@ -3055,22 +1379,6 @@
            "borderColor": "transparent",
            "borderWidth": 0
           }
-         },
-         {
-          "value": [
-           14,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
          }
         ]
        },
@@ -3078,39 +1386,7 @@
         "data": [
          {
           "value": [
-           0,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           1,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           2,
+           0.25,
            27.37,
            28.12,
            28.87,
@@ -3127,39 +1403,7 @@
          },
          {
           "value": [
-           3,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           4,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           5,
+           1.25,
            29.24,
            29.99,
            30.74,
@@ -3176,39 +1420,7 @@
          },
          {
           "value": [
-           6,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           7,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           8,
+           2.25,
            31.11,
            31.86,
            32.61,
@@ -3225,39 +1437,7 @@
          },
          {
           "value": [
-           9,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           10,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           11,
+           3.25,
            34.48,
            35.23,
            35.98,
@@ -3274,39 +1454,7 @@
          },
          {
           "value": [
-           12,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           13,
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN",
-           "NaN"
-          ],
-          "n": 0,
-          "itemStyle": {
-           "opacity": 1,
-           "borderColor": "transparent",
-           "borderWidth": 0
-          }
-         },
-         {
-          "value": [
-           14,
+           4.25,
            39,
            39,
            39,

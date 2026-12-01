@@ -23,9 +23,8 @@
   const NS = V.chart;
   const model = /** @type {any} */ (NS.model = NS.model || {});
 
-  // A colour-split distribution slot is `group + SEP + level`: ECharts
-  // dedupes a category axis by value, so the bare group would collapse the
-  // boxes of one group into one slot.
+  // A colour-split distribution slot is `group + SEP + level`, the name its
+  // marks carry, so a click, tooltip or highlight finds the slot.
   const BOX_CAT_SEP = '\u0000';
 
   // Whether each panel picks its own categories. In a grid only "free" does:
@@ -308,7 +307,8 @@
       out.markLabels = markLabels(rows, cfg, ct === 'bar');
     }
     const ttRep = out.ttFields.length ? ttRepValues(rows, cfg, out.ttFields) : null;
-    const countAxis = isBar && NS.countOn(cfg, 'axis');
+    // A split distribution labels a group once, with the count over its levels.
+    const countAxis = (isBar || (distribution && out.split)) && NS.countOn(cfg, 'axis');
     const facetLabel = model.facetLabels(rows, cfg, out.nFacets);
 
     for (const fv of facets) {
