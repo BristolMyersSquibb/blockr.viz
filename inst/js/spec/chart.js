@@ -1067,7 +1067,7 @@
         "name": "enum"
       },
       "default": "fixed",
-      "values": ["fixed", "free", "free_y"],
+      "values": ["fixed", "free_x", "free_y", "free"],
       "nullable": false,
       "applies": {
         "except": ["pie", "treemap"]
@@ -1076,8 +1076,8 @@
         "group": "Look",
         "control": "select",
         "label": "Panel scales",
-        "labels": ["Shared across panels", "Free x and y per panel", "Free y per panel"],
-        "help": "Shared keeps panels comparable. Free lets each panel fit its own data."
+        "labels": ["Shared across panels", "Free x", "Free y", "Free x and y"],
+        "help": "Shared keeps panels comparable. A free axis fits each panel's own data; free categories list only the panel's own."
       },
       "slot": true,
       "ctrl": true

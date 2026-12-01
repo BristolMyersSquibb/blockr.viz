@@ -1,4 +1,4 @@
-// blockr.viz bundle e936513a67837ad291b1e962d070b47e, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 18e8da95fd9fdfd41a61fb9206bf1654, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -190,10 +190,29 @@
   const familyOf = (type) => AGGREGATED_TYPES.includes(type) ? 'aggregated'
     : type === 'gantt' ? 'timeline' : 'individual';
 
-  /** Panel scales: free_y only exists where the value axis is y.
-   * @param {Record<string, any>} cfg @returns {'fixed' | 'free' | 'free_y'} */
-  const facetScales = (cfg) =>
-    (cfg.facet_scales === 'free_y' && familyOf(cfg.type) !== 'individual' ? 'free' : cfg.facet_scales);
+  /** Which axes, as drawn, each panel fits to its own data: `facet_scales` "free_x", "free_y",
+   * or "free" for both. @param {Record<string, any>} cfg @returns {{ x: boolean, y: boolean }} */
+  const facetFree = (cfg) => {
+    const s = cfg.facet_scales;
+    return { x: s === 'free' || s === 'free_x', y: s === 'free' || s === 'free_y' };
+  };
+
+  /** The axis that lists the categories: x on a vertical aggregated chart, y on a horizontal
+   * one and on a gantt (its lanes). Null on a scatter, line or band.
+   * @param {Record<string, any>} cfg @returns {'x' | 'y' | null} */
+  const categoryAxis = (cfg) => {
+    const fam = familyOf(cfg.type);
+    if (fam === 'timeline') return 'y';
+    if (fam !== 'aggregated') return null;
+    return cfg.orientation === 'horizontal' ? 'y' : 'x';
+  };
+
+  /** Whether each panel lists only its own categories: the category axis is free.
+   * @param {Record<string, any>} cfg @returns {boolean} */
+  const freeCategories = (cfg) => {
+    const ax = categoryAxis(cfg);
+    return ax != null && facetFree(cfg)[ax];
+  };
 
   /** The axes drawn on a log scale: `y_transform` on a scatter, line or band, `x_transform`
    * on a scatter (the model also needs a numeric axis).
@@ -206,7 +225,7 @@
     };
   };
 
-  Object.assign(NS, { DISTRIBUTION_TYPES, familyOf, isLineType, facetScales, logAxes });
+  Object.assign(NS, { DISTRIBUTION_TYPES, familyOf, isLineType, facetFree, categoryAxis, freeCategories, logAxes });
 })();
 // --- chart/colors.js
 // @ts-check
@@ -2263,8 +2282,8 @@
     const sortTerms = termSorter(columns, cfg, x, y, xCoord);
 
     const facetLabel = model.facetLabels(rows, cfg, out.nFacets);
-    // Fixed scales give every panel the same lanes; free scales keep each its own.
-    const sharedTerms = NS.facetScales(cfg) !== 'free' ? sortTerms(rows) : null;
+    // A shared y gives every panel the same lanes; a free y keeps each its own.
+    const sharedTerms = !NS.freeCategories(cfg) ? sortTerms(rows) : null;
     const countAxis = NS.countOn(cfg, 'axis');
 
     for (const fv of facets) {
@@ -2366,25 +2385,8 @@
   // marks carry, so a click, tooltip or highlight finds the slot.
   const BOX_CAT_SEP = '\u0000';
 
-  // Whether each panel picks its own categories. In a grid only "free" does:
-  // "free_y" frees the value axis per row and keeps the categories shared.
-  /** @param {any} cfg @returns {boolean} */
-  const freeCategories = (cfg) => (cfg.facet_grid ? cfg.facet_scales === 'free'
-    : NS.facetScales(cfg) === 'free');
-
-  /** In a grid, each column's categories over the panels of that column.
-   * @param {any[]} agg @param {any[]} rows @param {VizColumn[]} columns
-   * @param {any} cfg @param {any} derived @returns {Map<string, string[]>} */
-  const columnGroups = (agg, rows, columns, cfg, derived) => {
-    const colOf = (/** @type {any} */ key) => (key == null ? null : model.gridLevels(key).col);
-    /** @type {Map<string, string[]>} */ const out = new Map();
-    for (const c of new Set(agg.map((/** @type {any} */ a) => colOf(a.facet)))) {
-      const cells = agg.filter((/** @type {any} */ a) => colOf(a.facet) === c);
-      const crows = rows.filter((r) => colOf(r[model.GRID_COL]) === c);
-      out.set(/** @type {string} */ (c), orderGroups(cells, crows, columns, cfg, derived));
-    }
-    return out;
-  };
+  /** @param {any} cfg */
+  const freeCategories = (cfg) => NS.freeCategories(cfg);
 
   /**
    * R's cells as the aggregation engine gives them: {facet, group, color,
@@ -2629,14 +2631,10 @@
     }
     out.split = out.levels.length > 0;
 
-    // Fixed scales give every panel the same categories; pie and treemap
-    // label their own slices.
+    // A shared category axis gives every panel the same categories, a free one (in a wrap or a
+    // grid) each panel its own; pie and treemap label their own slices.
     const sharedGroups = (!freeCategories(cfg) && ct !== 'pie' && ct !== 'treemap')
       ? orderGroups(agg, rows, columns, cfg, derived) : null;
-    // A free grid shares the categories down a column, as the panels of a
-    // column share the category axis.
-    const colGroups = (!sharedGroups && cfg.facet_grid && ct !== 'pie' && ct !== 'treemap')
-      ? columnGroups(agg, rows, columns, cfg, derived) : null;
 
     const isBar = (ct === 'bar' || ct === 'waterfall');
     out.ttFields = (isBar && !out.cumulative) ? model.tooltipFields(cfg) : [];
@@ -2652,7 +2650,7 @@
 
     for (const fv of facets) {
       const cells = ix.get(agg, 'facet', 'raw', fv);
-      const groups = sharedGroups || (colGroups && colGroups.get(model.gridLevels(fv).col)) ||
+      const groups = sharedGroups ||
         orderGroups(cells, rows, columns, cfg, derived);
       const restrict = !!facet && fv !== '__all__';
       let axisCounts = null;
@@ -5909,7 +5907,7 @@
    * facet scales are, and the count of guide lines and band outliers at or below zero a log axis
    * leaves out. @param {any} m @param {ChartSettings} cfg @param {ChartDerived} derived */
   const logDomains = (m, cfg, derived) => {
-    const mode = NS.facetScales(cfg);
+    const free = NS.facetFree(cfg);
     const n = m.panels.length;
     /** @param {'x' | 'y'} axis @param {boolean} on @param {boolean} shared */
     const per = (axis, on, shared) => {
@@ -5934,8 +5932,8 @@
     }
     if (m.logX) dropped += NS.labelled(cfg.x_lines).filter((/** @type {{ value: any }} */ x) => !pos(x.value)).length;
     return {
-      x: per('x', m.logX, mode !== 'free'),
-      y: per('y', m.logY, mode === 'fixed'),
+      x: per('x', m.logX, !free.x),
+      y: per('y', m.logY, !free.y),
       dropped
     };
   };
@@ -6762,10 +6760,6 @@
   const MAX_FACET_LEVELS = 10;
   const MAX_FACET_ROW_LEVELS = 20;
   const MAX_CATEGORY_LEVELS = 50;
-  /** The panel scale choices in a grid (facet_row). */
-  const GRID_SCALES = [{ value: 'fixed', label: 'Shared across panels' },
-                       { value: 'free', label: 'Free per row and column' },
-                       { value: 'free_y', label: 'Free per row' }];
 
   /** @param {string} type */
   const autoLabel = (type) => {
@@ -6868,8 +6862,6 @@
           return [{ value: '', label: 'None' }].concat(list);
         }
         if (key === 'facet_cols') return FACET_COLS.map((n) => ({ value: n, label: n + ' per row' }));
-        // A grid frees its scales by row and by column, not by panel.
-        if (key === 'facet_scales' && v.facet_row) return GRID_SCALES;
         if (key === 'sort_by') return sortChoices(type, meta());
         if (key === 'waterfall_totals') return levels(String(v.category ?? ''));
         if (key === 'highlight') {
@@ -8524,31 +8516,26 @@
     }
   };
 
-  /** In a grid, which axis carries the value and how each axis is shared:
-   * the value axis within a row ("free_y", "free") or across all panels
-   * ("fixed"); the other axis within a column ("free") or across all. The
-   * value runs along x on horizontal bars and on a gantt. Null outside a grid.
+  /** In a grid, how each axis is shared: x down a column when free ("free_x", "free"), y along
+   * a row when free ("free_y", "free"), else across all panels. A free category axis lists each
+   * panel's own categories (model), so its title shows on every panel. Null outside a grid.
    * @param {ChartSettings} cfg
-   * @returns {{ valueKey: string, otherKey: string, valueBy: 'row' | 'all', otherBy: 'col' | 'all' } | null} */
+   * @returns {{ xBy: 'col' | 'all', yBy: 'row' | 'all', xOwn: boolean, yOwn: boolean } | null} */
   const share = (cfg) => {
     if (!cfg.facet_grid) return null;
-    const valueOnX = cfg.type === 'gantt' ||
-      (NS.familyOf(cfg.type) === 'aggregated' && cfg.orientation === 'horizontal');
-    return {
-      valueKey: valueOnX ? 'xAxis' : 'yAxis',
-      otherKey: valueOnX ? 'yAxis' : 'xAxis',
-      valueBy: cfg.facet_scales === 'fixed' ? 'all' : 'row',
-      otherBy: cfg.facet_scales === 'free' ? 'col' : 'all'
-    };
+    const free = NS.facetFree(cfg);
+    const cat = NS.freeCategories(cfg) ? NS.categoryAxis(cfg) : null;
+    return { xBy: free.x ? 'col' : 'all', yBy: free.y ? 'row' : 'all',
+             xOwn: cat === 'x', yOwn: cat === 'y' };
   };
 
   // One numeric domain across the panels ("fixed"), read back off what each drew.
   // In a grid see share(). A shared value axis lands on a nice step.
   /** @param {ChartView} view */
   const harmonise = (view) => {
-    const mode = NS.facetScales(view.settings);
+    const free = NS.facetFree(view.settings);
     const gs = share(view.settings);
-    if (mode === 'free' && !gs) return;
+    if (free.x && free.y && !gs) return;
     const slots = view._slots.filter((s) => s && s.chart);
     if (slots.length < 2) return;
     /** @param {string} key @param {ChartSlot[]} group */
@@ -8580,12 +8567,12 @@
       for (const s of group) s.chart.setOption({ [key]: [patch] }, { lazyUpdate: true });
     };
     if (!gs) {
-      shareAxis('xAxis', slots);
-      if (mode === 'fixed') shareAxis('yAxis', slots);
+      if (!free.x) shareAxis('xAxis', slots);
+      if (!free.y) shareAxis('yAxis', slots);
       return;
     }
-    for (const g of groups(slots, gs.valueBy)) shareAxis(gs.valueKey, g);
-    for (const g of groups(slots, gs.otherBy)) shareAxis(gs.otherKey, g);
+    for (const g of groups(slots, gs.xBy)) shareAxis('xAxis', g);
+    for (const g of groups(slots, gs.yBy)) shareAxis('yAxis', g);
   };
 
   /** The slots by grid row, by grid column, or all in one group.
@@ -8612,8 +8599,8 @@
     const slots = view._slots.filter((s) => s && s.chart);
     for (const s of slots) s.innerTitles = null;
     if (!gs) return;
-    const yAlongRow = gs.valueKey === 'yAxis' || gs.otherBy === 'all';
-    const xAlongCol = gs.otherKey === 'xAxis' || gs.valueBy === 'all';
+    const yAlongRow = !gs.yOwn;
+    const xAlongCol = !gs.xOwn;
     /** @type {Map<any, number>} */ const firstCol = new Map();
     /** @type {Map<any, number>} */ const lastRow = new Map();
     for (const s of slots) {

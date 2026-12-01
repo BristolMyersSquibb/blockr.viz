@@ -27,25 +27,8 @@
   // marks carry, so a click, tooltip or highlight finds the slot.
   const BOX_CAT_SEP = '\u0000';
 
-  // Whether each panel picks its own categories. In a grid only "free" does:
-  // "free_y" frees the value axis per row and keeps the categories shared.
-  /** @param {any} cfg @returns {boolean} */
-  const freeCategories = (cfg) => (cfg.facet_grid ? cfg.facet_scales === 'free'
-    : NS.facetScales(cfg) === 'free');
-
-  /** In a grid, each column's categories over the panels of that column.
-   * @param {any[]} agg @param {any[]} rows @param {VizColumn[]} columns
-   * @param {any} cfg @param {any} derived @returns {Map<string, string[]>} */
-  const columnGroups = (agg, rows, columns, cfg, derived) => {
-    const colOf = (/** @type {any} */ key) => (key == null ? null : model.gridLevels(key).col);
-    /** @type {Map<string, string[]>} */ const out = new Map();
-    for (const c of new Set(agg.map((/** @type {any} */ a) => colOf(a.facet)))) {
-      const cells = agg.filter((/** @type {any} */ a) => colOf(a.facet) === c);
-      const crows = rows.filter((r) => colOf(r[model.GRID_COL]) === c);
-      out.set(/** @type {string} */ (c), orderGroups(cells, crows, columns, cfg, derived));
-    }
-    return out;
-  };
+  /** @param {any} cfg */
+  const freeCategories = (cfg) => NS.freeCategories(cfg);
 
   /**
    * R's cells as the aggregation engine gives them: {facet, group, color,
@@ -290,14 +273,10 @@
     }
     out.split = out.levels.length > 0;
 
-    // Fixed scales give every panel the same categories; pie and treemap
-    // label their own slices.
+    // A shared category axis gives every panel the same categories, a free one (in a wrap or a
+    // grid) each panel its own; pie and treemap label their own slices.
     const sharedGroups = (!freeCategories(cfg) && ct !== 'pie' && ct !== 'treemap')
       ? orderGroups(agg, rows, columns, cfg, derived) : null;
-    // A free grid shares the categories down a column, as the panels of a
-    // column share the category axis.
-    const colGroups = (!sharedGroups && cfg.facet_grid && ct !== 'pie' && ct !== 'treemap')
-      ? columnGroups(agg, rows, columns, cfg, derived) : null;
 
     const isBar = (ct === 'bar' || ct === 'waterfall');
     out.ttFields = (isBar && !out.cumulative) ? model.tooltipFields(cfg) : [];
@@ -313,7 +292,7 @@
 
     for (const fv of facets) {
       const cells = ix.get(agg, 'facet', 'raw', fv);
-      const groups = sharedGroups || (colGroups && colGroups.get(model.gridLevels(fv).col)) ||
+      const groups = sharedGroups ||
         orderGroups(cells, rows, columns, cfg, derived);
       const restrict = !!facet && fv !== '__all__';
       let axisCounts = null;

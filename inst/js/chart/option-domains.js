@@ -117,7 +117,7 @@
    * facet scales are, and the count of guide lines and band outliers at or below zero a log axis
    * leaves out. @param {any} m @param {ChartSettings} cfg @param {ChartDerived} derived */
   const logDomains = (m, cfg, derived) => {
-    const mode = NS.facetScales(cfg);
+    const free = NS.facetFree(cfg);
     const n = m.panels.length;
     /** @param {'x' | 'y'} axis @param {boolean} on @param {boolean} shared */
     const per = (axis, on, shared) => {
@@ -142,8 +142,8 @@
     }
     if (m.logX) dropped += NS.labelled(cfg.x_lines).filter((/** @type {{ value: any }} */ x) => !pos(x.value)).length;
     return {
-      x: per('x', m.logX, mode !== 'free'),
-      y: per('y', m.logY, mode === 'fixed'),
+      x: per('x', m.logX, !free.x),
+      y: per('y', m.logY, !free.y),
       dropped
     };
   };

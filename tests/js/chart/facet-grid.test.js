@@ -131,21 +131,23 @@ const shared = (r, key) => r.block._slots.map((s) => {
   return last ? last.option[key][0].min + ':' + last.option[key][0].max : null;
 });
 
-test('horizontal bars in a grid: free_y shares the value axis (x) within a row', () => {
+test('horizontal bars in a grid: free_x shares the value axis (x) within a column', () => {
   const r = h.draw({ ...BASE, type: 'bar', category: 'AETERM', func: 'count', orientation: 'horizontal',
-                     facet: 'ARM', facet_row: 'SEX', facet_scales: 'free_y' }, DATA, F.columns,
+                     facet: 'ARM', facet_row: 'SEX', facet_scales: 'free_x' }, DATA, F.columns,
                    { width: 900, keepOpen: true });
   try {
     assert.strictEqual(r.error, null);
+    // A column with one panel has nothing to share.
     const x = shared(r, 'xAxis');
-    assert.ok(x.every((d) => d !== null));
-    const byRow = new Map();
+    const nCol = (c) => r.block._slots.filter((s) => s.gridCol === c).length;
+    assert.ok(x.every((d, i) => d !== null || nCol(r.block._slots[i].gridCol) === 1));
+    const byCol = new Map();
     r.block._slots.forEach((s, i) => {
-      if (!byRow.has(s.gridRow)) byRow.set(s.gridRow, new Set());
-      byRow.get(s.gridRow).add(x[i]);
+      if (!byCol.has(s.gridCol)) byCol.set(s.gridCol, new Set());
+      byCol.get(s.gridCol).add(x[i]);
     });
-    for (const doms of byRow.values()) assert.strictEqual(doms.size, 1);
-    // The categories stay shared: every panel lists the same ones.
+    for (const doms of byCol.values()) assert.strictEqual(doms.size, 1);
+    // The categories (y) stay shared: every panel lists the same ones.
     const cats = r.block._slots.map((s) => JSON.stringify(s.chart.getOption().yAxis[0].data));
     assert.strictEqual(new Set(cats).size, 1);
   } finally {
@@ -242,19 +244,19 @@ test('an inner panel without its x title gives back the room: smaller bottom mar
   }
 });
 
-test('horizontal bars, free: categories (y) differ by column, so every panel keeps its y title', () => {
+test('horizontal bars, free: each panel lists its own categories (y) and keeps its y title', () => {
   const r = h.draw({ ...BASE, type: 'bar', category: 'AETERM', func: 'count', orientation: 'horizontal',
                      facet: 'ARM', facet_row: 'SEX', facet_scales: 'free' }, DATA, F.columns,
                    { width: 900, keepOpen: true });
   try {
     assert.ok(r.block._slots.every((s) => !(s.innerTitles && s.innerTitles.y)));
-    // Within a column every panel lists the column's categories.
+    // A panel lists its own terms, so the panels of a column differ.
     const byCol = new Map();
     for (const s of r.block._slots) {
       if (!byCol.has(s.gridCol)) byCol.set(s.gridCol, new Set());
       byCol.get(s.gridCol).add(JSON.stringify(s.chart.getOption().yAxis[0].data));
     }
-    for (const cats of byCol.values()) assert.strictEqual(cats.size, 1);
+    assert.ok([...byCol.values()].some((cats) => cats.size > 1));
   } finally {
     r.env.close();
   }
@@ -276,11 +278,9 @@ test('a shared value axis lands on a nice step', () => {
   assert.deepStrictEqual(plain(C.axes.niceShared(0.1, 0.9)), [0, 1, 0.2]);
 });
 
-test('the gear words panel scales by row and column in a grid', () => {
+test('the gear offers the same panel scales in a wrap and a grid', () => {
   const host = C.gear.host({ derived: {}, columns: F.columns });
-  const named = host.choices('facet_scales', { facet: 'ARM', facet_row: 'SEX' });
-  assert.deepStrictEqual(plain(named).map((c) => c.label),
-                         ['Shared across panels', 'Free per row and column', 'Free per row']);
+  assert.strictEqual(host.choices('facet_scales', { facet: 'ARM', facet_row: 'SEX' }), null);
   assert.strictEqual(host.choices('facet_scales', { facet: 'ARM' }), null);
 });
 
