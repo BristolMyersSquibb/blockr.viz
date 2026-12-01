@@ -9,13 +9,14 @@ groups_ord_levels <- function(x) {
   sort(unique(x[!is.na(x) & nzchar(x)]))
 }
 
-# Colours per level: the board's scale map when it covers every level, else a
+# Colours per level: the board's scale map, with the colours the table `data`
+# carries (dd_data_colors()), when they cover every level, else a
 # light-to-dark ramp (worst darkest).
-groups_tile_colors <- function(map, col, levels, column = NULL) {
+groups_tile_colors <- function(map, col, levels, column = NULL, data = NULL) {
   levels <- as.character(levels)
   if (!length(levels)) return(character())
-  if (!is.null(map) && has_blockr_theme()) {
-    res <- dd_resolve_scales(map, col, column %||% levels)
+  if (has_blockr_theme()) {
+    res <- dd_resolve_scales(map, col, column %||% levels, data)
     pal <- res$color
     if (!is.null(pal) && all(levels %in% names(pal))) {
       return(stats::setNames(unname(pal[levels]), levels))

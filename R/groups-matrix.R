@@ -39,7 +39,8 @@ groups_build_matrix <- function(st, i, build) {
   # The paint is the same for every copy.
   if (identical(s$show, "tile") && !is.null(s$.fill)) {
     s$.fills <- unname(groups_tile_colors(build$scale_map, s$.fill,
-                                          s$.fill_levels, data[[s$.fill]]))
+                                          s$.fill_levels, data[[s$.fill]],
+                                          data))
     s$.fvar <- groups_col_name(data, s$.fill)
   }
   entries <- lapply(seq_along(fl), function(j) {
