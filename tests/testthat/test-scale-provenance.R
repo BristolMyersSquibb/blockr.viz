@@ -98,3 +98,47 @@ test_that("a channel mixing pins and a pool reads its pins apart", {
   expect_identical(dd_spec_fixed(c(a = "#111111")), "a")
   expect_identical(dd_spec_fixed(NULL), character())
 })
+
+test_that("colors carried by the data rank between pins and the pool", {
+  skip_if(
+    !"data_colors" %in% names(formals(blockr.theme::resolve_scales_col)),
+    "installed blockr.theme has no data_colors"
+  )
+  d <- data.frame(AESEV = c("MILD", "SEVERE", "OTHER"),
+                  stringsAsFactors = FALSE)
+  attr(d, "blockr_provenance") <- list(
+    colors = list(AESEV = c(MILD = "#0000ff", SEVERE = "#00ff00"))
+  )
+  map <- list(AESEV = list(color = c(SEVERE = "#aa0000", "#111111", "#222222")))
+
+  res <- dd_resolve_scales(map, "AESEV", d$AESEV, d)
+  expect_equal(res$color[["SEVERE"]], "#aa0000")
+  expect_equal(res$color[["MILD"]], "#0000ff")
+  expect_true(res$color[["OTHER"]] %in% c("#111111", "#222222"))
+
+  # without the table, the map alone decides
+  res0 <- dd_resolve_scales(map, "AESEV", d$AESEV)
+  expect_true(res0$color[["MILD"]] %in% c("#111111", "#222222"))
+})
+
+test_that("data colors reach the payload, also for an unbound variable and a picker copy", {
+  skip_if(
+    !"data_colors" %in% names(formals(blockr.theme::resolve_scales_col)),
+    "installed blockr.theme has no data_colors"
+  )
+  d <- picked()
+  attr(d, "blockr_provenance") <- list(
+    colors = list(SEX = c(F = "#123456"), VISIT = c(W1 = "#654321"))
+  )
+  other <- list(OTHER = list(color = c(X = "#111111")))
+
+  # copy reads its source's colors; the map has no binding for either name
+  cfg <- dd_scales_config(other, "pointrange", color = "color",
+                          group = "VISIT", data = d)
+  expect_equal(cfg$color$F, "#123456")
+
+  d$AESEV <- c("a", "b", "a", "b")
+  attr(d, "blockr_provenance") <- list(colors = list(AESEV = c(a = "#abcdef")))
+  hex <- dd_row_hex(other, "AESEV", d)
+  expect_equal(hex[[1]], "#abcdef")
+})
