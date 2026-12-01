@@ -997,13 +997,14 @@ test_that("facet_scales = free hands every panel back its own axis", {
   )
 })
 
-# --- Colour-split boxplot: every box ON its slot's tick ---------------------
-# A colour-split boxplot is one series per level with each box already in
-# its own (group, level) slot. ECharts dodges series that share a category
-# axis, which pushed level 0 left of its tick and the last level right of
-# it, so each level rides its own hidden category axis over the same slots.
-# The boxes are solid, drawn by custom series (one group per box); what is
-# asserted is the geometry: every drawn box is centred on its tick.
+# --- Colour-split boxplot: levels dodged inside their group ----------------
+# A colour-split boxplot has one category per group and one series per level.
+# The boxes sit on a hidden value axis along the categories (group i at i),
+# a group's levels side by side around its tick, with a wider gap to the next
+# group. The boxes are solid, drawn by custom series (one group per box);
+# what is asserted is the geometry: every box is centred on its position, a
+# group's boxes are centred on the group's tick, and the gap between groups
+# is wider than the step between a group's levels.
 
 box_geometry <- function(block_id) {
   sel <- view_sel(block_id, "chart")
@@ -1011,7 +1012,7 @@ box_geometry <- function(block_id) {
     "JSON.stringify((function() {
        var c = echarts.getInstanceByDom(document.querySelector('%s @chart@'));
        var m = c.getModel();
-       var out = { series: 0, x_axes: 0, shown_x_axes: 0, offsets: [] };
+       var out = { series: 0, x_axes: 0, shown_x_axes: 0, boxes: [] };
        m.eachComponent('xAxis', function(a) {
          out.x_axes++;
          if (a.get('show') !== false) out.shown_x_axes++;
@@ -1020,12 +1021,18 @@ box_geometry <- function(block_id) {
          if (s.subType !== 'custom') return;
          out.series++;
          var d = s.getData();
+         var dim = d.mapDimension('x');
          for (var k = 0; k < d.count(); k++) {
            var g = d.getItemGraphicEl(k);
            if (!g) continue;
            var r = g.getBoundingRect();
            var cx = r.x + r.width / 2;
-           out.offsets.push(cx - c.convertToPixel({xAxisIndex: 0}, k));
+           var group = String(d.getName(k)).split('\\u0000')[0];
+           out.boxes.push({
+             group: group, cx: cx,
+             offset: cx - c.convertToPixel({ xAxisIndex: 1 }, d.get(dim, k)),
+             tick: c.convertToPixel({ xAxisIndex: 0 }, group)
+           });
          }
        });
        return out;
@@ -1033,19 +1040,32 @@ box_geometry <- function(block_id) {
   )), simplifyVector = TRUE)
 }
 
-test_that("a colour-split boxplot centres every box on its own slot", {
+test_that("a colour-split boxplot dodges its levels inside each group", {
   skip_if_no_app()
   chart_settle("chart_box_split")
 
   geo <- box_geometry("chart_box_split")
   # One series per product level: the legend band toggles by series name.
   expect_equal(geo$series, 2L)
-  # ...each on its own category axis, only the first of them drawn.
+  # The category axis, drawn, and the hidden position axis the boxes sit on.
   expect_equal(geo$x_axes, 2L)
   expect_equal(geo$shown_x_axes, 1L)
-  # Six (region, product) slots; each box within a pixel of its tick.
-  expect_length(geo$offsets, 6L)
-  expect_lt(max(abs(geo$offsets)), 1)
+  # Six (region, product) slots, each box within a pixel of its position.
+  b <- geo$boxes
+  expect_equal(nrow(b), 6L)
+  expect_lt(max(abs(b$offset)), 1)
+  # A group's boxes are centred on its tick: North and South have A and B,
+  # East and West A alone.
+  centre <- tapply(b$cx, b$group, mean)
+  tick <- tapply(b$tick, b$group, mean)
+  expect_lt(max(abs(centre - tick)), 1)
+  # The step between a group's levels is narrower than the gap to the next
+  # group's box.
+  b <- b[order(b$cx), ]
+  d <- diff(b$cx)
+  same <- b$group[-1] == b$group[-nrow(b)]
+  expect_true(any(same))
+  expect_lt(max(d[same]), min(d[!same]))
 })
 
 # --- Many-category axis: the thinning has to be visible ---------------------
