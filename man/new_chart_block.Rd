@@ -101,7 +101,7 @@ new_chart_block(
 
 \item{facet}{Column to facet by, one small panel per level. Default \code{NULL}: one panel.}
 
-\item{facet_row}{Column whose levels make the rows of a panel grid, \code{facet} making its columns. Each row gets its own y scale when \code{facet_scales} is "free_y" or "free". Default \code{NULL}: panels wrap.}
+\item{facet_row}{Column whose levels make the rows of a panel grid, \code{facet} making its columns. Each row gets its own numeric y scale when \code{facet_scales} is "free_y" or "free"; each column its own numeric x scale when it is "free_x" or "free". Default \code{NULL}: panels wrap.}
 
 \item{series}{Column whose values split rows into separate series: one line or point group per value, the bar label on a gantt. Default \code{NULL}: no series.}
 
@@ -199,7 +199,7 @@ new_chart_block(
 
 \item{percent_of}{The role whose levels a \code{pct_distinct} denominator is taken within, or "total" for the whole chart. One of \code{"facet"}, \code{"category"}, \code{"color"}, \code{"total"}. Default: \code{"facet"}.}
 
-\item{facet_scales}{"fixed" shares one scale across panels, "free" lets each panel size itself, "free_y" frees y only (scatter, line and band). In a grid (\code{facet_row}) "free_y" shares the value axis within a row (x on horizontal bars and a gantt) and the categories across all panels; "free" also shares the other axis within a column. One of \code{"fixed"}, \code{"free"}, \code{"free_y"}. Default: \code{"fixed"}.}
+\item{facet_scales}{Which axes, as drawn, each panel fits to its own data: "fixed" shares both across panels, "free_x" frees x, "free_y" frees y, "free" both. A free category axis (x on a vertical bar, y on a horizontal bar and a gantt) lists only the panel's own categories, in a wrap and in a grid: a waterfall of subjects faceted by arm takes "free_x". In a grid (\code{facet_row}) a free numeric x is shared within a column and a free numeric y within a row. One of \code{"fixed"}, \code{"free_x"}, \code{"free_y"}, \code{"free"}. Default: \code{"fixed"}.}
 
 \item{facet_cols}{Panels per row. NULL fits as many as the card is wide. Default: the option \code{blockr.viz.facet_cols}, else \code{NULL}.}
 

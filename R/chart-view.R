@@ -10,8 +10,6 @@ chart_view <- function(kit, src) {
   revs <- kit$revs
   rows <- viz_rows()
   wire_cache <- last_value_cache()
-  band_cache <- last_value_cache()
-  smoother_cache <- last_value_cache()
   meta_cache <- last_value_cache()
   cells_cache <- last_value_cache()
   levels_cache <- last_value_cache()
@@ -19,26 +17,7 @@ chart_view <- function(kit, src) {
   board_theme <- board_echart_theme()
   scale_map <- dd_board_scale_map()
 
-  band <- shiny::reactive({
-    v <- src$values()
-    d <- chart_grid_data(v, src$plain())
-    a <- chart_band_args(v, d)
-    if (is.null(a)) {
-      return(NULL)
-    }
-    band_cache(list(d[chart_args_cols(a, d)], a, v[c("ref_min", "ref_max")]),
-               function() chart_band(v, d, a))
-  })
-  smoother <- shiny::reactive({
-    v <- src$values()
-    d <- chart_grid_data(v, src$plain())
-    a <- chart_smoother_args(v, d)
-    if (is.null(a)) {
-      return(NULL)
-    }
-    smoother_cache(list(d[chart_args_cols(a, d)], a),
-                   function() chart_smoother(v, d, a))
-  })
+  fits <- chart_fit_reactives(src)
   titles <- shiny::reactive({
     d <- src$plain()
     shiny::req(is.data.frame(d))
@@ -80,8 +59,8 @@ chart_view <- function(kit, src) {
     w <- wire_cache(df, function() chart_wire(df))
     viz_payload(spec, v, rows(w$data, w$columns), revs, derived = list(
       titles = titles(),
-      band = band(),
-      smoother = smoother(),
+      band = fits$band(),
+      smoother = fits$smoother(),
       hist = src$hist()$edges,
       levels = hl_levels(),
       scales = scales(),
@@ -92,6 +71,34 @@ chart_view <- function(kit, src) {
     ), columns = meta_cache(d, function() viz_wire_columns(d)))
   }
   list(payload = payload, titles = titles)
+}
+
+# The reference band and the smoother the chart draws, reactives, each
+# cached on the columns and arguments it is computed from.
+chart_fit_reactives <- function(src) {
+  band_cache <- last_value_cache()
+  smoother_cache <- last_value_cache()
+  band <- shiny::reactive({
+    v <- src$values()
+    d <- chart_grid_data(v, src$plain())
+    a <- chart_band_args(v, d)
+    if (is.null(a)) {
+      return(NULL)
+    }
+    band_cache(list(d[chart_args_cols(a, d)], a, v[c("ref_min", "ref_max")]),
+               function() chart_band(v, d, a))
+  })
+  smoother <- shiny::reactive({
+    v <- src$values()
+    d <- chart_grid_data(v, src$plain())
+    a <- chart_smoother_args(v, d)
+    if (is.null(a)) {
+      return(NULL)
+    }
+    smoother_cache(list(d[chart_args_cols(a, d)], a),
+                   function() chart_smoother(v, d, a))
+  })
+  list(band = band, smoother = smoother)
 }
 
 # The rows a chart draws from: one row per mark for the types chart_cells()
