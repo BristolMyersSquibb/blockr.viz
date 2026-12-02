@@ -133,7 +133,7 @@ test_that("GROUPS_STATS and the chart's STAT_META follow the spec's stats", {
   js <- system.file("js", "chart", "agg.js", package = "blockr.viz")
   expect_true(file.exists(js))
   expect_identical(GROUPS_STATS, SPEC_STATS)
-  expect_identical(js_enum(js, "const STAT_META"), c("tukey", SPEC_STATS))
+  expect_identical(js_enum(js, "const STAT_META"), c("tukey", SPEC_STATS, "none"))
 })
 
 test_that("the table's summary and whiskers specs are the chart's enums", {

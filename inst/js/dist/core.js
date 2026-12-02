@@ -1,4 +1,4 @@
-// blockr.viz bundle 0d1dae62d4d9b473f04f44aa9562fd91, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 41558dfb415431ef47cfbbd68a669241, built by tools/bundle.js. Do not edit.
 // sources: core/namespace.js core/util.js core/lazy.js core/tooltip.js core/scope.js core/busy.js core/binding.js core/download.js core/capture.js core/titles.js core/title-words.js core/ticks.js core/slot-pair.js core/gear/tray-nav.js core/gear/sections.js core/gear/tiles.js core/gear/icons.js core/gear/controls.js core/gear/range.js core/gear/ticks.js core/gear/profile.js core/gear/tray.js core/gear/counts.js core/gear/focus.js core/gear/engine.js core/frame.js core/data-view.js core/script-band.js spec/chart.js spec/table.js
 // --- core/namespace.js
 // @ts-check
@@ -5947,7 +5947,7 @@
       "type": {
         "name": "enum"
       },
-      "values": ["median_q1_q3", "mean_sd", "mean_2sd", "mean_se", "mean_ci95", "p5_p95", "p10_p90", "min_max"],
+      "values": ["median_q1_q3", "mean_sd", "mean_2sd", "mean_se", "mean_ci95", "p5_p95", "p10_p90", "min_max", "none"],
       "nullable": true,
       "applies": {
         "only": ["boxplot", "pointrange", "band"]
@@ -5956,7 +5956,7 @@
         "group": "Marks",
         "control": "select",
         "label": "Inner range",
-        "labels": ["Median · Q1–Q3", "Mean ± SD", "Mean ± 2 SD", "Mean ± SE", "Mean · 95% CI", "5th–95th percentile", "10th–90th percentile", "Min–Max"]
+        "labels": ["Median · Q1–Q3", "Mean ± SD", "Mean ± 2 SD", "Mean ± SE", "Mean · 95% CI", "5th–95th percentile", "10th–90th percentile", "Min–Max", "No interval"]
       },
       "slot": true,
       "ctrl": true

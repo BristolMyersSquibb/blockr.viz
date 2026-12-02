@@ -43,14 +43,16 @@ chart_spec_marks <- function() {
     ),
 
     summary = chart_arg(
-      type = "enum", values = SPEC_STATS,
+      type = "enum", values = c(SPEC_STATS, "none"),
       null = "median_q1_q3 on a boxplot, mean_se on a pointrange",
       applies = c("boxplot", "pointrange", "band"),
-      gear = gear("Marks", "select", "Inner range", labels = SPEC_STAT_LABELS),
+      gear = gear("Marks", "select", "Inner range",
+                  labels = c(SPEC_STAT_LABELS, "No interval")),
       example = "mean_se",
       describe = paste(
         "Statistic of a boxplot's body, a pointrange's interval or a band's",
-        "inner range."
+        "inner range. \"none\" is for a pointrange: its means without an",
+        "interval."
       )
     ),
 

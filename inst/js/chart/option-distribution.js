@@ -2,8 +2,8 @@
 /**
  * Chart block: the boxplot and point range options. The model has already
  * summarised each slot (a group, or group and colour level); this draws a box
- * or a centre dot on an interval per slot. A colour split gives each level
- * its own series.
+ * or a centre dot on an interval per slot (with `summary: 'none'` the dot
+ * alone). A colour split gives each level its own series.
  *
  * The category axis holds one entry per group. The marks sit on a hidden value
  * axis that runs along it, group i at i: a split dodges its levels inside the
@@ -107,6 +107,8 @@
       vertical,
       bodyMeta: NS.agg.statMeta(cfg.summary || (isBox ? 'median_q1_q3' : 'mean_se')),
       whiskMeta: NS.agg.statMeta(cfg.whiskers || 'tukey'),
+      // Whether a body has a range: not with summary "none", a point range's centres alone.
+      ranged: cfg.summary !== 'none',
       levels: m.levels,
       // Each slot's key: its group, or group and level.
       cats: slots.map((/** @type {any} */ s) => s.cat),
@@ -177,17 +179,18 @@
     itemStyle: { color: hex }
   }));
 
-  /** Per level: a silent interval under a clickable centre dot, and a line through the centres with
-   * connect_centers, all under the level's name. @param {any} k */
+  /** Per level: a silent interval under a clickable centre dot (the dot alone with summary
+   * "none"), and a line through the centres with connect_centers, all under the level's name.
+   * @param {any} k */
   const distRangeSeries = (k) => {
-    const { cfg, cats, vertical, pos } = k;
+    const { cfg, cats, vertical, pos, ranged } = k;
     /** @type {any[]} */
     const series = [];
     for (const { lv, name, hex } of k.levelInfo) {
       const drawn = drawnSlots(k, lv);
       const centers = drawn.map(({ s: { body: b, n }, ci }) => ({
         value: vertical ? [pos[ci], b.center] : [b.center, pos[ci]], name: cats[ci],
-        center: b.center, n, lo: b.lo, hi: b.hi }));
+        center: b.center, n, ...(ranged ? { lo: b.lo, hi: b.hi } : {}) }));
       if (cfg.connect_centers === true && centers.length > 1) {
         series.push({
           type: 'line', name, legendHoverLink: false, silent: true,
@@ -196,7 +199,7 @@
           emphasis: { disabled: true }, tooltip: { show: false }
         });
       }
-      if (drawn.length) {
+      if (ranged && drawn.length) {
         series.push(whiskerSeries(name, drawn.map(({ s, ci }) =>
           ({ value: [pos[ci], s.body.lo, s.body.hi], name: cats[ci] })), hex, !vertical));
       }
@@ -283,7 +286,8 @@
    * @param {any} k
    */
   const distTooltip = (k) => {
-    const { cfg, P, SEP, isBox, split, hexFor, slots, levels, bodyMeta, whiskMeta, shown } = k;
+    const { cfg, P, SEP, isBox, split, hexFor, slots, levels, bodyMeta, whiskMeta, shown,
+            ranged } = k;
     const esc = V.util.esc;
     const ttHead = (/** @type {any} */ p) => {
       if (!split) return p.name == null || p.name === '' ? p.name : shown(p.name);
@@ -300,13 +304,13 @@
       const rows = slots
         .filter((/** @type {any} */ s) => s.group === at.group && s.body)
         .map((/** @type {any} */ s) => V.tooltip.row(colorName + esc(s.level),
-          V.util.num(s.body.center) + ' (' + span(s.body.lo, s.body.hi) + ')',
+          V.util.num(s.body.center) + (ranged ? ' (' + span(s.body.lo, s.body.hi) + ')' : ''),
           hexFor(s.level, levels.indexOf(s.level)), s === at));
       const foot = colorName + esc(at.level) + ' · n ' + at.n +
         (isBox && at.whisker ? ' · Whiskers (' + esc(whiskMeta.range) + ') ' +
           span(at.whisker.lo, at.whisker.hi) : '');
       return V.tooltip.head(esc(shown(at.group))) +
-        V.tooltip.note(esc(bodyMeta.center) + ' (' + esc(bodyMeta.range) + ')') +
+        V.tooltip.note(esc(bodyMeta.center) + (ranged ? ' (' + esc(bodyMeta.range) + ')' : '')) +
         rows.join('') + V.tooltip.SEP + V.tooltip.note(foot);
     };
     const pointTooltipFmt = (/** @type {any} */ p) => {
@@ -317,7 +321,7 @@
       const lead = (h ? V.tooltip.head(esc(h), split ? p.color : null) : '') + V.tooltip.row('n', d.n);
       if (!isBox) {
         return lead + V.tooltip.row(esc(bodyMeta.center), V.util.num(d.center)) +
-          V.tooltip.row(esc(bodyMeta.range), span(d.lo, d.hi));
+          (ranged ? V.tooltip.row(esc(bodyMeta.range), span(d.lo, d.hi)) : '');
       }
       // A box datum is [index, wLo, bLo, center, bHi, wHi].
       const five = d.value.slice(-5);

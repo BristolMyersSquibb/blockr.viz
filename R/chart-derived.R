@@ -129,7 +129,7 @@ chart_band <- function(state, data, args = chart_band_args(state, data)) {
 # list(center, lo, hi) of a numeric vector, NULL when empty. The R twin of
 # summarizeStat() in inst/js/chart/model-aggregated.js: type 7 quantiles, the
 # sample sd. "tukey" is the 1.5 IQR fence clipped to the data, as the boxplot
-# draws it.
+# draws it. "none" is the mean without a range.
 summarize_stat <- function(vals, stat = "median_q1_q3") {
   vals <- sort(vals[is.finite(vals)])
   n <- length(vals)
@@ -153,6 +153,7 @@ summarize_stat <- function(vals, stat = "median_q1_q3") {
       h <- if (n > 1L) stats::qt(0.975, n - 1L) * se else 0
       list(center = m, lo = m - h, hi = m + h)
     },
+    none     = list(center = m, lo = NA_real_, hi = NA_real_),
     p5_p95   = list(center = q(.5), lo = q(.05), hi = q(.95)),
     p10_p90  = list(center = q(.5), lo = q(.10), hi = q(.90)),
     min_max  = list(center = q(.5), lo = vals[1L], hi = vals[n]),

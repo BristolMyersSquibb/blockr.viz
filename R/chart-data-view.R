@@ -160,7 +160,9 @@ CHART_SUMMARY_STAT_WORDS <- list(
   mean_ci95 = c("Mean", "95% CI low", "95% CI high"),
   p5_p95 = c("Median", "P5", "P95"),
   p10_p90 = c("Median", "P10", "P90"),
-  min_max = c("Median", "Min", "Max")
+  min_max = c("Median", "Min", "Max"),
+  # Only the centre: chart_dist_stats() gives no low and high.
+  none = c("Mean", "", "")
 )
 
 # The groups of `data` by `keys`, in factor level order, else first

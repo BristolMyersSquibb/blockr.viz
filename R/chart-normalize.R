@@ -14,6 +14,8 @@ NORM_CHART_FIXED <- c("waterfall", "pie", "treemap")
 #   (horizontal bars, vertical boxes and point ranges). It maps nothing:
 #   `category` and `value` stay as they are when it changes.
 # - A histogram has no `y`, orientation or sort.
+# - `summary = "none"` hides a pointrange's interval. A boxplot or band has no
+#   mark without a range, so it goes back to the type's default.
 # - `ymin` and `ymax` are pairs: an unmatched end is dropped. In the gear a
 #   half-picked pair is a normal state while editing; in code a mismatched
 #   pair is a mistake, so new_chart_block() refuses it before this runs.
@@ -33,6 +35,9 @@ chart_normalize <- function(state, prev = NULL) {
                identical(state[["orientation"]],
                          chart_default_orientation(type))) {
     state["orientation"] <- list(NULL)
+  }
+  if (type %in% c("boxplot", "band") && identical(state[["summary"]], "none")) {
+    state["summary"] <- list(NULL)
   }
   state <- chart_pair_intervals(state)
   drop_selection(state, prev, c("type", "category", "value", "x", "y",

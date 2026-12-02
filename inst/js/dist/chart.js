@@ -1,4 +1,4 @@
-// blockr.viz bundle 18e8da95fd9fdfd41a61fb9206bf1654, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 44a15cd8c51b16f51c0186181256b64b, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -848,7 +848,9 @@
     { value: 'mean_ci95', center: 'Mean', range: '95% CI' },
     { value: 'p5_p95', center: 'Median', range: 'P5–P95' },
     { value: 'p10_p90', center: 'Median', range: 'P10–P90' },
-    { value: 'min_max', center: 'Median', range: 'Min–Max' }
+    { value: 'min_max', center: 'Median', range: 'Min–Max' },
+    // A point range without its interval.
+    { value: 'none', center: 'Mean', range: '' }
   ];
   /** @param {string} stat */
   const statMeta = (stat) => STAT_META.find((s) => s.value === stat) || STAT_META[0];
@@ -4433,8 +4435,8 @@
 /**
  * Chart block: the boxplot and point range options. The model has already
  * summarised each slot (a group, or group and colour level); this draws a box
- * or a centre dot on an interval per slot. A colour split gives each level
- * its own series.
+ * or a centre dot on an interval per slot (with `summary: 'none'` the dot
+ * alone). A colour split gives each level its own series.
  *
  * The category axis holds one entry per group. The marks sit on a hidden value
  * axis that runs along it, group i at i: a split dodges its levels inside the
@@ -4538,6 +4540,8 @@
       vertical,
       bodyMeta: NS.agg.statMeta(cfg.summary || (isBox ? 'median_q1_q3' : 'mean_se')),
       whiskMeta: NS.agg.statMeta(cfg.whiskers || 'tukey'),
+      // Whether a body has a range: not with summary "none", a point range's centres alone.
+      ranged: cfg.summary !== 'none',
       levels: m.levels,
       // Each slot's key: its group, or group and level.
       cats: slots.map((/** @type {any} */ s) => s.cat),
@@ -4608,17 +4612,18 @@
     itemStyle: { color: hex }
   }));
 
-  /** Per level: a silent interval under a clickable centre dot, and a line through the centres with
-   * connect_centers, all under the level's name. @param {any} k */
+  /** Per level: a silent interval under a clickable centre dot (the dot alone with summary
+   * "none"), and a line through the centres with connect_centers, all under the level's name.
+   * @param {any} k */
   const distRangeSeries = (k) => {
-    const { cfg, cats, vertical, pos } = k;
+    const { cfg, cats, vertical, pos, ranged } = k;
     /** @type {any[]} */
     const series = [];
     for (const { lv, name, hex } of k.levelInfo) {
       const drawn = drawnSlots(k, lv);
       const centers = drawn.map(({ s: { body: b, n }, ci }) => ({
         value: vertical ? [pos[ci], b.center] : [b.center, pos[ci]], name: cats[ci],
-        center: b.center, n, lo: b.lo, hi: b.hi }));
+        center: b.center, n, ...(ranged ? { lo: b.lo, hi: b.hi } : {}) }));
       if (cfg.connect_centers === true && centers.length > 1) {
         series.push({
           type: 'line', name, legendHoverLink: false, silent: true,
@@ -4627,7 +4632,7 @@
           emphasis: { disabled: true }, tooltip: { show: false }
         });
       }
-      if (drawn.length) {
+      if (ranged && drawn.length) {
         series.push(whiskerSeries(name, drawn.map(({ s, ci }) =>
           ({ value: [pos[ci], s.body.lo, s.body.hi], name: cats[ci] })), hex, !vertical));
       }
@@ -4714,7 +4719,8 @@
    * @param {any} k
    */
   const distTooltip = (k) => {
-    const { cfg, P, SEP, isBox, split, hexFor, slots, levels, bodyMeta, whiskMeta, shown } = k;
+    const { cfg, P, SEP, isBox, split, hexFor, slots, levels, bodyMeta, whiskMeta, shown,
+            ranged } = k;
     const esc = V.util.esc;
     const ttHead = (/** @type {any} */ p) => {
       if (!split) return p.name == null || p.name === '' ? p.name : shown(p.name);
@@ -4731,13 +4737,13 @@
       const rows = slots
         .filter((/** @type {any} */ s) => s.group === at.group && s.body)
         .map((/** @type {any} */ s) => V.tooltip.row(colorName + esc(s.level),
-          V.util.num(s.body.center) + ' (' + span(s.body.lo, s.body.hi) + ')',
+          V.util.num(s.body.center) + (ranged ? ' (' + span(s.body.lo, s.body.hi) + ')' : ''),
           hexFor(s.level, levels.indexOf(s.level)), s === at));
       const foot = colorName + esc(at.level) + ' · n ' + at.n +
         (isBox && at.whisker ? ' · Whiskers (' + esc(whiskMeta.range) + ') ' +
           span(at.whisker.lo, at.whisker.hi) : '');
       return V.tooltip.head(esc(shown(at.group))) +
-        V.tooltip.note(esc(bodyMeta.center) + ' (' + esc(bodyMeta.range) + ')') +
+        V.tooltip.note(esc(bodyMeta.center) + (ranged ? ' (' + esc(bodyMeta.range) + ')' : '')) +
         rows.join('') + V.tooltip.SEP + V.tooltip.note(foot);
     };
     const pointTooltipFmt = (/** @type {any} */ p) => {
@@ -4748,7 +4754,7 @@
       const lead = (h ? V.tooltip.head(esc(h), split ? p.color : null) : '') + V.tooltip.row('n', d.n);
       if (!isBox) {
         return lead + V.tooltip.row(esc(bodyMeta.center), V.util.num(d.center)) +
-          V.tooltip.row(esc(bodyMeta.range), span(d.lo, d.hi));
+          (ranged ? V.tooltip.row(esc(bodyMeta.range), span(d.lo, d.hi)) : '');
       }
       // A box datum is [index, wLo, bLo, center, bHi, wHi].
       const five = d.value.slice(-5);
@@ -6862,6 +6868,7 @@
           return [{ value: '', label: 'None' }].concat(list);
         }
         if (key === 'facet_cols') return FACET_COLS.map((n) => ({ value: n, label: n + ' per row' }));
+        if (key === 'summary') return type === 'pointrange' ? null : rangeChoices();
         if (key === 'sort_by') return sortChoices(type, meta());
         if (key === 'waterfall_totals') return levels(String(v.category ?? ''));
         if (key === 'highlight') {
@@ -6880,6 +6887,15 @@
         return null;
       }
     };
+  }
+
+  /** The `summary` statistics of a boxplot or a band. "none" hides a point range's interval; a box
+   * and a band are their range, so they do not offer it. */
+  function rangeChoices() {
+    const { values = [], gear } = /** @type {VizSpec} */ (V.spec.chart).summary;
+    const labels = (gear && gear.labels) || [];
+    return values.map((x, i) => ({ value: x, label: labels[i] || String(x) }))
+      .filter((c) => c.value !== 'none');
   }
 
   /** @param {string} type @param {VizColumn[]} meta */

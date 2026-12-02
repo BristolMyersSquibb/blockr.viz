@@ -101,6 +101,8 @@ cells_cases <- list(
   pointrange = list(type = "pointrange", category = "term", value = "val"),
   pointrange_ci = list(type = "pointrange", category = "term", color = "sev",
                        value = "val", summary = "mean_ci95", id = "id"),
+  pointrange_none = list(type = "pointrange", category = "term",
+                         color = "sev", value = "val", summary = "none"),
   boxplot = list(type = "boxplot", category = "term", value = "val"),
   boxplot_split = list(type = "boxplot", category = "term", color = "sev",
                        facet = "arm", value = "val", id = "id"),
@@ -132,6 +134,15 @@ test_that("a chart that draws rows, or has no category, has no cells", {
   expect_null(chart_cells_args(list(type = "scatter", x = "val", y = "val"), d))
   expect_null(chart_cells_args(list(type = "bar"), d))
   expect_null(chart_cells_args(list(type = "bar", category = "gone"), d))
+})
+
+test_that("summary = \"none\" gives a point range its means and no interval", {
+  d <- cells_df()
+  v <- list(type = "pointrange", category = "term", value = "val")
+  se <- chart_cells(d, chart_cells_args(v, d))
+  none <- chart_cells(d, chart_cells_args(c(v, summary = "none"), d))
+  expect_identical(none$.center, se$.center)
+  expect_identical(setdiff(names(se), names(none)), c(".lo", ".hi"))
 })
 
 test_that("the cells do not grow with the rows", {

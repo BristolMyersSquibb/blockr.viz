@@ -171,6 +171,7 @@ const summarizeStat = (vals, stat) => {
       const h = n > 1 ? t975(n - 1) * se : 0;
       return { center: mean, lo: mean - h, hi: mean + h };
     }
+    case 'none': return { center: mean, lo: null, hi: null };
     case 'p5_p95': return { center: q(0.5), lo: q(0.05), hi: q(0.95) };
     case 'p10_p90': return { center: q(0.5), lo: q(0.1), hi: q(0.9) };
     case 'min_max': return { center: q(0.5), lo: vals[0], hi: vals[n - 1] };

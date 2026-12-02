@@ -167,6 +167,16 @@ test_that("a histogram has no y, orientation or sort", {
   expect_null(got$sort_dir)
 })
 
+test_that("summary = \"none\" holds on a point range only", {
+  v <- list(category = "cat", value = "num", summary = "none")
+  expect_identical(chart_normalize(c(type = "pointrange", v))$summary, "none")
+  expect_null(chart_normalize(c(type = "boxplot", v))$summary)
+  expect_null(chart_normalize(list(type = "band", x = "a", y = "b",
+                                   summary = "none"))$summary)
+  # A type without a `summary` keeps it for the way back.
+  expect_identical(chart_normalize(c(type = "bar", v))$summary, "none")
+})
+
 test_that("interval ends come in pairs", {
   got <- chart_normalize(list(type = "line", ymin = c("a", "b"), ymax = "c"))
   expect_identical(got$ymin, "a")

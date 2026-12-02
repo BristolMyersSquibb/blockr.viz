@@ -4,9 +4,10 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { loadPure, plain, measure } = require('./load');
+const { loadViz, plain, measure } = require('./load');
 
-const C = loadPure({ roles: true });
+const V = loadViz();
+const C = V.chart;
 
 const cat = (name, extra) => ({ name, class: 'string', ...extra });
 const num = (name) => ({ name, class: 'number' });
@@ -185,6 +186,40 @@ test('point range: an interval under a centre dot, the slot as the dot name', ()
   assert.strictEqual(opt.series[1].data[0].name, 'Rash\u0000MILD');
   assert.deepStrictEqual(plain(opt.yAxis[0].data), ['Rash', 'Nausea', 'Fever']);
   assert.strictEqual(opt.series[0].data[0].name, opt.series[1].data[0].name);
+});
+
+test('summary "none": the centre dots and their line, no interval, no range in the tooltip', () => {
+  const base = { type: 'pointrange', category: 'T', value: 'V', summary: 'none',
+                 sort_by: 'data', sort_dir: 'asc', orientation: 'vertical' };
+  const { opt } = build(base);
+  assert.deepStrictEqual(plain(opt.series.map((s) => s.type)), ['scatter']);
+  // Rash is the mean of 4, 1 and 6.
+  assert.deepStrictEqual(plain(opt.series[0].data.map((d) => d.center)), [11 / 3, -2, 3]);
+  const tip = opt.tooltip.formatter({ name: 'Rash', data: opt.series[0].data[0] });
+  assert.match(tip, /Mean/);
+  assert.doesNotMatch(tip, /–|NaN|undefined|1\.5×IQR/);
+
+  const split = build({ ...base, color: 'SEV', connect_centers: true }).opt;
+  assert.ok(split.series.every((s) => s.type !== 'custom'));
+  assert.ok(split.series.some((s) => s.type === 'line'));
+  const dot = split.series.find((s) => s.type === 'scatter').data[0];
+  const both = split.tooltip.formatter({ name: dot.name, data: dot });
+  assert.match(both, /Mean/);
+  assert.doesNotMatch(both, /–|\(\)|NaN|undefined/);
+});
+
+test('the gear offers "No interval" as the summary of a point range only', () => {
+  const host = C.gear.host({ derived: {}, columns: COLUMNS });
+  const offered = (type) => host.choices('summary', { type });
+  // null: every value of the spec.
+  assert.strictEqual(offered('pointrange'), null);
+  const { values, gear } = V.spec.chart.summary;
+  assert.strictEqual(gear.labels[values.indexOf('none')], 'No interval');
+  for (const type of ['boxplot', 'band']) {
+    const vals = plain(offered(type)).map((c) => c.value);
+    assert.ok(vals.includes('mean_se'));
+    assert.ok(!vals.includes('none'));
+  }
 });
 
 test('a distribution without a numeric value draws nothing in its panel', () => {

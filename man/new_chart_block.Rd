@@ -167,7 +167,7 @@ new_chart_block(
 
 \item{box_points}{"outliers" draws the points beyond the whiskers. One of \code{"none"}, \code{"outliers"}. Default: \code{"none"}.}
 
-\item{summary}{Statistic of a boxplot's body, a pointrange's interval or a band's inner range. One of \code{"median_q1_q3"}, \code{"mean_sd"}, \code{"mean_2sd"}, \code{"mean_se"}, \code{"mean_ci95"}, \code{"p5_p95"}, \code{"p10_p90"}, \code{"min_max"}. Default \code{NULL}: median_q1_q3 on a boxplot, mean_se on a pointrange.}
+\item{summary}{Statistic of a boxplot's body, a pointrange's interval or a band's inner range. "none" is for a pointrange: its means without an interval. One of \code{"median_q1_q3"}, \code{"mean_sd"}, \code{"mean_2sd"}, \code{"mean_se"}, \code{"mean_ci95"}, \code{"p5_p95"}, \code{"p10_p90"}, \code{"min_max"}, \code{"none"}. Default \code{NULL}: median_q1_q3 on a boxplot, mean_se on a pointrange.}
 
 \item{whiskers}{Outer interval: Tukey fences or any \code{summary} statistic. One of \code{"tukey"}, \code{"median_q1_q3"}, \code{"mean_sd"}, \code{"mean_2sd"}, \code{"mean_se"}, \code{"mean_ci95"}, \code{"p5_p95"}, \code{"p10_p90"}, \code{"min_max"}. Default \code{NULL}: tukey on a boxplot, p10_p90 on a band.}
 

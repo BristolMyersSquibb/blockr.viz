@@ -127,6 +127,7 @@
           return [{ value: '', label: 'None' }].concat(list);
         }
         if (key === 'facet_cols') return FACET_COLS.map((n) => ({ value: n, label: n + ' per row' }));
+        if (key === 'summary') return type === 'pointrange' ? null : rangeChoices();
         if (key === 'sort_by') return sortChoices(type, meta());
         if (key === 'waterfall_totals') return levels(String(v.category ?? ''));
         if (key === 'highlight') {
@@ -145,6 +146,15 @@
         return null;
       }
     };
+  }
+
+  /** The `summary` statistics of a boxplot or a band. "none" hides a point range's interval; a box
+   * and a band are their range, so they do not offer it. */
+  function rangeChoices() {
+    const { values = [], gear } = /** @type {VizSpec} */ (V.spec.chart).summary;
+    const labels = (gear && gear.labels) || [];
+    return values.map((x, i) => ({ value: x, label: labels[i] || String(x) }))
+      .filter((c) => c.value !== 'none');
   }
 
   /** @param {string} type @param {VizColumn[]} meta */

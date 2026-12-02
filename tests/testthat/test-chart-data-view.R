@@ -134,6 +134,11 @@ test_that("a box's Summary holds the numbers the box draws", {
   p <- chart_summary(d, list(type = "pointrange", category = "visit",
                              value = "val", summary = "mean_sd"))
   expect_identical(names(stats_of(p)), c("N", "Mean - SD", "Mean", "Mean + SD"))
+  # Without its interval: the mean alone.
+  p0 <- chart_summary(d, list(type = "pointrange", category = "visit",
+                              value = "val", summary = "none"))
+  expect_identical(names(stats_of(p0)), c("N", "Mean"))
+  expect_identical(p0$Mean, p$Mean)
 })
 
 test_that("a selection lights its Summary row, and a row click selects it", {

@@ -97,9 +97,9 @@ function chartCells(data, config, columns) {
     const at = (part, k) => stats.map((s) => (s[part] ? s[part][k] : null));
     out['.vn'] = stats.map((s) => s.n);
     if (has(cfg.id)) out['.count'] = stats.map((s) => s.ids);
-    out['.lo'] = at('body', 'lo');
+    if (summary !== 'none') out['.lo'] = at('body', 'lo');
     out['.center'] = at('body', 'center');
-    out['.hi'] = at('body', 'hi');
+    if (summary !== 'none') out['.hi'] = at('body', 'hi');
     if (box) {
       out['.wlo'] = at('whisker', 'lo');
       out['.whi'] = at('whisker', 'hi');

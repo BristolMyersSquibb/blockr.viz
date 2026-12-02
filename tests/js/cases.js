@@ -128,7 +128,11 @@ const aggregated = [
   c('pointrange', { type: 'pointrange', category: 'AVISIT', value: 'AVAL', orientation: 'vertical',
       drill: 'auto' }),
   c('pointrange-color-connect', { type: 'pointrange', category: 'AVISIT', value: 'AVAL',
-      orientation: 'horizontal', color: 'ARM', drill: 'auto', connect_centers: true })
+      orientation: 'horizontal', color: 'ARM', drill: 'auto', connect_centers: true }),
+  c('pointrange-none', { type: 'pointrange', category: 'AVISIT', value: 'AVAL', orientation: 'vertical',
+      summary: 'none', drill: 'auto' }),
+  c('pointrange-none-color-connect', { type: 'pointrange', category: 'AVISIT', value: 'AVAL',
+      orientation: 'vertical', color: 'ARM', summary: 'none', drill: 'auto', connect_centers: true })
 ];
 
 const individual = [

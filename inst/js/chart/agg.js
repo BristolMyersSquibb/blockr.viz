@@ -28,7 +28,9 @@
     { value: 'mean_ci95', center: 'Mean', range: '95% CI' },
     { value: 'p5_p95', center: 'Median', range: 'P5–P95' },
     { value: 'p10_p90', center: 'Median', range: 'P10–P90' },
-    { value: 'min_max', center: 'Median', range: 'Min–Max' }
+    { value: 'min_max', center: 'Median', range: 'Min–Max' },
+    // A point range without its interval.
+    { value: 'none', center: 'Mean', range: '' }
   ];
   /** @param {string} stat */
   const statMeta = (stat) => STAT_META.find((s) => s.value === stat) || STAT_META[0];

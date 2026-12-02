@@ -28,6 +28,8 @@ test_that("summarize_stat pins each statistic on a known vector", {
                list(center = m, lo = m - 2 * s, hi = m + 2 * s))
   expect_equal(summarize_stat(v, "mean_se"),
                list(center = m, lo = m - s / sqrt(10), hi = m + s / sqrt(10)))
+  expect_equal(summarize_stat(v, "none"),
+               list(center = m, lo = NA_real_, hi = NA_real_))
 
   # Tukey: the fences (Q1 - 1.5 IQR, Q3 + 1.5 IQR) CLIPPED to the observed
   # range -- the chart's long-standing definition, mirrored here for parity.

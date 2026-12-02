@@ -36,6 +36,8 @@ read.
   exports know the grid.
 * Panels that share a value axis share it on a nice step: two panels ending
   at 50 and 51 no longer get an axis labelled 0, 10, ..., 50, 51.
+* `summary = "none"` on a point range hides the interval and leaves the
+  means. A boxplot and a band do not offer it.
 
 ## Arguments
 

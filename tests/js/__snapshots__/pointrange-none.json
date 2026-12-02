@@ -1,0 +1,237 @@
+{
+ "config": {
+  "position": "stack",
+  "value_labels": false,
+  "line_width": 1,
+  "point_size": 1,
+  "connect": "monotone",
+  "smoother": "none",
+  "identity_line": false,
+  "box_points": "none",
+  "connect_centers": false,
+  "show_n": "none",
+  "missing": "level",
+  "facet_scales": "fixed",
+  "download": false,
+  "type": "pointrange",
+  "category": "AVISIT",
+  "value": "AVAL",
+  "orientation": "vertical",
+  "summary": "none",
+  "drill": "auto"
+ },
+ "derived": null,
+ "resend": null,
+ "error": null,
+ "dom": {
+  "title": null,
+  "subtitle": null,
+  "caption": null,
+  "legend": null,
+  "status": "",
+  "empty": [],
+  "grid": {
+   "single": true,
+   "columns": null
+  },
+  "slots": [
+   {
+    "label": null,
+    "height": "350px",
+    "chart": true
+   }
+  ]
+ },
+ "slots": [
+  {
+   "theme": null,
+   "calls": [
+    {
+     "op": "setOption",
+     "notMerge": true,
+     "option": {
+      "backgroundColor": "transparent",
+      "textStyle": {
+       "fontFamily": "\"Open Sans\", system-ui, sans-serif"
+      },
+      "tooltip": {
+       "trigger": "item",
+       "confine": true,
+       "formatter": "[fn]",
+       "backgroundColor": "#ffffff",
+       "borderColor": "#e5e7eb",
+       "borderWidth": 1,
+       "padding": [
+        6,
+        10
+       ],
+       "textStyle": {
+        "color": "#111827",
+        "fontSize": 12,
+        "fontFamily": "\"Open Sans\", system-ui, sans-serif"
+       },
+       "extraCssText": "border-radius:8px;box-shadow:0 4px 12px rgba(0, 0, 0, 0.1);"
+      },
+      "grid": {
+       "left": 55,
+       "right": 10,
+       "top": 30,
+       "bottom": 46
+      },
+      "xAxis": [
+       {
+        "type": "category",
+        "data": [
+         "Baseline",
+         "Week 2",
+         "Week 4",
+         "Week 8",
+         "Week 12"
+        ],
+        "axisLabel": {
+         "color": "#6b7280",
+         "fontSize": 12,
+         "interval": 0,
+         "lineHeight": 15,
+         "rotate": 0,
+         "__wrapAt": 0,
+         "__lines": 1
+        },
+        "axisLine": {
+         "lineStyle": {
+          "color": "#d1d5db"
+         }
+        },
+        "axisTick": {
+         "show": false
+        }
+       },
+       {
+        "type": "value",
+        "show": false,
+        "min": -0.5,
+        "max": 4.5
+       }
+      ],
+      "yAxis": {
+       "type": "value",
+       "name": "Analysis Value",
+       "nameLocation": "middle",
+       "nameGap": 45,
+       "nameTextStyle": {
+        "color": "#6b7280",
+        "fontSize": 12
+       },
+       "axisLabel": {
+        "color": "#6b7280",
+        "fontSize": 12
+       },
+       "axisLine": {
+        "lineStyle": {
+         "color": "#d1d5db"
+        },
+        "onZero": false
+       },
+       "splitLine": {
+        "lineStyle": {
+         "color": "#e5e7eb",
+         "type": "dashed"
+        }
+       },
+       "scale": true
+      },
+      "series": [
+       {
+        "type": "scatter",
+        "data": [
+         {
+          "value": [
+           0,
+           26.87
+          ],
+          "name": "Baseline",
+          "center": 26.87,
+          "n": 12
+         },
+         {
+          "value": [
+           1,
+           28.64
+          ],
+          "name": "Week 2",
+          "center": 28.64,
+          "n": 10
+         },
+         {
+          "value": [
+           2,
+           30.61
+          ],
+          "name": "Week 4",
+          "center": 30.61,
+          "n": 12
+         },
+         {
+          "value": [
+           3,
+           33.98
+          ],
+          "name": "Week 8",
+          "center": 33.98,
+          "n": 12
+         },
+         {
+          "value": [
+           4,
+           35.4545
+          ],
+          "name": "Week 12",
+          "center": 35.4545,
+          "n": 11
+         }
+        ],
+        "z": 4,
+        "symbolSize": 9,
+        "itemStyle": {
+         "color": "#0072B2",
+         "opacity": 1,
+         "borderColor": "#ffffff",
+         "borderWidth": 1.5,
+         "cursor": "pointer"
+        },
+        "emphasis": {
+         "disabled": true,
+         "scale": false
+        },
+        "xAxisIndex": 1,
+        "cursor": "pointer"
+       }
+      ],
+      "dataZoom": [
+       {
+        "type": "inside",
+        "id": "vz-zoom-y",
+        "yAxisIndex": 0,
+        "filterMode": "none",
+        "zoomOnMouseWheel": false,
+        "moveOnMouseMove": false,
+        "moveOnMouseWheel": false,
+        "preventDefaultMouseMove": false
+       }
+      ]
+     },
+     "probes": {
+      "tooltip": [
+       "<div class=\"vz-tt-head\"><span>Baseline</span></div><div class=\"vz-tt-row\"><span class=\"vz-tt-label\">n</span><span class=\"vz-tt-value\">12</span></div><div class=\"vz-tt-row\"><span class=\"vz-tt-label\">Mean</span><span class=\"vz-tt-value\">26.87</span></div>",
+       "<div class=\"vz-tt-head\"><span>Week 2</span></div><div class=\"vz-tt-row\"><span class=\"vz-tt-label\">n</span><span class=\"vz-tt-value\">10</span></div><div class=\"vz-tt-row\"><span class=\"vz-tt-label\">Mean</span><span class=\"vz-tt-value\">28.64</span></div>",
+       "<div class=\"vz-tt-head\"><span>Week 4</span></div><div class=\"vz-tt-row\"><span class=\"vz-tt-label\">n</span><span class=\"vz-tt-value\">12</span></div><div class=\"vz-tt-row\"><span class=\"vz-tt-label\">Mean</span><span class=\"vz-tt-value\">30.61</span></div>",
+       "<div class=\"vz-tt-head\"><span>Week 8</span></div><div class=\"vz-tt-row\"><span class=\"vz-tt-label\">n</span><span class=\"vz-tt-value\">12</span></div><div class=\"vz-tt-row\"><span class=\"vz-tt-label\">Mean</span><span class=\"vz-tt-value\">33.98</span></div>"
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "disposed": 0,
+ "inputs": []
+}

@@ -27,7 +27,8 @@
 #
 #   .vn                 the values in the cell
 #   .count              `id`: the distinct ids among them
-#   .lo .center .hi     the `summary` statistic: the box or the interval
+#   .lo .center .hi     the `summary` statistic: the box or the interval;
+#                       summary = "none" has only .center, the mean
 #   .wlo .whi           a boxplot's whiskers
 #   .out                box_points = "outliers": the values beyond the
 #                       whiskers (a list). The one column that can grow with
@@ -224,7 +225,9 @@ cell_dist <- function(data, g, cells, a) {
     id[!ok] <- NA
     out$.count <- cell_n_distinct(id, g, cells)
   }
-  for (nm in c("lo", "center", "hi", if (!is.null(a$dist$whiskers)) c("wlo", "whi"))) {
+  range <- !identical(a$dist$summary, "none")
+  for (nm in c(if (range) "lo", "center", if (range) "hi",
+               if (!is.null(a$dist$whiskers)) c("wlo", "whi"))) {
     out[[paste0(".", nm)]] <- num(nm)
   }
   if (a$dist$points) {
@@ -332,10 +335,10 @@ chart_cells_json <- function(cells) {
 }
 
 # The numbers of one box or point range: N, the `inner` statistic (the box or
-# the interval), with `outer` a boxplot's whiskers, and with `points` the
-# values beyond them, in the order given. One implementation for what the
-# chart draws (chart_cells()) and what its Summary table lists
-# (chart_summary_dist()).
+# the interval; only its centre when "none"), with `outer` a boxplot's
+# whiskers, and with `points` the values beyond them, in the order given. One
+# implementation for what the chart draws (chart_cells()) and what its Summary
+# table lists (chart_summary_dist()).
 chart_dist_stats <- function(x, inner, outer = NULL, points = FALSE) {
   x <- suppressWarnings(as.numeric(x))
   x <- x[is.finite(x)]
@@ -343,9 +346,10 @@ chart_dist_stats <- function(x, inner, outer = NULL, points = FALSE) {
   w <- if (!is.null(outer)) summarize_stat(x, outer)
   out <- list(n = length(x))
   if (!is.null(outer)) out$wlo <- w$lo %||% NA_real_
-  out$lo <- s$lo %||% NA_real_
+  range <- !identical(inner, "none")
+  if (range) out$lo <- s$lo %||% NA_real_
   out$center <- s$center %||% NA_real_
-  out$hi <- s$hi %||% NA_real_
+  if (range) out$hi <- s$hi %||% NA_real_
   if (!is.null(outer)) out$whi <- w$hi %||% NA_real_
   if (points && !is.null(w)) out$out <- x[x < w$lo | x > w$hi]
   out
