@@ -24,6 +24,7 @@ gear/profile.js
 gear/tray.js
 gear/counts.js
 gear/focus.js
+gear/lines-warn.js
 gear/engine.js
 frame.js
 data-view.js

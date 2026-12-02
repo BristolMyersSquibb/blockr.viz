@@ -267,6 +267,8 @@ interface VizControlKit {
   /** The spec value as one line of text, and back. */
   toText(arg: VizArg, value: unknown): string;
   fromText(arg: VizArg, text: string): unknown;
+  /** `Target: 4; 6` as lines; a numbers field puts what is no number in `bad`. */
+  parseLines(text: string, numbers: boolean, bad?: string[]): { value: number | string; label: string | null }[];
   isSet(v: unknown): boolean;
   same(a: unknown, b: unknown): boolean;
   emptyChoice(ctx: VizRowCtx): VizChoice | null;
@@ -317,6 +319,8 @@ interface VizGearNamespace {
     save(el: HTMLElement): VizGearFocus | null;
     restore(el: HTMLElement, f: VizGearFocus | null): void;
   };
+  /** Under a value lines field, the entries that draw no line (lines-warn.js). */
+  linesWarn(el: HTMLElement, inp: HTMLInputElement, ctx: VizRowCtx): void;
   /** Controls defined outside controls.js, by name (range.js, profile.js). */
   more?: Record<string, (el: HTMLElement, ctx: VizRowCtx) => void>;
   /** Rows a package adds to a block's own gear, by key (profile.js). */

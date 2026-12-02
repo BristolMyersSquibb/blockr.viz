@@ -129,6 +129,11 @@
   color: #b45309;
 }
 
+/* The same note under a value lines field, on a line of its own. */
+.vz-row-controls:has(> .vz-lines-warn) { flex-wrap: wrap; }
+.vz-lines-warn { flex-basis: 100%; }
+.vz-lines-warn[hidden] { display: none; }
+
 /* ===== The `@` menu =====
    Mention-style: typing `@` in a title field opens the list of everything the
    block can print, at the caret, filtering on what follows. Portaled to

@@ -1,5 +1,5 @@
-// blockr.viz bundle 8d7c5366d7fbb690ea80dfae7ed676c5, built by tools/bundle.js. Do not edit.
-// sources: core/namespace.js core/util.js core/lazy.js core/tooltip.js core/scope.js core/busy.js core/binding.js core/download.js core/capture.js core/titles.js core/title-words.js core/ticks.js core/slot-pair.js core/gear/tray-nav.js core/gear/sections.js core/gear/tiles.js core/gear/icons.js core/gear/controls.js core/gear/range.js core/gear/ticks.js core/gear/profile.js core/gear/tray.js core/gear/counts.js core/gear/focus.js core/gear/engine.js core/frame.js core/data-view.js core/script-band.js spec/chart.js spec/table.js
+// blockr.viz bundle ce4768185ceaeba2ea345217795c0464, built by tools/bundle.js. Do not edit.
+// sources: core/namespace.js core/util.js core/lazy.js core/tooltip.js core/scope.js core/busy.js core/binding.js core/download.js core/capture.js core/titles.js core/title-words.js core/ticks.js core/slot-pair.js core/gear/tray-nav.js core/gear/sections.js core/gear/tiles.js core/gear/icons.js core/gear/controls.js core/gear/range.js core/gear/ticks.js core/gear/profile.js core/gear/tray.js core/gear/counts.js core/gear/focus.js core/gear/lines-warn.js core/gear/engine.js core/frame.js core/data-view.js core/script-band.js spec/chart.js spec/table.js
 // --- core/namespace.js
 // @ts-check
 /**
@@ -2672,9 +2672,9 @@
 
   /** "Target: 4; 6" as `[{value: 4, label: "Target"}, {value: 6, label: null}]`.
    * A colon needs a space after it, so a time of day is no label; numbers
-   * apart by spaces are several lines.
-   * @param {string} text @param {boolean} numbers */
-  function parseLines(text, numbers) {
+   * apart by spaces are several lines. A numbers field puts what is no number in `bad`.
+   * @param {string} text @param {boolean} numbers @param {string[]} [bad] */
+  function parseLines(text, numbers, bad = []) {
     /** @type {{ value: number | string, label: string | null }[]} */
     const out = [];
     for (const raw of String(text).split(/[;,]/)) {
@@ -2689,7 +2689,7 @@
         tok.forEach((t, i) => out.push({ value: Number(t), label: i ? null : label }));
       } else {
         const val = scalar(v);
-        if (numbers && typeof val !== 'number') continue;
+        if (numbers && typeof val !== 'number') { bad.push(part); continue; }
         out.push({ value: val, label });
       }
     }
@@ -2982,6 +2982,7 @@
       ctx.scope.on(inp, 'input', (e) => f(inp, e));
     }
     el.appendChild(inp);
+    V.gear.linesWarn(el, inp, ctx);
     return inp;
   }
 
@@ -3200,7 +3201,7 @@
   }
 
   V.gear.controls = { build, options: choicesFor, toText, fromText, isSet, same, emptyChoice,
-                       uiOptions, field };
+                       uiOptions, field, parseLines };
 })();
 // --- core/gear/range.js
 // @ts-check
@@ -3935,6 +3936,56 @@
         try { field.setSelectionRange(f.start, f.end); } catch (e) { /* not a text field */ }
       }
     }
+  };
+})();
+// --- core/gear/lines-warn.js
+// @ts-check
+/**
+ * A value lines field says, as it is typed, which entries draw no line:
+ * `Target:4` lacks the space after the colon, `Target: four` is no number.
+ * What was typed stays in the field until the value changes elsewhere, so a
+ * redraw of the tray does not blank it.
+ */
+(function () {
+  'use strict';
+  const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
+  const V = /** @type {VizNamespace} */ (root.Blockr.viz);
+
+  /** The text of each field as typed, by host and key.
+   * @type {WeakMap<object, Record<string, string>>} */
+  const typed = new WeakMap();
+
+  /** Why one entry draws no line. @param {string} p */
+  const why = (p) => {
+    const m = /^([^:]*\S):(\S.*)$/.exec(p);
+    return m && !Number.isFinite(Number(m[1])) && Number.isFinite(Number(m[2]))
+      ? 'Add a space after the colon: "' + m[1] + ': ' + m[2] + '".'
+      : '"' + p + '" is not a number, so no line is drawn.';
+  };
+
+  /** @param {HTMLElement} el @param {HTMLInputElement} inp @param {VizRowCtx} ctx */
+  V.gear.linesWarn = function (el, inp, ctx) {
+    const arg = ctx.arg;
+    if (!arg.gear || arg.gear.parse !== 'lines' || arg.type.name !== 'numbers') return;
+    const C = V.gear.controls;
+    if (!typed.has(ctx.host)) typed.set(ctx.host, {});
+    const mine = /** @type {Record<string, string>} */ (typed.get(ctx.host));
+    const was = mine[ctx.key];
+    if (was != null && C.same(C.fromText(arg, was), ctx.value)) inp.value = was;
+    const warn = document.createElement('div');
+    warn.className = 'vz-template-warn vz-lines-warn';
+    warn.setAttribute('role', 'status');
+    const sync = () => {
+      /** @type {string[]} */
+      const bad = [];
+      C.parseLines(inp.value, true, bad);
+      mine[ctx.key] = inp.value;
+      warn.hidden = !bad.length;
+      warn.textContent = bad.map(why).join(' ');
+    };
+    ctx.scope.on(inp, 'input', sync);
+    sync();
+    el.appendChild(warn);
   };
 })();
 // --- core/gear/engine.js

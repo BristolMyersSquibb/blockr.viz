@@ -537,6 +537,34 @@ test('a tile click selects once; R\'s echo leaves the tile alone', () => {
   assert.match(css, /\.vz-tile--on:hover \.vz-tile-face\s*[,{]/);
 });
 
+test('a value lines field says which entries draw no line, and keeps them', () => {
+  const t = setup({ type: 'line', x: 'ADT', y: 'AVAL', value_lines: null });
+  const warn = () => row(t.el, 'value_lines').querySelector('.vz-lines-warn');
+  assert.equal(warn().hidden, true);
+  type(t.win, inp(t.el, 'value_lines'), 'Target:70');
+  assert.equal(t.sent.length, 0, 'nothing to draw, nothing sent');
+  assert.equal(warn().hidden, false);
+  assert.equal(warn().textContent, 'Add a space after the colon: "Target: 70".');
+  inp(t.el, 'value_lines').blur();
+  t.gear.update(payload({ type: 'line', x: 'ADT', y: 'AVAL', value_lines: null }));
+  assert.equal(inp(t.el, 'value_lines').value, 'Target:70', 'a redraw does not blank it');
+  assert.equal(warn().hidden, false);
+
+  type(t.win, inp(t.el, 'value_lines'), 'Target: 70; Max: ninety; 10:30');
+  const lines = lastSet(t).values.value_lines;
+  assert.deepEqual(plain(lines), [{ value: 70, label: 'Target' }]);
+  assert.equal(warn().textContent, '"Max: ninety" is not a number, so no line is drawn. ' +
+    '"10:30" is not a number, so no line is drawn.');
+  inp(t.el, 'value_lines').blur();
+  t.gear.update(payload({ type: 'line', x: 'ADT', y: 'AVAL', value_lines: lines }));
+  assert.equal(inp(t.el, 'value_lines').value, 'Target: 70; Max: ninety; 10:30');
+
+  t.gear.update(payload({ type: 'line', x: 'ADT', y: 'AVAL', value_lines: [{ value: 5, label: null }] }));
+  assert.equal(inp(t.el, 'value_lines').value, '5', 'a value set elsewhere wins');
+  assert.equal(warn().hidden, true);
+  assert.equal(row(t.el, 'x_lines').querySelector('.vz-lines-warn'), null, 'dates and categories take any text');
+});
+
 test('new rows redraw the tray only when they change what it offers', () => {
   let levels = ['A', 'B'];
   const host = { choices: (k) => (k === 'drill_target' ? levels.map((v) => ({ value: v, label: v })) : null) };

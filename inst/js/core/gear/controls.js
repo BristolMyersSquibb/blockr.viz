@@ -47,9 +47,9 @@
 
   /** "Target: 4; 6" as `[{value: 4, label: "Target"}, {value: 6, label: null}]`.
    * A colon needs a space after it, so a time of day is no label; numbers
-   * apart by spaces are several lines.
-   * @param {string} text @param {boolean} numbers */
-  function parseLines(text, numbers) {
+   * apart by spaces are several lines. A numbers field puts what is no number in `bad`.
+   * @param {string} text @param {boolean} numbers @param {string[]} [bad] */
+  function parseLines(text, numbers, bad = []) {
     /** @type {{ value: number | string, label: string | null }[]} */
     const out = [];
     for (const raw of String(text).split(/[;,]/)) {
@@ -64,7 +64,7 @@
         tok.forEach((t, i) => out.push({ value: Number(t), label: i ? null : label }));
       } else {
         const val = scalar(v);
-        if (numbers && typeof val !== 'number') continue;
+        if (numbers && typeof val !== 'number') { bad.push(part); continue; }
         out.push({ value: val, label });
       }
     }
@@ -357,6 +357,7 @@
       ctx.scope.on(inp, 'input', (e) => f(inp, e));
     }
     el.appendChild(inp);
+    V.gear.linesWarn(el, inp, ctx);
     return inp;
   }
 
@@ -575,5 +576,5 @@
   }
 
   V.gear.controls = { build, options: choicesFor, toText, fromText, isSet, same, emptyChoice,
-                       uiOptions, field };
+                       uiOptions, field, parseLines };
 })();
