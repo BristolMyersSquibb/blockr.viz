@@ -128,6 +128,10 @@
     return {
       cfg, ink, m, panel, isLine, dm, lm, crowd, dots, stepMode, floorX, loEnd, hiEnd, isArea,
       lineMarkerPx: BASE_LINE_MARKER * dm,
+      // At 0 a scatter's points have no symbol, so nothing catches the cursor. The data stays:
+      // the axes and the identity line are ranged on it.
+      pointOpacity: cfg.point_opacity,
+      hidePoints: !isLine && cfg.point_opacity === 0,
       lineW: (crowd ? CROWD_LINE_WIDTH : BASE_LINE_WIDTH) * lm,
       surface: ink.surface,
       smoothOn: isLine && cfg.connect === 'monotone',
@@ -166,12 +170,13 @@
       triggerLineEvent: isLine ? true : undefined,
       // A line without dots has no symbol at all: ECharts would show one at
       // the hovered x.
-      symbol: isLine && (crowd || !dots || k.shapeAt) ? 'none' : 'circle',
+      symbol: (isLine ? crowd || !dots || k.shapeAt : k.hidePoints) ? 'none' : 'circle',
       symbolSize: isLine ? lineMarkerPx : BASE_SCATTER_SIZE * dm,
       showSymbol: isLine ? dots && !k.shapeAt : undefined,
       itemStyle: isLine
         ? { color: clr, cursor: 'pointer', borderColor: surface, borderWidth: 1.5 }
-        : { color: clr, cursor: 'pointer' },
+        : { color: clr, cursor: 'pointer',
+            ...(k.pointOpacity === NS.POINT_OPACITY ? {} : { opacity: k.pointOpacity }) },
       lineStyle: isLine ? { width: lineW, opacity: m.lineOpacity, cap: 'round', join: 'round' } : undefined,
       emphasis: (isLine && !crowd)
         ? { scale: false, focus: 'none', lineStyle: { width: lineW } }
@@ -259,7 +264,7 @@
       } else {
         const sr = mkSeries(k, s.level, s.pts, clrOf(s), !!s.muted);
         // A scatter point's own marker; a line's markers are the shape overlay.
-        if (k.shapeAt && !isLine) {
+        if (k.shapeAt && !isLine && !k.hidePoints) {
           const at = k.shapeAt;
           sr.symbol = (/** @type {any} */ _v, /** @type {any} */ p) => at(s.rows[p.dataIndex]);
         }

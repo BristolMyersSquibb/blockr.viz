@@ -45,6 +45,9 @@ read.
   `"[, {@smoother} fit]"` says nothing without a smoother. The menu of
   `{@smoother in lm, loess}` offers None as well, so the word can switch
   the setting off.
+* `point_opacity` sets the opacity of a scatter's points, 0 to 1. 0 hides
+  them and keeps the smoother, the identity line, the reference lines, the
+  axes and the legend. The default is 0.8, as before.
 
 ## Arguments
 

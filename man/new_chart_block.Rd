@@ -36,6 +36,7 @@ new_chart_block(
   drill = NULL,
   line_width = 1,
   point_size = 1,
+  point_opacity = 0.8,
   connect = "straight",
   value_lines = NULL,
   x_lines = NULL,
@@ -140,6 +141,8 @@ new_chart_block(
 \item{line_width}{Line width relative to the default (1). Default: \code{1}.}
 
 \item{point_size}{Marker size relative to the default (1). Default: \code{1}.}
+
+\item{point_opacity}{Opacity of a scatter's points, 0 to 1. 0 hides them and keeps the smoother, the identity line and the reference lines. Default: \code{0.8}.}
 
 \item{connect}{How a line connects its points. One of \code{"straight"}, \code{"monotone"}, \code{"step_start"}, \code{"step_middle"}, \code{"step_end"}. Default: \code{"straight"}.}
 

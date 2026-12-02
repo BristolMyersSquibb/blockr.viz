@@ -163,6 +163,46 @@ test('a shift plot faceted by a column the data lacks keeps its fits and identit
   assert.deepStrictEqual(plain(d[d.length - 1].map((e) => e.coord)), [[0, 0], [16, 16]]);
 });
 
+test('point_opacity: the points drawn at it, the brush fading from it', () => {
+  const { opt } = build({ color: 'ARM', point_opacity: 0.4 });
+  assert.deepStrictEqual(plain(opt.series.map((s) => [s.symbol, s.itemStyle.opacity])),
+                         [['circle', 0.4], ['circle', 0.4]]);
+  // The default is what ECharts draws without an opacity.
+  assert.strictEqual(build({}).c.point_opacity, C.POINT_OPACITY);
+  assert.strictEqual(build({}).opt.series[0].itemStyle.opacity, undefined);
+  assert.strictEqual(build({ point_opacity: 1 }).opt.series[0].itemStyle.opacity, 1);
+  assert.strictEqual(build({ point_opacity: 0.4, drill_target: 'b' }).opt.brush.outOfBrush.opacity, 0.1);
+  // Not on a line: its dots stay.
+  const line = build({ type: 'line', point_opacity: 0 }).opt.series[0];
+  assert.strictEqual(line.symbol, 'circle');
+  assert.strictEqual(line.itemStyle.opacity, undefined);
+});
+
+test('point_opacity 0 on a shift plot: no points, the fits, identity line, axes and legend as at 1', () => {
+  const smoother = { A: { x: [0, 10], y: [1, 2] }, B: { x: [0, 10], y: [3, 4] } };
+  const shift = (point_opacity) => build({ color: 'ARM', series: 'ARM', smoother: 'lm',
+    identity_line: true, point_opacity }, {}, { smoother });
+  const at0 = shift(0), at1 = shift(1);
+  const of = (b, type) => b.opt.series.filter((s) => s.type === type);
+  assert.deepStrictEqual(plain(of(at1, 'scatter').map((s) => s.symbol)), ['circle', 'circle']);
+  assert.deepStrictEqual(plain(of(at0, 'scatter').map((s) => s.symbol)), ['none', 'none']);
+  assert.strictEqual(of(at0, 'line').length, 2);
+  assert.deepStrictEqual(plain(of(at0, 'line')), plain(of(at1, 'line')));
+  // The points' data stays, which the axes are ranged on.
+  assert.deepStrictEqual(plain(of(at0, 'scatter').map((s) => s.data)),
+                         plain(of(at1, 'scatter').map((s) => s.data)));
+  const diagonal = (b) => plain(b.opt.series[0].markLine.data.at(-1).map((e) => e.coord));
+  assert.deepStrictEqual(diagonal(at0), [[0, 0], [16, 16]]);
+  assert.deepStrictEqual(diagonal(at0), diagonal(at1));
+  for (const ax of ['xAxis', 'yAxis']) {
+    assert.deepStrictEqual([at0.opt[ax].min, at0.opt[ax].max], [at1.opt[ax].min, at1.opt[ax].max]);
+  }
+  assert.deepStrictEqual(plain(C.option.individualLegend(at0.m)), plain(C.option.individualLegend(at1.m)));
+  // A shape column's markers go too.
+  const shaped = build({ shape: 'SEX', point_opacity: 0 });
+  assert.strictEqual(shaped.opt.series[0].symbol, 'none');
+});
+
 test('helper lines on x and y share the markLine of the first series', () => {
   const { opt } = build({ x_lines: [{ value: 5, label: null }],
                        value_lines: [{ value: 4, label: null }, { value: 8, label: null }] });
@@ -268,16 +308,30 @@ test('D5: a filter on the series fades the other lines and widens its own', () =
 
 test('D5: a filter on a column the points do not carry lights each point by its row', () => {
   const p = patch({ color: 'ARM' }, { ID: ['S02'] });
-  const faded = { opacity: 0.25, borderColor: 'transparent', borderWidth: 0 };
+  const faded = { opacity: 0.2, borderColor: 'transparent', borderWidth: 0 };
   assert.deepStrictEqual(p.series[1], { data: [{ value: [1, 3], itemStyle: faded },
                                                { value: [14, 5], itemStyle: faded }],
-                                        itemStyle: { opacity: 1 } });
+                                        itemStyle: { opacity: 0.8 } });
   // A selected point is outlined in the text ink.
   assert.deepStrictEqual(p.series[0].data[0].itemStyle,
-                         { opacity: 1, borderColor: C.INK_DEFAULT.text, borderWidth: 1.5 });
+                         { opacity: 0.8, borderColor: C.INK_DEFAULT.text, borderWidth: 1.5 });
   // A filter on the colour lights whole series, the points plain again.
   const q = patch({ color: 'ARM' }, { ARM: ['A'] });
   assert.deepStrictEqual(q.series[1], { data: [[1, 3], [14, 5]], itemStyle: faded });
+});
+
+test('D5: a scatter fades from point_opacity, and its selected points are at it', () => {
+  const ops = (p) => p.series.map((s) => [s.itemStyle.opacity,
+    ...s.data.map((d) => (d.itemStyle ? d.itemStyle.opacity : null))]);
+  const cfg = { color: 'ARM', point_opacity: 0.4 };
+  // By row, by level, and undone.
+  assert.deepStrictEqual(ops(patch(cfg, { ID: ['S02'] })), [[0.4, 0.4, 0.4], [0.4, 0.1, 0.1]]);
+  assert.deepStrictEqual(ops(patch(cfg, { ARM: ['A'] })), [[0.4, null, null], [0.1, null, null]]);
+  assert.deepStrictEqual(ops(patch(cfg, null, true)), [[0.4, null, null], [0.4, null, null]]);
+  // Hidden points stay hidden: the patch sets no symbol.
+  const hidden = patch({ color: 'ARM', point_opacity: 0 }, { ID: ['S02'] });
+  assert.deepStrictEqual(ops(hidden), [[0, 0, 0], [0, 0, 0]]);
+  assert.ok(hidden.series.every((s) => !('symbol' in s) && s.data.every((d) => !('symbol' in d))));
 });
 
 test('D5: a band level dims with its halo and ribbon', () => {

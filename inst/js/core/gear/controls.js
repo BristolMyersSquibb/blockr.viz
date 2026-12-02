@@ -505,6 +505,8 @@
   /** @param {HTMLElement} el @param {VizRowCtx} ctx */
   function slider(el, ctx) {
     const { min, max, step } = bounds(ctx.arg);
+    // A slider that ends at 1 is a share, not a multiple of the default.
+    const unit = max > 1 ? '×' : '';
     const inp = document.createElement('input');
     inp.type = 'range';
     inp.className = 'vz-slider';
@@ -516,8 +518,8 @@
     inp.setAttribute('data-gear-input', ctx.key);
     const out = document.createElement('span');
     out.className = 'vz-slider-value';
-    out.textContent = inp.value + '×';
-    ctx.scope.on(inp, 'input', () => { out.textContent = inp.value + '×'; });
+    out.textContent = inp.value + unit;
+    ctx.scope.on(inp, 'input', () => { out.textContent = inp.value + unit; });
     ctx.scope.on(inp, 'change', () => ctx.set(Number(inp.value)));
     el.append(inp, out);
   }

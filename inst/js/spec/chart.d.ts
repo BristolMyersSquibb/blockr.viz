@@ -32,6 +32,7 @@ interface ChartConfig {
   drill: string | null;
   line_width: number;
   point_size: number;
+  point_opacity: number;
   connect: 'straight' | 'monotone' | 'step_start' | 'step_middle' | 'step_end';
   value_lines: { value: number; label: string | null }[] | null;
   x_lines: { value: number | string; label: string | null }[] | null;

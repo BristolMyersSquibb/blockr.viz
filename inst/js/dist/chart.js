@@ -1,4 +1,4 @@
-// blockr.viz bundle 93ead3de3ac2a67b9b75146da3dba61c, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 92cc9ae160bf79486c58a5235f853ab5, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -391,14 +391,19 @@
   // share of their opacity; hover draws nothing (quietHover()).
   const SEL_DIM = 0.25;
   const SEL_OUTLINE = 1.5;
+  // What ECharts draws a scatter's points at when the series sets no opacity:
+  // the default of `point_opacity`.
+  const POINT_OPACITY = 0.8;
 
   /** A mark's style under the selection. `filtered`: something is selected;
    * `on`: this mark is. Without a selection the mark has its series' own
-   * border (`base`, the series' itemStyle).
-   * @param {boolean} on @param {boolean} filtered @param {Ink} ink @param {any} [base] */
-  const selStyle = (on, filtered, ink, base) => (filtered && on
-    ? { opacity: 1, borderColor: ink.text, borderWidth: SEL_OUTLINE }
-    : { opacity: filtered ? SEL_DIM : 1,
+   * border (`base`, the series' itemStyle). `full`: the mark's opacity when
+   * it is not faded.
+   * @param {boolean} on @param {boolean} filtered @param {Ink} ink @param {any} [base]
+   * @param {number} [full] */
+  const selStyle = (on, filtered, ink, base, full = 1) => (filtered && on
+    ? { opacity: full, borderColor: ink.text, borderWidth: SEL_OUTLINE }
+    : { opacity: filtered ? SEL_DIM * full : full,
         borderColor: (base && base.borderColor) || 'transparent',
         borderWidth: (base && base.borderWidth) || 0 });
 
@@ -418,7 +423,7 @@
   };
 
   Object.assign(NS, { drillState, drillColumn, transientDrill, quietHover, highlightOf,
-                      selStyle, SEL_DIM });
+                      selStyle, SEL_DIM, POINT_OPACITY });
 })();
 // --- chart/tooltip.js
 // @ts-check
@@ -5176,6 +5181,10 @@
     return {
       cfg, ink, m, panel, isLine, dm, lm, crowd, dots, stepMode, floorX, loEnd, hiEnd, isArea,
       lineMarkerPx: BASE_LINE_MARKER * dm,
+      // At 0 a scatter's points have no symbol, so nothing catches the cursor. The data stays:
+      // the axes and the identity line are ranged on it.
+      pointOpacity: cfg.point_opacity,
+      hidePoints: !isLine && cfg.point_opacity === 0,
       lineW: (crowd ? CROWD_LINE_WIDTH : BASE_LINE_WIDTH) * lm,
       surface: ink.surface,
       smoothOn: isLine && cfg.connect === 'monotone',
@@ -5214,12 +5223,13 @@
       triggerLineEvent: isLine ? true : undefined,
       // A line without dots has no symbol at all: ECharts would show one at
       // the hovered x.
-      symbol: isLine && (crowd || !dots || k.shapeAt) ? 'none' : 'circle',
+      symbol: (isLine ? crowd || !dots || k.shapeAt : k.hidePoints) ? 'none' : 'circle',
       symbolSize: isLine ? lineMarkerPx : BASE_SCATTER_SIZE * dm,
       showSymbol: isLine ? dots && !k.shapeAt : undefined,
       itemStyle: isLine
         ? { color: clr, cursor: 'pointer', borderColor: surface, borderWidth: 1.5 }
-        : { color: clr, cursor: 'pointer' },
+        : { color: clr, cursor: 'pointer',
+            ...(k.pointOpacity === NS.POINT_OPACITY ? {} : { opacity: k.pointOpacity }) },
       lineStyle: isLine ? { width: lineW, opacity: m.lineOpacity, cap: 'round', join: 'round' } : undefined,
       emphasis: (isLine && !crowd)
         ? { scale: false, focus: 'none', lineStyle: { width: lineW } }
@@ -5307,7 +5317,7 @@
       } else {
         const sr = mkSeries(k, s.level, s.pts, clrOf(s), !!s.muted);
         // A scatter point's own marker; a line's markers are the shape overlay.
-        if (k.shapeAt && !isLine) {
+        if (k.shapeAt && !isLine && !k.hidePoints) {
           const at = k.shapeAt;
           sr.symbol = (/** @type {any} */ _v, /** @type {any} */ p) => at(s.rows[p.dataIndex]);
         }
@@ -6273,7 +6283,7 @@
         brushStyle: { color: 'rgba(0, 114, 178, 0.1)', borderColor: 'rgba(0, 114, 178, 0.5)',
                       borderWidth: 1 },
         ...(NS.transientDrill(cfg)
-          ? { outOfBrush: { opacity: NS.SEL_DIM }, throttleDelay: 0 }
+          ? { outOfBrush: { opacity: NS.SEL_DIM * cfg.point_opacity }, throttleDelay: 0 }
           : { throttleDelay: 300 })
       } : undefined,
       series
@@ -6394,8 +6404,11 @@
       // The shape markers of a line follow their line.
       if (s && s.blockrShape) return shapePatch(s, filtered, onLevel);
       if (!s || s.id != null) return {};
+      // A scatter's points fade from `point_opacity`, which they are drawn at.
+      const full = isMark(s) && s.type === 'scatter' && !m.isBand
+        ? (s.itemStyle.opacity ?? NS.POINT_OPACITY) : 1;
       /** @param {boolean} on */
-      const look = (on) => NS.selStyle(on, filtered, ink, s.itemStyle);
+      const look = (on) => NS.selStyle(on, filtered, ink, s.itemStyle, full);
       if (s.silent && s.type !== 'custom' && Array.isArray(s.data) && !s.data.length) return {};
       const ms = byPart.get(keyOf(s.name) + (s.blockrMuted ? MUTED : ''));
       if (isMark(s) && s.type === 'scatter' && ms) {
@@ -6410,7 +6423,7 @@
           });
           // Both parts of a highlighted level answer for it.
           levelLit.set(keyOf(s.name), any || levelLit.get(keyOf(s.name)) === true);
-          return { data, itemStyle: { opacity: 1 } };
+          return { data, itemStyle: { opacity: full } };
         }
         return { data: ms.pts, itemStyle: look(onLevel(s.name)) };
       }

@@ -33,6 +33,7 @@ new_chart_block <- function(
     drill = NULL,
     line_width = 1,
     point_size = 1,
+    point_opacity = 0.8,
     connect = "straight",
     value_lines = NULL,
     x_lines = NULL,

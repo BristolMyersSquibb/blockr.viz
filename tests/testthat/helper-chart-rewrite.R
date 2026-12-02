@@ -192,10 +192,11 @@ record_computed <- function(x) {
 # A recording as the rewrite is compared with it: the reference's browser
 # view in computed terms, its saved selections in the kit's shape, and the
 # accepted behaviour changes the scenario `sc` runs into.
-# Arguments added after the recordings were made, unset in every recorded
-# state.
+# Arguments added after the recordings were made, at their default in every
+# recorded state.
 record_rw_new_args <- c("open", "facet_row", "x_limits", "y_limits", "x_ticks",
-                        "y_ticks", "shape", "ref_lines", "ref_line_colors")
+                        "y_ticks", "shape", "ref_lines", "ref_line_colors",
+                        "point_opacity")
 
 record_rw_expected <- function(rec, sc) {
   sel <- function(st) {
@@ -203,7 +204,10 @@ record_rw_expected <- function(rec, sc) {
       st["selection"] <- list(legacy_chart_selection(st)$selection)
     }
     st <- legacy_values("chart", st, NULL)
-    for (k in setdiff(record_rw_new_args, names(st))) st[k] <- list(NULL)
+    args <- viz_block_spec("chart")$args
+    for (k in setdiff(record_rw_new_args, names(st))) {
+      st[k] <- list(args[[k]]$default)
+    }
     st[sort(names(st))]
   }
   rec$warnings <- record_rw_warnings(rec$warnings)

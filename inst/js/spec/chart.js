@@ -520,6 +520,28 @@
       "slot": true,
       "ctrl": true
     },
+    "point_opacity": {
+      "type": {
+        "name": "number"
+      },
+      "default": 0.8,
+      "bounds": {
+        "min": 0,
+        "max": 1,
+        "minOpen": false
+      },
+      "nullable": false,
+      "applies": {
+        "only": ["scatter"]
+      },
+      "gear": {
+        "group": "Marks",
+        "control": "slider",
+        "label": "Point opacity"
+      },
+      "slot": true,
+      "ctrl": true
+    },
     "connect": {
       "type": {
         "name": "enum"

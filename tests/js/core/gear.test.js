@@ -443,6 +443,15 @@ test('slider: sends a number on change', () => {
   assert.equal(row(t.el, 'line_width').querySelector('.vz-slider-value').textContent, '2×');
   i.dispatchEvent(new t.win.Event('change'));
   assert.deepEqual(lastSet(t).values, { line_width: 2 });
+  // A share runs from 0 to 1 and reads as the plain number.
+  const u = setup({ type: 'scatter', x: 'ADT', y: 'AVAL', point_opacity: 1 });
+  const o = inp(u.el, 'point_opacity');
+  assert.deepEqual([o.min, o.max], ['0', '1']);
+  o.value = '0';
+  o.dispatchEvent(new u.win.Event('input'));
+  assert.equal(row(u.el, 'point_opacity').querySelector('.vz-slider-value').textContent, '0');
+  o.dispatchEvent(new u.win.Event('change'));
+  assert.deepEqual(lastSet(u).values, { point_opacity: 0 });
 });
 
 test('none: drawn by the host, whose set sends', () => {
