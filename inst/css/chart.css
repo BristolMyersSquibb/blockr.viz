@@ -35,28 +35,39 @@
   margin-right: -10px;
 }
 .vz-chart-grid.vz-chart-grid--single { display: block; }
-/* A grid (facet_row): column levels on top, row levels on the right. */
+/* A grid (facet_row): column levels on top, a header above each row. */
 .vz-chart-grid.vz-chart-grid--matrix { gap: 8px 12px; }
 .vz-chart-strip {
   font-size: var(--blockr-font-size-xs, 0.75rem);
   font-weight: var(--blockr-font-weight-semibold, 600);
   color: var(--blockr-color-text-muted, #6b7280);
   letter-spacing: 0.05em;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+  /* A long label wraps onto a second line; only a third is cut with "…". */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.vz-chart-strip--col { text-align: center; text-transform: uppercase; }
-/* A long row label wraps into a second line rather than being cut; its
-   height is capped to the row's panels (fitStrips() in panels.js). */
+/* Column strips sit on the panels' top edge, so labels of one and two lines
+   leave the panels level. */
+.vz-chart-strip--col { text-align: center; text-transform: uppercase; align-self: end; }
+/* A row header spans the grid, in the subtitle's size: "Sex: F", the column
+   name muted. */
 .vz-chart-strip--row {
-  writing-mode: vertical-rl;
-  align-self: center;
-  padding-right: 8px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-overflow: clip;
-  line-height: 1.25;
+  font-size: var(--blockr-font-size-sm, 0.8125rem);
+  line-height: 20px;
+  color: var(--blockr-color-text-default, #111827);
+  letter-spacing: normal;
+  /* The grid reaches 10px past the block on each side (margin above); the
+     header starts where the block's text does. */
+  padding: 4px 10px 0;
+}
+.vz-chart-strip__name {
+  font-weight: var(--blockr-font-weight-normal, 400);
+  color: var(--blockr-color-text-muted, #6b7280);
 }
 /* A facet strip is a section title centred over its panel: no card around the
    panel, no band behind the name. */

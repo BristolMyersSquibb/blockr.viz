@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * Chart block: the facet panels' layout. A panel grid (facet_row) puts each
- * panel at its row and column with strips on top and on the right; the
+ * panel at its row and column, column strips on top and a header above each
+ * row of panels; the
  * panels' numeric axes are shared across a wrap or along a grid's rows and
  * columns. Every grid panel labels its axes; each axis title shows once
  * per row or column.
@@ -36,8 +37,8 @@
   };
 
   /** The grid's rows and columns, in level order, and the grid row the
-   * panels start on (2 below a strip of column labels), or null without a
-   * grid. A combination without rows has no panel and leaves its cell empty.
+   * first row header goes on (2 below a strip of column labels), or null
+   * without a grid. A combination without rows has no panel and leaves its cell empty.
    * @param {ChartView} view @param {any} m @returns {ChartGridLayout | null} */
   const gridLayout = (view, m) => {
     const g = view.settings.facet_grid;
@@ -63,11 +64,12 @@
     };
     const rowLab = labeller(g.row), colLab = labeller(g.col);
     const r = order(rows), c = order(cols);
-    return { rows: r, cols: c, top: g.col ? 2 : 1, rowLabels: r.map(rowLab), colLabels: c.map(colLab) };
+    return { rows: r, cols: c, top: g.col ? 2 : 1, rowTitle: NS.axes.axisTitle(view.columns, g.row),
+             rowLabels: r.map(rowLab), colLabels: c.map(colLab) };
   };
 
   /** A panel's cell: its grid row and column, after the strip of column
-   * labels when there is one. @param {ChartSlot} slot
+   * labels when there is one. Each row of panels sits below its header. @param {ChartSlot} slot
    * @param {ChartGridLayout | null} layout @param {any} facet */
   const place = (slot, layout, facet) => {
     const st = slot.container.style;
@@ -79,12 +81,13 @@
     const lv = NS.model.gridLevels(facet);
     slot.gridRow = layout.rows.indexOf(lv.row);
     slot.gridCol = layout.cols.indexOf(lv.col);
-    st.gridRow = String(slot.gridRow + layout.top);
+    st.gridRow = String(layout.top + 2 * slot.gridRow + 1);
     st.gridColumn = String(slot.gridCol + 1);
   };
 
-  /** The grid's strips: column levels on top, row levels on the right, as in
-   * ggplot2's facet_grid(). Rebuilt on every draw.
+  /** The grid's strips: column levels on top, and above each row of panels a
+   * header across the grid, "Sex: F", in the subtitle's font. Rebuilt on
+   * every draw.
    * @param {ChartView} view @param {ChartGridLayout | null} layout */
   const strips = (view, layout) => {
     for (const el of view._stripEls) el.remove();
@@ -92,38 +95,26 @@
     if (!layout) return;
     const top = layout.top;
     const add = (/** @type {string} */ cls, /** @type {string} */ text,
-                 /** @type {number} */ row, /** @type {number} */ col) => {
+                 /** @type {number} */ row, /** @type {string} */ col) => {
       const el = mk('div', 'vz-chart-strip ' + cls, view.chartGrid);
       el.textContent = text;
       el.title = text;
       el.style.gridRow = String(row);
-      el.style.gridColumn = String(col);
+      el.style.gridColumn = col;
       view._stripEls.push(el);
+      return el;
     };
     if (top === 2) {
-      layout.colLabels.forEach((c, j) => add('vz-chart-strip--col', c, 1, j + 1));
+      layout.colLabels.forEach((c, j) => add('vz-chart-strip--col', c, 1, String(j + 1)));
     }
-    layout.rowLabels.forEach((r, i) => add('vz-chart-strip--row', r, i + top, layout.cols.length + 1));
-  };
-
-  /** A row strip as tall as its row's panels at most, so a long label wraps
-   * into a second line instead of making the row taller. Run once the
-   * panels have their heights. @param {ChartView} view */
-  const fitStrips = (view) => {
-    /** @type {Map<number, number>} */ const tall = new Map();
-    for (const s of view._slots) {
-      if (!s || s.gridRow == null) continue;
-      // The chart's own height: the container stretches to the row, which a
-      // long strip may have made taller.
-      const h = parseFloat(s.chartDiv.style.height) || s.chartDiv.getBoundingClientRect().height;
-      tall.set(s.gridRow, Math.max(tall.get(s.gridRow) || 0, h));
-    }
-    let i = 0;
-    for (const el of view._stripEls) {
-      if (!el.classList.contains('vz-chart-strip--row')) continue;
-      const h = tall.get(i++);
-      el.style.maxHeight = h ? Math.floor(h) + 'px' : '';
-    }
+    layout.rowLabels.forEach((r, i) => {
+      const el = add('vz-chart-strip--row', r, top + 2 * i, '1 / -1');
+      if (!layout.rowTitle) return;
+      el.title = layout.rowTitle + ': ' + r;
+      const name = mk('span', 'vz-chart-strip__name');
+      name.textContent = layout.rowTitle + ': ';
+      el.insertBefore(name, el.firstChild);
+    });
   };
 
   /** In a grid, how each axis is shared: x down a column when free ("free_x", "free"), y along
@@ -246,5 +237,5 @@
     }
   };
 
-  NS.panels = { gridRows, layout: gridLayout, place, strips, fitStrips, share, harmonise, groups, axisTitles };
+  NS.panels = { gridRows, layout: gridLayout, place, strips, share, harmonise, groups, axisTitles };
 })();

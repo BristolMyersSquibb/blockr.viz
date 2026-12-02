@@ -1,5 +1,5 @@
 /* A panel grid (facet_row): `facet` levels across, `facet_row` levels down,
- * strips on top and on the right, an empty cell for a combination without
+ * strips on top and a header above each row, an empty cell for a combination without
  * rows, y shared within a row. Without facet_row the panels wrap as before. */
 'use strict';
 
@@ -24,6 +24,8 @@ const levelsOf = (col) => [...new Set(ALL.filter((r) => !missing(r[col])).map((r
 const ARMS = levelsOf('ARM');
 const SEXES = levelsOf('SEX');
 const strip = (lv) => lv;
+// A row header names the row column: "SEX: F".
+const head = (lv) => 'SEX: ' + lv;
 const GAP = { ARM: ARMS[ARMS.length - 1], SEX: SEXES[SEXES.length - 1] };
 const DATA = colsOf(ALL.filter((r) => !(r.ARM === GAP.ARM && r.SEX === GAP.SEX)));
 
@@ -61,19 +63,19 @@ test('without facet_row the panels wrap exactly as before', () => {
   assert.strictEqual(a.dom.slots.length, wrapped.size);
 });
 
-test('the grid puts each panel at its row and column, strips on top and right', () => {
+test('the grid puts each panel at its row and column, strips on top, a header above each row', () => {
   const r = drawGrid({});
   try {
     assert.strictEqual(r.error, null);
     const grid = r.block.chartGrid;
     assert.ok(grid.classList.contains('vz-chart-grid--matrix'));
-    assert.strictEqual(grid.style.gridTemplateColumns, `repeat(${ARMS.length}, minmax(0, 1fr)) auto`);
+    assert.strictEqual(grid.style.gridTemplateColumns, `repeat(${ARMS.length}, minmax(0, 1fr))`);
     const strips = (cls) => Array.from(grid.querySelectorAll('.' + cls)).map((e) => ({
       text: e.textContent, row: e.style.gridRow, col: e.style.gridColumn }));
     assert.deepStrictEqual(strips('vz-chart-strip--col'),
                            ARMS.map((a, j) => ({ text: strip(a), row: '1', col: String(j + 1) })));
     assert.deepStrictEqual(strips('vz-chart-strip--row'), SEXES.map((s, i) =>
-      ({ text: strip(s), row: String(i + 2), col: String(ARMS.length + 1) })));
+      ({ text: head(s), row: String(2 + 2 * i), col: '1 / -1' })));
     // One panel per combination with rows; the gap's cell holds none.
     const cells = r.block._slots.map((s) => s.container.style.gridRow + '/' + s.container.style.gridColumn);
     const combos = new Set(rowsOf(DATA).filter((x) => !missing(x.SEX) && !missing(x.ARM))
@@ -81,7 +83,7 @@ test('the grid puts each panel at its row and column, strips on top and right', 
     assert.ok(combos.size < ARMS.length * SEXES.length);
     assert.strictEqual(cells.length, combos.size);
     assert.strictEqual(new Set(cells).size, cells.length);
-    const gap = (SEXES.indexOf(GAP.SEX) + 2) + '/' + (ARMS.indexOf(GAP.ARM) + 1);
+    const gap = (2 * SEXES.indexOf(GAP.SEX) + 3) + '/' + (ARMS.indexOf(GAP.ARM) + 1);
     assert.ok(!cells.includes(gap));
     // No per-panel label: the strips name the panels.
     assert.ok(r.dom.slots.every((s) => s.label === null));
@@ -166,7 +168,7 @@ test('a missing level: a line drops the row, a bar keeps it as "(missing)", as i
   const drop = h.draw({ ...BASE, type: 'bar', category: 'AETERM', func: 'count', facet: 'ARM',
                         facet_row: 'SEX', missing: 'drop' }, data, F.columns, { width: 900, keepOpen: true });
   const rowStrips = (r) => Array.from(r.block.chartGrid.querySelectorAll('.vz-chart-strip--row'))
-    .map((e) => e.textContent);
+    .map((e) => e.lastChild.textContent);
   try {
     assert.strictEqual(line.error, null);
     assert.deepStrictEqual(rowStrips(line), SEXES);
@@ -185,7 +187,7 @@ test('show_n counts the rows on the strips', () => {
     const n = (col, lv) => rows.filter((x) => String(x[col]) === lv).length;
     const text = (cls) => Array.from(r.block.chartGrid.querySelectorAll('.' + cls)).map((e) => e.textContent);
     assert.deepStrictEqual(text('vz-chart-strip--col'), ARMS.map((a) => `${a} (${n('ARM', a)})`));
-    assert.deepStrictEqual(text('vz-chart-strip--row'), SEXES.map((x) => `${x} (${n('SEX', x)})`));
+    assert.deepStrictEqual(text('vz-chart-strip--row'), SEXES.map((x) => head(`${x} (${n('SEX', x)})`)));
   } finally {
     r.env.close();
   }

@@ -363,7 +363,7 @@
       // The row width when facet_cols pins it.
       const cols = Math.trunc(Number(this.settings.facet_cols) || 0);
       grid.style.gridTemplateColumns = layout
-        ? `repeat(${layout.cols.length}, minmax(0, 1fr)) auto`
+        ? `repeat(${layout.cols.length}, minmax(0, 1fr))`
         : (cols > 0 && m.nFacets > 1) ? `repeat(${Math.min(cols, m.nFacets)}, minmax(0, 1fr))` : '';
       // Instances survive a redraw unless the family, panel count, grid or theme changed (an
       // ECharts theme is fixed at init).
@@ -390,7 +390,6 @@
       // Lazy patches: ECharts applies them in one update on the next frame.
       NS.panels.harmonise(this);
       NS.panels.axisTitles(this);
-      NS.panels.fitStrips(this);
       // The ticks over the shared axes, then the zoom windows: the shared
       // axes are the full view they zoom in.
       this._slots.forEach((slot, i) => {

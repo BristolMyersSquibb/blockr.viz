@@ -136,43 +136,62 @@
     }
   };
 
-  /** A panel grid's strips where they are on screen: a column strip on one
-   * line, cut to its width; a row strip turned a quarter, its lines wrapped
-   * at the strip's height as the page wraps them.
+  /** Cut `t` with "…" until it fits `w`. @param {string} t @param {number} w
+   * @param {(s: string) => number} width */
+  const cut = (t, w, width) => {
+    if (width(t) <= w) return t;
+    while (t.length > 1 && width(t + '\u2026') > w) t = t.slice(0, -1);
+    return t.trimEnd() + '\u2026';
+  };
+
+  /** A panel grid's strips where they are on screen: a column strip centred
+   * on its panels' top edge, wrapped onto two lines at most; a row header on
+   * one line from the left, its column name in the name's own font and colour.
    * @param {CanvasRenderingContext2D} ctx @param {any} k @param {ChartView} view */
   const paintStrips = (ctx, k, view) => {
     const { gridR, fontOf, colorOf, topH, legH, legTop } = k;
     const y = topH + (legTop ? legH : 0);
+    ctx.textBaseline = 'top';
     for (const el of view._stripEls || []) {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height) continue;
+      const cs = getComputedStyle(el);
       const font = fontOf(el, '600 12px');
-      const color = colorOf(el, '#6b7280');
-      let text = el.textContent || '';
-      if (getComputedStyle(el).textTransform === 'uppercase') text = text.toUpperCase();
-      const cx = r.left - gridR.left + r.width / 2, cy = y + (r.top - gridR.top) + r.height / 2;
-      ctx.font = font;
-      ctx.fillStyle = color;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      const x0 = r.left - gridR.left, y0 = y + (r.top - gridR.top);
+      const width = view._measureFont(font);
       if (el.classList.contains('vz-chart-strip--row')) {
-        const wrap = lineWrapper(r.height, 0, (f) => view._measureFont(f))({ text, font, color });
-        const n = wrap.lines.length;
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(Math.PI / 2);
-        // Turned clockwise, the first line is the rightmost, as vertical-rl.
-        wrap.lines.forEach((ln, i) => ctx.fillText(ln, 0, (i - (n - 1) / 2) * wrap.lineH));
-        ctx.restore();
-      } else {
-        const width = view._measureFont(font);
-        let t = text;
-        while (t.length > 1 && width(t) > r.width) t = t.slice(0, -2) + '\u2026';
-        ctx.fillText(t, cx, cy);
+        const nameEl = el.querySelector('.vz-chart-strip__name');
+        const name = nameEl ? nameEl.textContent || '' : '';
+        const value = (el.lastChild && el.lastChild.textContent) || '';
+        const top = y0 + (parseFloat(cs.paddingTop) || 0);
+        ctx.textAlign = 'left';
+        let x = x0;
+        if (nameEl && name) {
+          const nf = fontOf(nameEl, '400 13px');
+          ctx.font = nf;
+          ctx.fillStyle = colorOf(nameEl, '#6b7280');
+          ctx.fillText(name, x, top);
+          x += view._measureFont(nf)(name);
+        }
+        ctx.font = font;
+        ctx.fillStyle = colorOf(el, '#111827');
+        ctx.fillText(cut(value, Math.max(0, x0 + r.width - x), width), x, top);
+        continue;
       }
+      let text = el.textContent || '';
+      if (cs.textTransform === 'uppercase') text = text.toUpperCase();
+      const wrap = lineWrapper(r.width, 0, (f) => view._measureFont(f))({ text, font, color: '' });
+      const lines = wrap.lines.slice(0, 2);
+      if (wrap.lines.length > 2) lines[1] = wrap.lines.slice(1).join(' ');
+      const shown = lines.map((ln) => cut(ln, r.width, width));
+      const lineH = parseFloat(cs.lineHeight) || wrap.lineH;
+      ctx.font = font;
+      ctx.fillStyle = colorOf(el, '#6b7280');
+      ctx.textAlign = 'center';
+      shown.forEach((ln, i) =>
+        ctx.fillText(ln, x0 + r.width / 2, y0 + r.height - (shown.length - i) * lineH));
     }
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
   };
 
   /** A `shape` chip's marker, its 10 x 10 path scaled to where its swatch is on screen.

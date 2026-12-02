@@ -1,4 +1,4 @@
-// blockr.viz bundle ddda4c47c4f9294d4777e46e4859ed6d, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 93ead3de3ac2a67b9b75146da3dba61c, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -8220,43 +8220,62 @@
     }
   };
 
-  /** A panel grid's strips where they are on screen: a column strip on one
-   * line, cut to its width; a row strip turned a quarter, its lines wrapped
-   * at the strip's height as the page wraps them.
+  /** Cut `t` with "…" until it fits `w`. @param {string} t @param {number} w
+   * @param {(s: string) => number} width */
+  const cut = (t, w, width) => {
+    if (width(t) <= w) return t;
+    while (t.length > 1 && width(t + '\u2026') > w) t = t.slice(0, -1);
+    return t.trimEnd() + '\u2026';
+  };
+
+  /** A panel grid's strips where they are on screen: a column strip centred
+   * on its panels' top edge, wrapped onto two lines at most; a row header on
+   * one line from the left, its column name in the name's own font and colour.
    * @param {CanvasRenderingContext2D} ctx @param {any} k @param {ChartView} view */
   const paintStrips = (ctx, k, view) => {
     const { gridR, fontOf, colorOf, topH, legH, legTop } = k;
     const y = topH + (legTop ? legH : 0);
+    ctx.textBaseline = 'top';
     for (const el of view._stripEls || []) {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height) continue;
+      const cs = getComputedStyle(el);
       const font = fontOf(el, '600 12px');
-      const color = colorOf(el, '#6b7280');
-      let text = el.textContent || '';
-      if (getComputedStyle(el).textTransform === 'uppercase') text = text.toUpperCase();
-      const cx = r.left - gridR.left + r.width / 2, cy = y + (r.top - gridR.top) + r.height / 2;
-      ctx.font = font;
-      ctx.fillStyle = color;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      const x0 = r.left - gridR.left, y0 = y + (r.top - gridR.top);
+      const width = view._measureFont(font);
       if (el.classList.contains('vz-chart-strip--row')) {
-        const wrap = lineWrapper(r.height, 0, (f) => view._measureFont(f))({ text, font, color });
-        const n = wrap.lines.length;
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(Math.PI / 2);
-        // Turned clockwise, the first line is the rightmost, as vertical-rl.
-        wrap.lines.forEach((ln, i) => ctx.fillText(ln, 0, (i - (n - 1) / 2) * wrap.lineH));
-        ctx.restore();
-      } else {
-        const width = view._measureFont(font);
-        let t = text;
-        while (t.length > 1 && width(t) > r.width) t = t.slice(0, -2) + '\u2026';
-        ctx.fillText(t, cx, cy);
+        const nameEl = el.querySelector('.vz-chart-strip__name');
+        const name = nameEl ? nameEl.textContent || '' : '';
+        const value = (el.lastChild && el.lastChild.textContent) || '';
+        const top = y0 + (parseFloat(cs.paddingTop) || 0);
+        ctx.textAlign = 'left';
+        let x = x0;
+        if (nameEl && name) {
+          const nf = fontOf(nameEl, '400 13px');
+          ctx.font = nf;
+          ctx.fillStyle = colorOf(nameEl, '#6b7280');
+          ctx.fillText(name, x, top);
+          x += view._measureFont(nf)(name);
+        }
+        ctx.font = font;
+        ctx.fillStyle = colorOf(el, '#111827');
+        ctx.fillText(cut(value, Math.max(0, x0 + r.width - x), width), x, top);
+        continue;
       }
+      let text = el.textContent || '';
+      if (cs.textTransform === 'uppercase') text = text.toUpperCase();
+      const wrap = lineWrapper(r.width, 0, (f) => view._measureFont(f))({ text, font, color: '' });
+      const lines = wrap.lines.slice(0, 2);
+      if (wrap.lines.length > 2) lines[1] = wrap.lines.slice(1).join(' ');
+      const shown = lines.map((ln) => cut(ln, r.width, width));
+      const lineH = parseFloat(cs.lineHeight) || wrap.lineH;
+      ctx.font = font;
+      ctx.fillStyle = colorOf(el, '#6b7280');
+      ctx.textAlign = 'center';
+      shown.forEach((ln, i) =>
+        ctx.fillText(ln, x0 + r.width / 2, y0 + r.height - (shown.length - i) * lineH));
     }
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
   };
 
   /** A `shape` chip's marker, its 10 x 10 path scaled to where its swatch is on screen.
@@ -8419,7 +8438,8 @@
 // @ts-check
 /**
  * Chart block: the facet panels' layout. A panel grid (facet_row) puts each
- * panel at its row and column with strips on top and on the right; the
+ * panel at its row and column, column strips on top and a header above each
+ * row of panels; the
  * panels' numeric axes are shared across a wrap or along a grid's rows and
  * columns. Every grid panel labels its axes; each axis title shows once
  * per row or column.
@@ -8454,8 +8474,8 @@
   };
 
   /** The grid's rows and columns, in level order, and the grid row the
-   * panels start on (2 below a strip of column labels), or null without a
-   * grid. A combination without rows has no panel and leaves its cell empty.
+   * first row header goes on (2 below a strip of column labels), or null
+   * without a grid. A combination without rows has no panel and leaves its cell empty.
    * @param {ChartView} view @param {any} m @returns {ChartGridLayout | null} */
   const gridLayout = (view, m) => {
     const g = view.settings.facet_grid;
@@ -8481,11 +8501,12 @@
     };
     const rowLab = labeller(g.row), colLab = labeller(g.col);
     const r = order(rows), c = order(cols);
-    return { rows: r, cols: c, top: g.col ? 2 : 1, rowLabels: r.map(rowLab), colLabels: c.map(colLab) };
+    return { rows: r, cols: c, top: g.col ? 2 : 1, rowTitle: NS.axes.axisTitle(view.columns, g.row),
+             rowLabels: r.map(rowLab), colLabels: c.map(colLab) };
   };
 
   /** A panel's cell: its grid row and column, after the strip of column
-   * labels when there is one. @param {ChartSlot} slot
+   * labels when there is one. Each row of panels sits below its header. @param {ChartSlot} slot
    * @param {ChartGridLayout | null} layout @param {any} facet */
   const place = (slot, layout, facet) => {
     const st = slot.container.style;
@@ -8497,12 +8518,13 @@
     const lv = NS.model.gridLevels(facet);
     slot.gridRow = layout.rows.indexOf(lv.row);
     slot.gridCol = layout.cols.indexOf(lv.col);
-    st.gridRow = String(slot.gridRow + layout.top);
+    st.gridRow = String(layout.top + 2 * slot.gridRow + 1);
     st.gridColumn = String(slot.gridCol + 1);
   };
 
-  /** The grid's strips: column levels on top, row levels on the right, as in
-   * ggplot2's facet_grid(). Rebuilt on every draw.
+  /** The grid's strips: column levels on top, and above each row of panels a
+   * header across the grid, "Sex: F", in the subtitle's font. Rebuilt on
+   * every draw.
    * @param {ChartView} view @param {ChartGridLayout | null} layout */
   const strips = (view, layout) => {
     for (const el of view._stripEls) el.remove();
@@ -8510,38 +8532,26 @@
     if (!layout) return;
     const top = layout.top;
     const add = (/** @type {string} */ cls, /** @type {string} */ text,
-                 /** @type {number} */ row, /** @type {number} */ col) => {
+                 /** @type {number} */ row, /** @type {string} */ col) => {
       const el = mk('div', 'vz-chart-strip ' + cls, view.chartGrid);
       el.textContent = text;
       el.title = text;
       el.style.gridRow = String(row);
-      el.style.gridColumn = String(col);
+      el.style.gridColumn = col;
       view._stripEls.push(el);
+      return el;
     };
     if (top === 2) {
-      layout.colLabels.forEach((c, j) => add('vz-chart-strip--col', c, 1, j + 1));
+      layout.colLabels.forEach((c, j) => add('vz-chart-strip--col', c, 1, String(j + 1)));
     }
-    layout.rowLabels.forEach((r, i) => add('vz-chart-strip--row', r, i + top, layout.cols.length + 1));
-  };
-
-  /** A row strip as tall as its row's panels at most, so a long label wraps
-   * into a second line instead of making the row taller. Run once the
-   * panels have their heights. @param {ChartView} view */
-  const fitStrips = (view) => {
-    /** @type {Map<number, number>} */ const tall = new Map();
-    for (const s of view._slots) {
-      if (!s || s.gridRow == null) continue;
-      // The chart's own height: the container stretches to the row, which a
-      // long strip may have made taller.
-      const h = parseFloat(s.chartDiv.style.height) || s.chartDiv.getBoundingClientRect().height;
-      tall.set(s.gridRow, Math.max(tall.get(s.gridRow) || 0, h));
-    }
-    let i = 0;
-    for (const el of view._stripEls) {
-      if (!el.classList.contains('vz-chart-strip--row')) continue;
-      const h = tall.get(i++);
-      el.style.maxHeight = h ? Math.floor(h) + 'px' : '';
-    }
+    layout.rowLabels.forEach((r, i) => {
+      const el = add('vz-chart-strip--row', r, top + 2 * i, '1 / -1');
+      if (!layout.rowTitle) return;
+      el.title = layout.rowTitle + ': ' + r;
+      const name = mk('span', 'vz-chart-strip__name');
+      name.textContent = layout.rowTitle + ': ';
+      el.insertBefore(name, el.firstChild);
+    });
   };
 
   /** In a grid, how each axis is shared: x down a column when free ("free_x", "free"), y along
@@ -8664,7 +8674,7 @@
     }
   };
 
-  NS.panels = { gridRows, layout: gridLayout, place, strips, fitStrips, share, harmonise, groups, axisTitles };
+  NS.panels = { gridRows, layout: gridLayout, place, strips, share, harmonise, groups, axisTitles };
 })();
 // --- chart/view.js
 // @ts-check
@@ -9032,7 +9042,7 @@
       // The row width when facet_cols pins it.
       const cols = Math.trunc(Number(this.settings.facet_cols) || 0);
       grid.style.gridTemplateColumns = layout
-        ? `repeat(${layout.cols.length}, minmax(0, 1fr)) auto`
+        ? `repeat(${layout.cols.length}, minmax(0, 1fr))`
         : (cols > 0 && m.nFacets > 1) ? `repeat(${Math.min(cols, m.nFacets)}, minmax(0, 1fr))` : '';
       // Instances survive a redraw unless the family, panel count, grid or theme changed (an
       // ECharts theme is fixed at init).
@@ -9059,7 +9069,6 @@
       // Lazy patches: ECharts applies them in one update on the next frame.
       NS.panels.harmonise(this);
       NS.panels.axisTitles(this);
-      NS.panels.fitStrips(this);
       // The ticks over the shared axes, then the zoom windows: the shared
       // axes are the full view they zoom in.
       this._slots.forEach((slot, i) => {

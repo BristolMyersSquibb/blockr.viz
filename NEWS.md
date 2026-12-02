@@ -29,7 +29,9 @@ read.
   from code and through their words. Such a block saves and restores
   under its own constructor.
 * The chart's `facet_row` lays the panels out as a grid, `facet_row` levels
-  down and `facet` levels across, for every chart type. With
+  down and `facet` levels across, for every chart type. The `facet` levels
+  head the columns; each row of panels has a header, "Sex: F", in the
+  subtitle's font. A long label wraps onto a second line. With
   `facet_scales = "free_y"` each row has its own value axis. Every panel
   draws its tick labels; each axis title shows once per row or column. The
   data view, the Excel download and the PNG, PowerPoint and web page

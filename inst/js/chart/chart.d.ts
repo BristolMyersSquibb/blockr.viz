@@ -304,6 +304,8 @@ interface ChartGridLayout {
   rows: string[];
   cols: string[];
   top: number;
+  /** The row column's label (or name), named in each row header. */
+  rowTitle: string;
   /** The strips' text: "(missing)" for a missing level, with counts under show_n. */
   rowLabels: string[];
   colLabels: string[];

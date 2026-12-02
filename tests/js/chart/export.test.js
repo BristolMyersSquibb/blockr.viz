@@ -279,7 +279,7 @@ test('capture: two requests in flight get their own replies', async () => {
   c.close();
 });
 
-test('compose: a panel grid paints its strips, the row strips turned', async () => {
+test('compose: a panel grid paints its column strips and its row headers flat', async () => {
   const { c, canvases } = prepare({ type: 'bar', category: 'AETERM', func: 'count', facet: 'ARM',
                                     facet_row: 'SEX' }, { width: 900 });
   let done = false;
@@ -290,11 +290,19 @@ test('compose: a panel grid paints its strips, the row strips turned', async () 
   const strips = Array.from(c.block.chartGrid.querySelectorAll('.vz-chart-strip'));
   assert.ok(strips.length > 2);
   const t = texts(cv);
+  const painted = (want) => t.some((x) => x && (x === want || want.startsWith(x.replace(/\u2026$/, ''))));
   for (const el of strips) {
-    const want = el.classList.contains('vz-chart-strip--col') ? el.textContent.toUpperCase() : el.textContent;
-    assert.ok(t.some((x) => x === want || want.startsWith(x.replace(/\u2026$/, ''))), want);
+    if (el.classList.contains('vz-chart-strip--col')) {
+      // Wrapped onto lines: each painted line is a piece of the label.
+      const up = c.env.win.getComputedStyle(el).textTransform === 'uppercase';
+      const want = up ? el.textContent.toUpperCase() : el.textContent;
+      assert.ok(t.some((x) => x && want.includes(x.replace(/\u2026$/, ''))), want);
+    } else {
+      // The column name and the level, each painted on its own.
+      assert.ok(painted(el.querySelector('.vz-chart-strip__name').textContent), el.textContent);
+      assert.ok(painted(el.lastChild.textContent), el.textContent);
+    }
   }
-  const nRow = strips.filter((el) => el.classList.contains('vz-chart-strip--row')).length;
-  assert.strictEqual(cv.ops.filter((o) => o[0] === 'rotate').length, nRow);
+  assert.strictEqual(cv.ops.filter((o) => o[0] === 'rotate').length, 0);
   c.close();
 });
