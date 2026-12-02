@@ -50,14 +50,19 @@
   // share of their opacity; hover draws nothing (quietHover()).
   const SEL_DIM = 0.25;
   const SEL_OUTLINE = 1.5;
+  // What ECharts draws a scatter's points at when the series sets no opacity:
+  // the default of `point_opacity`.
+  const POINT_OPACITY = 0.8;
 
   /** A mark's style under the selection. `filtered`: something is selected;
    * `on`: this mark is. Without a selection the mark has its series' own
-   * border (`base`, the series' itemStyle).
-   * @param {boolean} on @param {boolean} filtered @param {Ink} ink @param {any} [base] */
-  const selStyle = (on, filtered, ink, base) => (filtered && on
-    ? { opacity: 1, borderColor: ink.text, borderWidth: SEL_OUTLINE }
-    : { opacity: filtered ? SEL_DIM : 1,
+   * border (`base`, the series' itemStyle). `full`: the mark's opacity when
+   * it is not faded.
+   * @param {boolean} on @param {boolean} filtered @param {Ink} ink @param {any} [base]
+   * @param {number} [full] */
+  const selStyle = (on, filtered, ink, base, full = 1) => (filtered && on
+    ? { opacity: full, borderColor: ink.text, borderWidth: SEL_OUTLINE }
+    : { opacity: filtered ? SEL_DIM * full : full,
         borderColor: (base && base.borderColor) || 'transparent',
         borderWidth: (base && base.borderWidth) || 0 });
 
@@ -77,5 +82,5 @@
   };
 
   Object.assign(NS, { drillState, drillColumn, transientDrill, quietHover, highlightOf,
-                      selStyle, SEL_DIM });
+                      selStyle, SEL_DIM, POINT_OPACITY });
 })();

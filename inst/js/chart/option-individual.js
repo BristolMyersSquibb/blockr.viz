@@ -279,7 +279,7 @@
         brushStyle: { color: 'rgba(0, 114, 178, 0.1)', borderColor: 'rgba(0, 114, 178, 0.5)',
                       borderWidth: 1 },
         ...(NS.transientDrill(cfg)
-          ? { outOfBrush: { opacity: NS.SEL_DIM }, throttleDelay: 0 }
+          ? { outOfBrush: { opacity: NS.SEL_DIM * cfg.point_opacity }, throttleDelay: 0 }
           : { throttleDelay: 300 })
       } : undefined,
       series
@@ -400,8 +400,11 @@
       // The shape markers of a line follow their line.
       if (s && s.blockrShape) return shapePatch(s, filtered, onLevel);
       if (!s || s.id != null) return {};
+      // A scatter's points fade from `point_opacity`, which they are drawn at.
+      const full = isMark(s) && s.type === 'scatter' && !m.isBand
+        ? (s.itemStyle.opacity ?? NS.POINT_OPACITY) : 1;
       /** @param {boolean} on */
-      const look = (on) => NS.selStyle(on, filtered, ink, s.itemStyle);
+      const look = (on) => NS.selStyle(on, filtered, ink, s.itemStyle, full);
       if (s.silent && s.type !== 'custom' && Array.isArray(s.data) && !s.data.length) return {};
       const ms = byPart.get(keyOf(s.name) + (s.blockrMuted ? MUTED : ''));
       if (isMark(s) && s.type === 'scatter' && ms) {
@@ -416,7 +419,7 @@
           });
           // Both parts of a highlighted level answer for it.
           levelLit.set(keyOf(s.name), any || levelLit.get(keyOf(s.name)) === true);
-          return { data, itemStyle: { opacity: 1 } };
+          return { data, itemStyle: { opacity: full } };
         }
         return { data: ms.pts, itemStyle: look(onLevel(s.name)) };
       }

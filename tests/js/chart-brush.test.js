@@ -92,7 +92,7 @@ test('a drill brush sends once, at the end of the drag, and leaves only a trace'
   const sent = () => env.inputs().filter((i) => /_select:/.test(i.name))
     .map((i) => i.value.selection);
   // ECharts brushes the outside points itself while the reader drags.
-  assert.strictEqual([].concat(chart.getOption().brush)[0].outOfBrush.opacity, 0.25);
+  assert.strictEqual([].concat(chart.getOption().brush)[0].outOfBrush.opacity, 0.2);
   // The drag grows: nothing is sent while it lasts.
   chart.trigger('brush', { areas: [AREA] });
   chart.trigger('brushSelected', { batch: [{ selected: [{ seriesIndex: 0, dataIndex: [0, 1] }] }] });

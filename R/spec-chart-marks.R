@@ -42,6 +42,17 @@ chart_spec_marks <- function() {
       describe = "Marker size relative to the default (1)."
     ),
 
+    point_opacity = chart_arg(
+      type = "number", default = 0.8, bounds = bounds(0, 1),
+      applies = "scatter",
+      gear = gear("Marks", "slider", "Point opacity"),
+      example = 0.8,
+      describe = paste(
+        "Opacity of a scatter's points, 0 to 1. 0 hides them and keeps the",
+        "smoother, the identity line and the reference lines."
+      )
+    ),
+
     summary = chart_arg(
       type = "enum", values = c(SPEC_STATS, "none"),
       null = "median_q1_q3 on a boxplot, mean_se on a pointrange",
