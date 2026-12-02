@@ -171,7 +171,7 @@ new_chart_block(
 
 \item{whiskers}{Outer interval: Tukey fences or any \code{summary} statistic. One of \code{"tukey"}, \code{"median_q1_q3"}, \code{"mean_sd"}, \code{"mean_2sd"}, \code{"mean_se"}, \code{"mean_ci95"}, \code{"p5_p95"}, \code{"p10_p90"}, \code{"min_max"}. Default \code{NULL}: tukey on a boxplot, p10_p90 on a band.}
 
-\item{connect_centers}{TRUE joins a pointrange's centers in category order. Default: \code{FALSE}.}
+\item{connect_centers}{TRUE joins the centers (a boxplot's median, a pointrange's point) of each color group in category order. Default: \code{FALSE}.}
 
 \item{band_window}{"adaptive" grows the window at each point until it holds \code{band_size} individuals; "fixed" uses \code{band_size} as a half-width in x units. One of \code{"adaptive"}, \code{"fixed"}. Default: \code{"adaptive"}.}
 

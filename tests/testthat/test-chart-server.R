@@ -334,6 +334,30 @@ test_that("the facet_cols option sets the panels per row of a new chart", {
   expect_identical(st$facet_cols, 2L)
 })
 
+test_that("connect_centers set in a boxplot's gear survives save and restore", {
+  blk <- new_chart_block(type = "boxplot", category = "arm", value = "val")
+  saved <- NULL
+  srv_run(blk, function(session, expr, visit) {
+    chart_input_set(expr, connect_centers = TRUE)
+    session$flushReact()
+    state <- lapply(session$returned$state, function(r) r())
+    expect_true(state$connect_centers)
+    saved <<- blockr.core::blockr_ser(blk, state)
+  })
+  # As a board file holds it.
+  saved <- jsonlite::fromJSON(
+    jsonlite::toJSON(saved, null = "null"),
+    simplifyDataFrame = FALSE, simplifyMatrix = FALSE
+  )
+  expect_no_warning(back <- blockr.core::blockr_deser(saved))
+  srv_run(back, function(session, expr, visit) {
+    expect_identical(session$returned$state$type(), "boxplot")
+    expect_true(session$returned$state$connect_centers())
+    config <- srv_payload(expr)$config
+    expect_match(config, "\"connect_centers\":true", fixed = TRUE)
+  })
+})
+
 test_that("a deck asks a live chart for a picture and collects the reply", {
   skip_if_not_installed("png")
   f <- withr::local_tempfile(fileext = ".png")

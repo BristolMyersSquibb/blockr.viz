@@ -812,7 +812,7 @@
       "default": false,
       "nullable": false,
       "applies": {
-        "only": ["pointrange"]
+        "only": ["boxplot", "pointrange"]
       },
       "gear": {
         "group": "Marks",

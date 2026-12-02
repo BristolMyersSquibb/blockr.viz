@@ -77,11 +77,14 @@ chart_spec_marks <- function() {
 
     connect_centers = chart_arg(
       type = "bool", default = FALSE,
-      applies = "pointrange",
+      applies = c("boxplot", "pointrange"),
       gear = gear("Marks", "segmented", "Centers",
                   labels = c("Connect", "Off")),
       example = TRUE,
-      describe = "TRUE joins a pointrange's centers in category order."
+      describe = paste(
+        "TRUE joins the centers (a boxplot's median, a pointrange's point)",
+        "of each color group in category order."
+      )
     ),
 
     band_window = chart_arg(

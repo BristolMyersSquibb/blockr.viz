@@ -117,6 +117,8 @@ const aggregated = [
   c('boxplot', { type: 'boxplot', category: 'AVISIT', value: 'AVAL', orientation: 'vertical', drill: 'auto' }),
   c('boxplot-color-outliers', { type: 'boxplot', category: 'AVISIT', value: 'AVAL', orientation: 'vertical',
       color: 'ARM', box_points: 'outliers', drill: 'auto' }),
+  c('boxplot-color-connect', { type: 'boxplot', category: 'AVISIT', value: 'AVAL', orientation: 'vertical',
+      color: 'ARM', drill: 'auto', connect_centers: true }),
   c('boxplot-horizontal-count', { type: 'boxplot', category: 'AETERM', value: 'AVAL',
       orientation: 'horizontal', drill: 'auto', show_n: 'axis', id: 'USUBJID' }),
   c('boxplot-facet-color', { type: 'boxplot', category: 'AVISIT', value: 'AVAL', orientation: 'vertical',

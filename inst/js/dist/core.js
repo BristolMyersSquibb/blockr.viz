@@ -1,4 +1,4 @@
-// blockr.viz bundle 41558dfb415431ef47cfbbd68a669241, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 8d7c5366d7fbb690ea80dfae7ed676c5, built by tools/bundle.js. Do not edit.
 // sources: core/namespace.js core/util.js core/lazy.js core/tooltip.js core/scope.js core/busy.js core/binding.js core/download.js core/capture.js core/titles.js core/title-words.js core/ticks.js core/slot-pair.js core/gear/tray-nav.js core/gear/sections.js core/gear/tiles.js core/gear/icons.js core/gear/controls.js core/gear/range.js core/gear/ticks.js core/gear/profile.js core/gear/tray.js core/gear/counts.js core/gear/focus.js core/gear/engine.js core/frame.js core/data-view.js core/script-band.js spec/chart.js spec/table.js
 // --- core/namespace.js
 // @ts-check
@@ -5986,7 +5986,7 @@
       "default": false,
       "nullable": false,
       "applies": {
-        "only": ["pointrange"]
+        "only": ["boxplot", "pointrange"]
       },
       "gear": {
         "group": "Marks",

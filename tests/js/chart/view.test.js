@@ -30,6 +30,22 @@ test('the gear shows the rows the spec offers for the chart type', () => {
   c.close();
 });
 
+test('Centers is a row on a boxplot and a point range, with the saved value in it', () => {
+  const bar = D.open(BAR);
+  assert.ok(!rows(bar.block).includes('connect_centers'));
+  bar.close();
+  for (const type of ['boxplot', 'pointrange']) {
+    for (const saved of [true, false]) {
+      const c = D.open({ type, category: 'AVISIT', value: 'AVAL', connect_centers: saved });
+      const box = row(c.block, 'connect_centers').querySelector('input');
+      assert.strictEqual(box.checked, saved, type);
+      box.click();
+      assert.deepStrictEqual(D.plain(c.sets()), [{ connect_centers: !saved }], type);
+      c.close();
+    }
+  }
+});
+
 test('the type tiles name their types with a capital, as 0.2 did', () => {
   const c = D.open(BAR);
   const tile = (v) => row(c.block, 'type').querySelector('[data-value="' + v + '"]').textContent.trim();

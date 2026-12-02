@@ -155,6 +155,27 @@ test('a split boxplot: one axis entry per group, its levels dodged inside the gr
     { componentType: 'series', name: opt.series[1].data[0].name })), { group: 'Rash', level: 'SEVERE' });
 });
 
+test('connect_centers on a boxplot: a silent line per level through its centres, under the boxes', () => {
+  const rows = [['Rash', 'MILD', 1], ['Rash', 'MILD', 3], ['Rash', 'SEVERE', 5], ['Rash', 'SEVERE', 6],
+                ['Fever', 'MILD', 2], ['Fever', 'MILD', 4]]
+    .map(([T, SEV, V]) => ({ T, SEV, V }));
+  const cfg = { type: 'boxplot', category: 'T', value: 'V', color: 'SEV', orientation: 'vertical',
+                sort_by: 'data', sort_dir: 'asc', connect_centers: true };
+  const { opt } = build(cfg, { widths: [0] }, rows);
+  // SEVERE has one box, so nothing to join.
+  assert.deepStrictEqual(plain(opt.series.map((s) => [s.type, s.name])),
+                         [['line', 'MILD'], ['custom', 'MILD'], ['custom', 'SEVERE']]);
+  const [line, box] = opt.series;
+  assert.deepStrictEqual(plain(line.data), [[-0.1875, 2], [1, 3]]);
+  assert.strictEqual(line.silent, true);
+  assert.strictEqual(line.xAxisIndex, 1);
+  assert.strictEqual(line.lineStyle.color, box.itemStyle.color);
+  // A custom series draws at z 2 by default.
+  assert.ok(line.z < 2);
+  const lying = build({ ...cfg, orientation: 'horizontal' }, { widths: [0] }, rows).opt.series[0];
+  assert.deepStrictEqual(plain(lying.data.map((d) => d[0])), [2, 3]);
+});
+
 test('a split distribution: a wide plot caps the step, so a box stays within its maximum', () => {
   const rows = [['a', 'MILD', 1], ['a', 'MILD', 2], ['a', 'SEVERE', 3], ['a', 'SEVERE', 4]]
     .map(([T, SEV, V]) => ({ T, SEV, V }));
@@ -286,6 +307,14 @@ test('D5: a split boxplot lights its boxes by the slot each one names', () => {
   const p = patch(cfg, { T: ['Rash'], SEV: ['SEVERE'] });
   // MILD: Rash, Fever; SEVERE: Rash, Nausea.
   assert.deepStrictEqual(opacities(p), [[0.25, 0.25], [1, 0.25]]);
+});
+
+test('D5: a click on a connected boxplot dims its boxes and leaves the lines', () => {
+  const cfg = { type: 'boxplot', category: 'T', value: 'V', orientation: 'vertical',
+                sort_by: 'data', sort_dir: 'asc', connect_centers: true };
+  const [line, box] = patch(cfg, { T: ['Nausea'] }).series;
+  assert.deepStrictEqual(line, {});
+  assert.deepStrictEqual(box.data.map((d) => d.itemStyle.opacity), [0.25, 1, 0.25]);
 });
 
 // -- format / unit (format.js) -------------------------------------------------

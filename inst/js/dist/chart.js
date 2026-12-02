@@ -1,4 +1,4 @@
-// blockr.viz bundle 44a15cd8c51b16f51c0186181256b64b, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle ddda4c47c4f9294d4777e46e4859ed6d, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -4602,15 +4602,32 @@
 
   /** One box series per level, a custom series (see boxRender), a datum per drawn slot named by
    * the slot's key. @param {any} k */
-  const distBoxSeries = (k) => k.levelInfo.map((/** @type {any} */ { lv, li, name, hex }) => ({
-    type: 'custom', name, id: '__box_' + li,
-    data: drawnSlots(k, lv).map(({ s, ci }) => ({
-      value: [k.pos[ci], s.whisker.lo, s.body.lo, s.body.center, s.body.hi, s.whisker.hi], n: s.n,
-      name: s.cat })),
-    encode: k.vertical ? { x: 0, y: [1, 2, 3, 4, 5] } : { y: 0, x: [1, 2, 3, 4, 5] },
-    renderItem: boxRender(hex, k.ink.surface, !k.vertical, k.boxWidth, k.split),
-    itemStyle: { color: hex }
-  }));
+  const distBoxSeries = (k) => k.levelInfo.flatMap((/** @type {any} */ { lv, li, name, hex }) => {
+    const drawn = drawnSlots(k, lv);
+    const box = {
+      type: 'custom', name, id: '__box_' + li,
+      data: drawn.map(({ s, ci }) => ({
+        value: [k.pos[ci], s.whisker.lo, s.body.lo, s.body.center, s.body.hi, s.whisker.hi], n: s.n,
+        name: s.cat })),
+      encode: k.vertical ? { x: 0, y: [1, 2, 3, 4, 5] } : { y: 0, x: [1, 2, 3, 4, 5] },
+      renderItem: boxRender(hex, k.ink.surface, !k.vertical, k.boxWidth, k.split),
+      itemStyle: { color: hex }
+    };
+    if (!(k.cfg.connect_centers === true && drawn.length > 1)) return [box];
+    // connect_centers: a line through the box centres (the median by default), in the
+    // level's colour, under the boxes and silent so a box keeps the click and the tooltip.
+    return [connectSeries(name, drawn.map(({ s, ci }) =>
+      k.vertical ? [k.pos[ci], s.body.center] : [s.body.center, k.pos[ci]]), hex, 1), box];
+  });
+
+  /** A silent line through a level's centres, for connect_centers.
+   * @param {string|undefined} name @param {number[][]} data @param {string} hex @param {number} z */
+  const connectSeries = (name, data, hex, z) => ({
+    type: 'line', name, legendHoverLink: false, silent: true,
+    z, data, showSymbol: false,
+    lineStyle: { color: hex, width: 1.4 }, itemStyle: { color: hex },
+    emphasis: { disabled: true }, tooltip: { show: false }
+  });
 
   /** Per level: a silent interval under a clickable centre dot (the dot alone with summary
    * "none"), and a line through the centres with connect_centers, all under the level's name.
@@ -4625,12 +4642,7 @@
         value: vertical ? [pos[ci], b.center] : [b.center, pos[ci]], name: cats[ci],
         center: b.center, n, ...(ranged ? { lo: b.lo, hi: b.hi } : {}) }));
       if (cfg.connect_centers === true && centers.length > 1) {
-        series.push({
-          type: 'line', name, legendHoverLink: false, silent: true,
-          z: 2, data: centers.map((c) => c.value), showSymbol: false,
-          lineStyle: { color: hex, width: 1.4 }, itemStyle: { color: hex },
-          emphasis: { disabled: true }, tooltip: { show: false }
-        });
+        series.push(connectSeries(name, centers.map((c) => c.value), hex, 2));
       }
       if (ranged && drawn.length) {
         series.push(whiskerSeries(name, drawn.map(({ s, ci }) =>
