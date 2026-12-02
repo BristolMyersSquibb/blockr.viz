@@ -239,6 +239,12 @@ read.
   by `new_summarize_table_block()`, draws no row for a missing group, as
   before: such rows count toward N. The table block's own `missing` still
   defaults to `"level"`.
+* Levels unticked in the population filter leave the table block, as they
+  leave a chart. They were a "(Missing)" column, row or header. The Total of
+  the variables layout covers the levels that are left.
+* A prepare script keeps the labels and `blockr_*` attributes of its input,
+  such as the group definition that base `[` and `merge()` drop. An attribute
+  the script sets is its own.
 * In the table block, a `by`, colour or facet column that is missing in
   every row counts as unset, as if the column were absent, under either
   `missing`. Upstream switches a grouping off by filling its column with

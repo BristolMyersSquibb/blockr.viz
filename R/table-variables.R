@@ -158,6 +158,7 @@ table_nest <- function(data, by, rowname = NULL, missing = "drop",
   if (identical(chr_state(missing), "level")) {
     data <- table_missing_levels(data, by)
   }
+  data <- expand_role_groups(data, by)
   rest <- setdiff(names(data), by)
   rowname <- as.character(rowname %||% character())
   rowname <- if (length(rowname) && rowname[[1L]] %in% rest) {
@@ -201,7 +202,9 @@ table_missing_levels <- function(data, cols) {
   cols <- intersect(unique(as.character(cols)), names(data))
   for (cl in cols) {
     x <- data[[cl]]
-    if (!anyNA(x)) next
+    # NA in a column with a group definition is a level in no group, whose
+    # rows expand_groups() drops.
+    if (!anyNA(x) || !is.null(group_def(x))) next
     if (is.factor(x)) {
       levels(x) <- c(levels(x), MISSING_LEVEL)
       x[is.na(x)] <- MISSING_LEVEL

@@ -72,28 +72,48 @@ dd_prepare_run <- function(data, parsed, specs, values = list(),
     ))
   }
 
-  # A script that aggregates or regroups returns a frame without the input's
-  # filter trail and provenance, which the caption's `{filters}`, the footer's
-  # `{dataset}` and the download names read from the prepared frame. They
-  # still describe it, so they are carried across unless the script set its
-  # own.
-  for (a in c("blockr_filters", "blockr_provenance")) {
-    if (is.null(attr(out, a, exact = TRUE))) {
-      attr(out, a) <- attr(data, a, exact = TRUE)
-    }
-  }
-
-  # Base `[` on a data.frame strips column attributes, so a script that
-  # filters with `data[keep, , drop = FALSE]` loses the labels. A column that
-  # kept its name gets its label back unless the script set one.
-  for (nm in intersect(names(out), names(data))) {
-    lbl <- attr(data[[nm]], "label", exact = TRUE)
-    if (!is.null(lbl) && is.null(attr(out[[nm]], "label", exact = TRUE))) {
-      attr(out[[nm]], "label") <- lbl
-    }
-  }
+  # What the board put on the input still describes the output. A failure
+  # here must not cost the reader the script's result.
+  out <- tryCatch(prepare_keep_attrs(out, data), error = function(e) out)
 
   list(data = out, error = NULL)
+}
+
+# Puts back the labels and `blockr_*` attributes a script lost: an aggregate
+# or a merge drops the table's (the filter trail and provenance that captions
+# and download names read), base `[` the columns' own (a label, the group
+# definition). An attribute the script set is its own, so a script removes one
+# by setting it empty, `attr(data$Group, "blockr_groups") <- list()`.
+prepare_keep_attrs <- function(out, data) {
+  lost <- function(new, old, also = character()) {
+    nms <- as.character(names(attributes(old)))
+    setdiff(nms[startsWith(nms, "blockr_") | nms %in% also],
+            names(attributes(new)))
+  }
+
+  keep <- lost(out, data)
+  # The marks decide what the menus offer, which would hide a column the
+  # script made.
+  if (!all(names(out) %in% names(data))) keep <- setdiff(keep, "blockr_kinds")
+  for (a in keep) attr(out, a) <- attr(data, a, exact = TRUE)
+
+  for (nm in intersect(names(out), names(data))) {
+    new <- out[[nm]]
+    old <- data[[nm]]
+    keep <- lost(new, old, also = "label")
+    # A definition names the column's values: not on one the script refilled.
+    defs <- intersect(keep, c("blockr_groups", "blockr_groups_expanded"))
+    if (length(defs)) {
+      vals <- unique(as.character(new[!is.na(new)]))
+      if (!length(vals) || !all(vals %in% as.character(old))) {
+        keep <- setdiff(keep, defs)
+      }
+    }
+    if (!length(keep)) next
+    for (a in keep) attr(new, a) <- attr(old, a, exact = TRUE)
+    out[[nm]] <- new
+  }
+  out
 }
 
 
