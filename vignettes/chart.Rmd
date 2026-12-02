@@ -134,7 +134,8 @@ new_chart_block(type = "bar", category = "region", value = "share",
 
 `title`, `subtitle` and `caption` take templates. `{@arg}` prints one of the
 block's own settings, and the reader can change it by clicking it on the
-chart. A part in `[...]` disappears when it would be empty.
+chart. A part in `[...]` disappears when it would be empty or when its
+setting is off (`"none"` or `FALSE`).
 
 ```{r}
 new_chart_block(

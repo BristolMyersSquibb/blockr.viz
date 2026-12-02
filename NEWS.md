@@ -40,6 +40,11 @@ read.
   at 50 and 51 no longer get an axis labelled 0, 10, ..., 50, 51.
 * `summary = "none"` on a point range hides the interval and leaves the
   means. A boxplot and a band do not offer it.
+* A `[...]` clause in a title template drops when the setting it names is
+  `"none"` or `FALSE`, and the setting is offered after the sentence:
+  `"[, {@smoother} fit]"` says nothing without a smoother. The menu of
+  `{@smoother in lm, loess}` offers None as well, so the word can switch
+  the setting off.
 
 ## Arguments
 

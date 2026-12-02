@@ -312,6 +312,28 @@ test_that("a dropped clause puts its argument on offer", {
   expect_equal(attr(p4, "offers"), "facet")
 })
 
+test_that("a clause whose setting is off drops and puts it on offer", {
+  d <- data.frame(x = 1)
+  spec <- chart_spec()
+  both <- "Shift plot[, {@smoother} fit][, identity line {@identity_line}]"
+  off <- viz_slot_values(spec, list(smoother = "none", identity_line = FALSE))
+  expect_equal(resolve_title_template(both, d, off), "Shift plot")
+  expect_equal(attr(block_title_parts(both, d, args = off), "offers"),
+               c("smoother", "identity_line"))
+
+  on <- viz_slot_values(spec, list(smoother = "lm", identity_line = TRUE))
+  expect_equal(resolve_title_template(both, d, on),
+               "Shift plot, linear fit, identity line TRUE")
+  expect_equal(attr(block_title_parts(both, d, args = on), "offers"),
+               character())
+
+  # Outside a clause the word stays, so it can be clicked.
+  expect_equal(
+    resolve_title_template("Fit {@smoother}, line {@identity_line}", d, off),
+    "Fit none, line FALSE"
+  )
+})
+
 test_that("a sentence that resolves to nothing still carries its offers", {
   d <- data.frame(x = 1)
   p <- block_title_parts("[split by {@facet}]", d, args = list())

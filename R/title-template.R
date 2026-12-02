@@ -58,11 +58,13 @@ TITLE_MAX_VALUES <- 8L
 #                     a slot for `arg`.
 #   {n_distinct(@arg)} how many distinct values that column has. Not a slot.
 #   {@arg in a, b}    a slot whose menu offers only `a` and `b` (plus the
-#                     current pick). Also inside `label()`.
+#                     current pick, and "none" where the setting has it).
+#                     Also inside `label()`.
 #   [ ... ]           a segment that leaves with its token: if any token inside
 #                     resolves to "", the whole segment drops, so
 #                     "[, faceted by {@facet}]" says nothing when facet is
-#                     unset.
+#                     unset, and "[, {@smoother} fit]" nothing when it is
+#                     "none" (or a flag is FALSE).
 #
 # `title_template_parts()` returns the pieces and `resolve_title_template()`
 # pastes them, so an export and the block face say the same sentence.
@@ -116,7 +118,7 @@ resolve_template_chunk <- function(text, data, args) {
     tok <- trimws(substr(p$text, 2L, nchar(p$text) - 1L))
     res <- resolve_title_token(tok, data, args)
     list(text = res$text, arg = res$arg, by = res$by, choice = res$choice,
-         empty = !nzchar(res$text))
+         empty = !nzchar(res$text) || isTRUE(res$off))
   })
 }
 
@@ -225,7 +227,8 @@ resolve_arg_token <- function(token, data, args) {
     nm <- slot_arg_name(m[[2L]])
     choice <- isTRUE(attr(args[[nm]], "choice", exact = TRUE))
     return(list(text = arg_token_value(nm, args), arg = nm, by = "name",
-                choice = choice))
+                choice = choice,
+                off = isTRUE(attr(args[[nm]], "off", exact = TRUE))))
   }
   m <- regmatches(
     token,

@@ -637,6 +637,18 @@ test('slot(): what a sentence word opens', () => {
   assert.equal(t.gear.slot('selection'), null);
 });
 
+test('slot(): a word\'s listed choices keep the setting\'s "none"', () => {
+  const t = setup({ type: 'scatter', x: 'AGE', y: 'AGE', smoother: 'lm' }, {});
+  const values = (/** @type {string[]} */ listed) => {
+    t.gear.update(payload({ type: 'scatter', x: 'AGE', y: 'AGE', smoother: 'lm' },
+      { derived: { titles: { choices: { smoother: listed } } } }));
+    return plain(t.gear.slot('smoother').options.map((o) => o.value));
+  };
+  assert.deepEqual(values(['loess', 'lm']), ['none', 'loess', 'lm']);
+  // Listed, it takes its place in the list.
+  assert.deepEqual(values(['lm', 'none']), ['lm', 'none']);
+});
+
 test('dispose empties the tray and stops sending', () => {
   const t = setup({ type: 'bar', category: 'ARM', orientation: 'vertical' });
   t.scope.dispose();

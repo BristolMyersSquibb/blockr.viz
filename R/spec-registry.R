@@ -102,6 +102,10 @@ viz_slot_values <- function(spec, values) {
     } else if (identical(spec$args[[nm]]$type$name, "enum")) {
       v <- slot_enum_text(spec$args[[nm]], v)
     }
+    # A setting switched off, so an optional clause naming it drops.
+    if (isFALSE(values[[nm]]) || identical(values[[nm]], "none")) {
+      attr(v, "off") <- TRUE
+    }
     out[nm] <- list(v)
   }
   out
