@@ -38,12 +38,12 @@
   },
   "slots": [
    {
-    "label": "F (6)",
+    "label": "F (N = 6)",
     "height": "272px",
     "chart": true
    },
    {
-    "label": "M (6)",
+    "label": "M (N = 6)",
     "height": "272px",
     "chart": true
    }
@@ -189,13 +189,13 @@
      "probes": {
       "axisLabels": {
        "yAxis0": [
-        "Upper respiratory tract infection (6)",
-        "Nausea (3)",
-        "Headache (6)",
-        "Rash (3)",
-        "Fatigue (4)",
-        "Dizziness (5)",
-        " (1)"
+        "Upper respiratory tract infection (N = 6)",
+        "Nausea (N = 3)",
+        "Headache (N = 6)",
+        "Rash (N = 3)",
+        "Fatigue (N = 4)",
+        "Dizziness (N = 5)",
+        " (N = 1)"
        ]
       },
       "tooltip": [
@@ -431,13 +431,13 @@
      "probes": {
       "axisLabels": {
        "yAxis0": [
-        "Upper respiratory tract infection (4)",
-        "Nausea (6)",
-        "Headache (4)",
-        "Rash (6)",
-        "Fatigue (5)",
-        "Dizziness (3)",
-        " (2)"
+        "Upper respiratory tract infection (N = 4)",
+        "Nausea (N = 6)",
+        "Headache (N = 4)",
+        "Rash (N = 6)",
+        "Fatigue (N = 5)",
+        "Dizziness (N = 3)",
+        " (N = 2)"
        ]
       },
       "tooltip": [

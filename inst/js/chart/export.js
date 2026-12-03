@@ -28,7 +28,7 @@
       const lines = [];
       for (const src of String(b.text).split(/\r?\n/)) {
         let cur = '';
-        for (const w of src.split(/\s+/).filter(Boolean)) {
+        for (const w of src.split(/[^\S\u00a0]+/).filter(Boolean)) {
           const cand = cur ? cur + ' ' + w : w;
           if (cur && width(cand) > W - 2 * pad) {
             lines.push(cur);

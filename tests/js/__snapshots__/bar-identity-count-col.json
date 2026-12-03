@@ -77,7 +77,7 @@
        "extraCssText": "border-radius:8px;box-shadow:0 4px 12px rgba(0, 0, 0, 0.1);"
       },
       "grid": {
-       "left": 81,
+       "left": 109,
        "right": 5,
        "top": 30,
        "bottom": 46
@@ -129,8 +129,8 @@
         "color": "#6b7280",
         "fontSize": 12,
         "align": "left",
-        "margin": 71,
-        "width": 66,
+        "margin": 99,
+        "width": 94,
         "overflow": "truncate",
         "ellipsis": "…",
         "formatter": "[fn]"
@@ -195,18 +195,18 @@
      "probes": {
       "axisLabels": {
        "yAxis0": [
-        "S11 (32)",
-        "S09 (30)",
-        "S07 (31)",
-        " (30)",
-        "S05 (32)",
-        "S03 (30)",
-        "S01 (31)",
-        "S12 (30)",
-        "S10 (31)",
-        "S08 (32)",
-        "S06 (30)",
-        "S04 (31)"
+        "S11 (N = 32)",
+        "S09 (N = 30)",
+        "S07 (N = 31)",
+        " (N = 30)",
+        "S05 (N = 32)",
+        "S03 (N = 30)",
+        "S01 (N = 31)",
+        "S12 (N = 30)",
+        "S10 (N = 31)",
+        "S08 (N = 32)",
+        "S06 (N = 30)",
+        "S04 (N = 31)"
        ]
       },
       "tooltip": [

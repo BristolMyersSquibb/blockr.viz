@@ -113,13 +113,13 @@
   };
 
   /** The groups as the axis prints them, and the formatter that prints them: the category's
-   * display text (NS.displayOf()) with its "(n)" count. @param {any} panel @param {any} look */
+   * display text (NS.displayOf()) with its "(N = 7)" count. @param {any} panel @param {any} look */
   const countLabels = (panel, look) => {
     const catFmt = NS.categoryLabel(look.derived, look.cfg.category, panel.axisCounts);
     return { catLabels: catFmt ? panel.groups.map(catFmt) : panel.groups, catFmt };
   };
 
-  /** The category axis. "(n)" comes from a formatter, so the axis data stays the bare group clicks
+  /** The category axis. "(N = 7)" comes from a formatter, so the axis data stays the bare group clicks
    * and tooltips key off. A highlighted bar's name is semibold; `decorate` reapplies that after a
    * resize. @param {any} k */
   const barCategoryAxis = (k) => {

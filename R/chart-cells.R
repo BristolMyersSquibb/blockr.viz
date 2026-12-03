@@ -12,7 +12,7 @@
 #   .n          rows in the cell
 #   .value      the aggregate; a count reads .n
 #   .drop       with missing = "drop": a cell with a missing key. It is not
-#               drawn, but "(n)" labels and tooltips still count its rows.
+#               drawn, but "(N = 7)" labels and tooltips still count its rows.
 #   .sort       sort_by names a column: its smallest value in the cell
 #   .tt.<col>   a tooltip field: the value in the cell's first row
 #   .label      `label`: the cell's distinct values, two at most (two say

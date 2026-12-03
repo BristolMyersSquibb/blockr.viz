@@ -33,6 +33,11 @@ test('x labels: only an ordered axis thins turned labels', () => {
   assert.ok(A.xAxisLabels(labels, 316, true, measure, ink).axisLabel.interval > 0);
 });
 
+test('wrapLabel keeps a group count on one line', () => {
+  assert.deepStrictEqual(plain(A.wrapLabel(measure, 'High Dose (N\u00a0=\u00a07)', 8 * measure('a')).lines),
+                         ['High', 'Dose', '(N\u00a0=\u00a07)']);
+});
+
 test('wrapLabel breaks a word wider than the line', () => {
   assert.deepStrictEqual(plain(A.wrapLabel(measure, 'abcdef', 21)),
                          { lines: ['abc', 'def'], hard: true });

@@ -202,7 +202,7 @@
    * @param {(s: string) => number} measure @param {any} text @param {number} width
    * @returns {{ lines: string[], hard: boolean }} */
   const wrapLabel = (measure, text, width) => {
-    const words = String(text ?? '').split(/\s+/).filter(Boolean);
+    const words = String(text ?? '').split(/[^\S\u00a0]+/).filter(Boolean);
     const lines = [];
     let hard = false;
     let cur = '';
@@ -235,7 +235,7 @@
 
   /**
    * An axisLabel whose formatter first maps the category to what it shows
-   * (a "(n)" count), then wraps it.
+   * (a "(N = 7)" count), then wraps it.
    * @param {any} axisLabel @param {((v: any) => any) | null | undefined} display
    */
   const axisLabelWithDisplay = (axisLabel, display) => {

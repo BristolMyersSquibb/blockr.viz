@@ -4,7 +4,7 @@
  * distribution marks boxplot and point range).
  *
  * Rows and config in, what to draw out: the cells, the panels (one per facet
- * level), each panel's groups in sort order, the colour levels, the "(n)"
+ * level), each panel's groups in sort order, the colour levels, the "(N = 7)"
  * counts, and for the distribution marks the category slots with their
  * summaries.
  *

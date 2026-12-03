@@ -302,11 +302,11 @@
      "probes": {
       "axisLabels": {
        "xAxis0": [
-        "Baseline (12)",
-        "Week 2 (12)",
-        "Week 4 (12)",
-        "Week 8 (12)",
-        "Week 12 (12)"
+        "Baseline (N = 12)",
+        "Week 2 (N = 12)",
+        "Week 4 (N = 12)",
+        "Week 8 (N = 12)",
+        "Week 12 (N = 12)"
        ]
       },
       "tooltip": [

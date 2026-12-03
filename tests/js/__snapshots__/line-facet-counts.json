@@ -37,22 +37,22 @@
   },
   "slots": [
    {
-    "label": " (1)",
+    "label": " (N = 1)",
     "height": "400px",
     "chart": true
    },
    {
-    "label": "High Dose (3)",
+    "label": "High Dose (N = 3)",
     "height": "400px",
     "chart": true
    },
    {
-    "label": "Low Dose (4)",
+    "label": "Low Dose (N = 4)",
     "height": "400px",
     "chart": true
    },
    {
-    "label": "Placebo (4)",
+    "label": "Placebo (N = 4)",
     "height": "400px",
     "chart": true
    }

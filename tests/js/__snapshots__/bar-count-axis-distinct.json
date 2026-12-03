@@ -183,13 +183,13 @@
      "probes": {
       "axisLabels": {
        "yAxis0": [
-        "Upper respiratory tract infection (10)",
-        "Nausea (9)",
-        "Headache (10)",
-        "Rash (9)",
-        "Fatigue (9)",
-        "Dizziness (8)",
-        " (3)"
+        "Upper respiratory tract infection (N = 10)",
+        "Nausea (N = 9)",
+        "Headache (N = 10)",
+        "Rash (N = 9)",
+        "Fatigue (N = 9)",
+        "Dizziness (N = 8)",
+        " (N = 3)"
        ]
       },
       "tooltip": [

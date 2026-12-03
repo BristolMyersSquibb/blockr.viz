@@ -66,8 +66,8 @@ test('labelCounts counts rows, or distinct id', () => {
 
 test('withCount appends "(n)" and rounds long floats', () => {
   const m = new Map([['a', 3], ['b', 1.23456]]);
-  assert.strictEqual(C.withCount('a', m), 'a (3)');
-  assert.strictEqual(C.withCount('b', m), 'b (1.23)');
+  assert.strictEqual(C.withCount('a', m), 'a (N\u00a0=\u00a03)');
+  assert.strictEqual(C.withCount('b', m), 'b (N\u00a0=\u00a01.23)');
   assert.strictEqual(C.withCount('c', m), 'c');
   assert.strictEqual(C.withCount(null, null), '');
 });

@@ -1,4 +1,4 @@
-// blockr.viz bundle 269b4839fd6deb448ecc7dd57b85a466, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 0dd129055761478d872afaa2ef4b24b8, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -870,7 +870,7 @@
  * rowsFromPayload() turns the column object R sends into rows. RowIndex
  * buckets rows by a column once and answers every later lookup from a Map,
  * which is what keeps a chart with a level per patient linear. labelCounts()
- * is the "(n)" next to an axis or facet label.
+ * is the "(N = 7)" next to an axis or facet label.
  */
 (function () {
   'use strict';
@@ -1032,7 +1032,8 @@
   };
 
   /**
-   * " (n)" after a label, from a counts map; a non-integer rounds to 2 places. `shown` maps the
+   * " (N = 7)" after a label, from a counts map; a non-integer rounds to 2 places. Its inner
+   * spaces do not break, so a wrapped label keeps the count on one line. `shown` maps the
    * value to the text printed for it (displayOf()); the count is still looked up by the value.
    * @param {any} label @param {Map<string, any> | null | undefined} counts
    * @param {((v: any) => string) | null} [shown]
@@ -1045,7 +1046,7 @@
     if (v == null) return t;
     const disp = (typeof v === 'number' && !Number.isInteger(v))
       ? Math.round(v * 100) / 100 : v;
-    return t + ' (' + disp + ')';
+    return t + ' (N\u00a0=\u00a0' + disp + ')';
   };
 
   /**
@@ -1066,7 +1067,7 @@
   };
 
   /**
-   * A category's label: its display text and its " (n)" count; null when neither applies, so the
+   * A category's label: its display text and its " (N = 7)" count; null when neither applies, so the
    * axis prints the value. @param {any} derived @param {string | null | undefined} col
    * @param {Map<string, any> | null | undefined} counts
    * @returns {((v: any) => string) | null}
@@ -1613,7 +1614,7 @@
    * @param {(s: string) => number} measure @param {any} text @param {number} width
    * @returns {{ lines: string[], hard: boolean }} */
   const wrapLabel = (measure, text, width) => {
-    const words = String(text ?? '').split(/\s+/).filter(Boolean);
+    const words = String(text ?? '').split(/[^\S\u00a0]+/).filter(Boolean);
     const lines = [];
     let hard = false;
     let cur = '';
@@ -1646,7 +1647,7 @@
 
   /**
    * An axisLabel whose formatter first maps the category to what it shows
-   * (a "(n)" count), then wraps it.
+   * (a "(N = 7)" count), then wraps it.
    * @param {any} axisLabel @param {((v: any) => any) | null | undefined} display
    */
   const axisLabelWithDisplay = (axisLabel, display) => {
@@ -2130,7 +2131,7 @@
   };
 
   /**
-   * A panel's strip label: the facet value, with "(n)" when show_n covers
+   * A panel's strip label: the facet value, with "(N = 7)" when show_n covers
    * facets; null for a single panel.
    * @param {any[]} rows @param {Record<string, any>} cfg @param {number} nFacets
    * @returns {(facet: string) => string | null}
@@ -2369,7 +2370,7 @@
  * distribution marks boxplot and point range).
  *
  * Rows and config in, what to draw out: the cells, the panels (one per facet
- * level), each panel's groups in sort order, the colour levels, the "(n)"
+ * level), each panel's groups in sort order, the colour levels, the "(N = 7)"
  * counts, and for the distribution marks the category slots with their
  * summaries.
  *
@@ -4045,13 +4046,13 @@
   };
 
   /** The groups as the axis prints them, and the formatter that prints them: the category's
-   * display text (NS.displayOf()) with its "(n)" count. @param {any} panel @param {any} look */
+   * display text (NS.displayOf()) with its "(N = 7)" count. @param {any} panel @param {any} look */
   const countLabels = (panel, look) => {
     const catFmt = NS.categoryLabel(look.derived, look.cfg.category, panel.axisCounts);
     return { catLabels: catFmt ? panel.groups.map(catFmt) : panel.groups, catFmt };
   };
 
-  /** The category axis. "(n)" comes from a formatter, so the axis data stays the bare group clicks
+  /** The category axis. "(N = 7)" comes from a formatter, so the axis data stays the bare group clicks
    * and tooltips key off. A highlighted bar's name is semibold; `decorate` reapplies that after a
    * resize. @param {any} k */
   const barCategoryAxis = (k) => {
@@ -4719,7 +4720,7 @@
       const sums = new Map();
       for (const s of slots) sums.set(s.group, (sums.get(s.group) || 0) + s.count);
       const counts = split && panel.axisCounts && k.cfg.id ? panel.axisCounts : sums;
-      for (const g of groups) catLabelMap.set(g, shown(g) + ' (' + (counts.get(g) ?? 0) + ')');
+      for (const g of groups) catLabelMap.set(g, NS.withCount(g, new Map([[g, counts.get(g) ?? 0]]), shown));
     }
     const catLabels = groups.map((/** @type {string} */ g) => catLabelMap
       ? /** @type {string} */ (catLabelMap.get(g)) : shown(g));
@@ -8125,7 +8126,7 @@
       const lines = [];
       for (const src of String(b.text).split(/\r?\n/)) {
         let cur = '';
-        for (const w of src.split(/\s+/).filter(Boolean)) {
+        for (const w of src.split(/[^\S\u00a0]+/).filter(Boolean)) {
           const cand = cur ? cur + ' ' + w : w;
           if (cur && width(cand) > W - 2 * pad) {
             lines.push(cur);

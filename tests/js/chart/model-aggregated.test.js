@@ -124,7 +124,7 @@ test('facets: fixed scales share one group order, free scales keep their own', (
   assert.deepStrictEqual(groupsOf(free), [['Rash', '', 'Fever'], ['Rash', 'Nausea']]);
   // Facet counts on the strip.
   const counted = build({ facet: 'ARM', show_n: 'facet', id: 'ID' });
-  assert.deepStrictEqual(plain(counted.panels.map((p) => p.label)), ['A (2)', 'B (1)']);
+  assert.deepStrictEqual(plain(counted.panels.map((p) => p.label)), ['A (N\u00a0=\u00a02)', 'B (N\u00a0=\u00a01)']);
 });
 
 test('show_n axis: rows, or distinct id, per panel', () => {

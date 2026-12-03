@@ -5,7 +5,7 @@
  * rowsFromPayload() turns the column object R sends into rows. RowIndex
  * buckets rows by a column once and answers every later lookup from a Map,
  * which is what keeps a chart with a level per patient linear. labelCounts()
- * is the "(n)" next to an axis or facet label.
+ * is the "(N = 7)" next to an axis or facet label.
  */
 (function () {
   'use strict';
@@ -167,7 +167,8 @@
   };
 
   /**
-   * " (n)" after a label, from a counts map; a non-integer rounds to 2 places. `shown` maps the
+   * " (N = 7)" after a label, from a counts map; a non-integer rounds to 2 places. Its inner
+   * spaces do not break, so a wrapped label keeps the count on one line. `shown` maps the
    * value to the text printed for it (displayOf()); the count is still looked up by the value.
    * @param {any} label @param {Map<string, any> | null | undefined} counts
    * @param {((v: any) => string) | null} [shown]
@@ -180,7 +181,7 @@
     if (v == null) return t;
     const disp = (typeof v === 'number' && !Number.isInteger(v))
       ? Math.round(v * 100) / 100 : v;
-    return t + ' (' + disp + ')';
+    return t + ' (N\u00a0=\u00a0' + disp + ')';
   };
 
   /**
@@ -201,7 +202,7 @@
   };
 
   /**
-   * A category's label: its display text and its " (n)" count; null when neither applies, so the
+   * A category's label: its display text and its " (N = 7)" count; null when neither applies, so the
    * axis prints the value. @param {any} derived @param {string | null | undefined} col
    * @param {Map<string, any> | null | undefined} counts
    * @returns {((v: any) => string) | null}

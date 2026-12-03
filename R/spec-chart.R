@@ -431,7 +431,7 @@ chart_spec_numbers <- function() {
                   labels = c("Off", "On category axis", "On facet labels",
                              "On axis + facets")),
       example = "none",
-      describe = "Observation counts in labels, e.g. \"Female (12)\"."
+      describe = "Observation counts in labels, e.g. \"Female (N = 12)\"."
     ),
 
     id = chart_arg(

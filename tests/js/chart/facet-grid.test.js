@@ -186,8 +186,8 @@ test('show_n counts the rows on the strips', () => {
     const rows = rowsOf(DATA).filter((x) => !missing(x.SEX) && !missing(x.ARM));
     const n = (col, lv) => rows.filter((x) => String(x[col]) === lv).length;
     const text = (cls) => Array.from(r.block.chartGrid.querySelectorAll('.' + cls)).map((e) => e.textContent);
-    assert.deepStrictEqual(text('vz-chart-strip--col'), ARMS.map((a) => `${a} (${n('ARM', a)})`));
-    assert.deepStrictEqual(text('vz-chart-strip--row'), SEXES.map((x) => head(`${x} (${n('SEX', x)})`)));
+    assert.deepStrictEqual(text('vz-chart-strip--col'), ARMS.map((a) => `${a} (N\u00a0=\u00a0${n('ARM', a)})`));
+    assert.deepStrictEqual(text('vz-chart-strip--row'), SEXES.map((x) => head(`${x} (N\u00a0=\u00a0${n('SEX', x)})`)));
   } finally {
     r.env.close();
   }

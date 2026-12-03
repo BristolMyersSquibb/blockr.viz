@@ -84,8 +84,8 @@ test('the label gutter is measured, with lane counts in it', () => {
   // "Nausea" is 42 px at 7 px a character, plus 10 slack.
   assert.deepStrictEqual(plain(build().opt.grid), { left: 67, right: 10, top: 48, bottom: 20 });
   const { opt } = build({ show_n: 'axis' });
-  assert.strictEqual(opt.yAxis.axisLabel.formatter('Rash'), 'Rash (2)');
-  assert.strictEqual(opt.grid.left, 7 * 'Nausea (1)'.length + 10 + 15);
+  assert.strictEqual(opt.yAxis.axisLabel.formatter('Rash'), 'Rash (N\u00a0=\u00a02)');
+  assert.strictEqual(opt.grid.left, 7 * 'Nausea (N\u00a0=\u00a01)'.length + 10 + 15);
 });
 
 test('the tooltip: the lane, the interval and its length, the colour, extra fields', () => {

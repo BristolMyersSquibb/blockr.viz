@@ -108,7 +108,7 @@ test('facets: sorted panels, shared lanes when fixed, own lanes when free', () =
 
 test('counts: events or distinct ids per lane, rows per facet', () => {
   const m = build({ facet: 'ARM', show_n: 'both' });
-  assert.deepStrictEqual(plain(m.panels.map((p) => p.label)), ['A (3)', 'B (2)']);
+  assert.deepStrictEqual(plain(m.panels.map((p) => p.label)), ['A (N\u00a0=\u00a03)', 'B (N\u00a0=\u00a02)']);
   assert.deepStrictEqual(plain(m.panels[0].laneCounts), { Rash: 1, '': 1, Fever: 1 });
   const d = build({ show_n: 'axis', id: 'ID' });
   assert.deepStrictEqual(plain(d.panels[0].laneCounts), { Rash: 2, Nausea: 1, '': 1, Fever: 1 });

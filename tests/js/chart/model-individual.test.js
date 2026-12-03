@@ -113,7 +113,7 @@ test('facets: sorted levels, a panel each; the missing facet\'s panel is empty',
   const m = model({ facet: 'SEX', show_n: 'facet', id: 'ID' });
   assert.deepStrictEqual(plain(m.panels.map((p) => p.facet)), ['', 'F', 'M']);
     // No patient has a missing sex, so that strip has no count.
-  assert.deepStrictEqual(plain(m.panels.map((p) => p.label)), ['', 'F (2)', 'M (1)']);
+  assert.deepStrictEqual(plain(m.panels.map((p) => p.label)), ['', 'F (N\u00a0=\u00a02)', 'M (N\u00a0=\u00a01)']);
   assert.deepStrictEqual(plain(m.panels.map((p) => p.rows.length)), [0, 3, 2]);
   assert.strictEqual(m.single, false);
 });

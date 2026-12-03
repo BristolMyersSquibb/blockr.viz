@@ -192,8 +192,8 @@ test('a split distribution with show_n labels each group once, with the sum over
   const { opt } = build({ type: 'boxplot', category: 'T', value: 'V', color: 'SEV', show_n: 'axis',
                           orientation: 'horizontal', sort_by: 'data', sort_dir: 'asc' }, {}, rows);
   assert.deepStrictEqual(plain(opt.yAxis[0].data), ['Rash', 'Fever']);
-  assert.strictEqual(opt.yAxis[0].axisLabel.formatter('Rash'), 'Rash (3)');
-  assert.strictEqual(opt.yAxis[0].axisLabel.formatter('Fever'), 'Fever (1)');
+  assert.strictEqual(opt.yAxis[0].axisLabel.formatter('Rash'), 'Rash (N\u00a0=\u00a03)');
+  assert.strictEqual(opt.yAxis[0].axisLabel.formatter('Fever'), 'Fever (N\u00a0=\u00a01)');
   // Horizontal: the position axis runs down, as the category axis.
   assert.strictEqual(opt.yAxis[1].inverse, true);
 });
@@ -405,8 +405,8 @@ test('display: a bar prints the display text and keys by the value', () => {
 test('display: the count follows the display text, a value without one shows itself', () => {
   const { opt } = build({ category: 'ID', show_n: 'axis', id: 'ID',
                           derived: { display: { ID: { S01: '1' } } } });
-  assert.strictEqual(opt.yAxis.axisLabel.formatter('S01'), '1 (1)');
-  assert.strictEqual(opt.yAxis.axisLabel.formatter('S02'), 'S02 (1)');
+  assert.strictEqual(opt.yAxis.axisLabel.formatter('S01'), '1 (N\u00a0=\u00a01)');
+  assert.strictEqual(opt.yAxis.axisLabel.formatter('S02'), 'S02 (N\u00a0=\u00a01)');
 });
 
 test('display: a waterfall labels its steps and its tooltip head', () => {

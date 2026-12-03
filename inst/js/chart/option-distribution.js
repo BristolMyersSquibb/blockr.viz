@@ -281,7 +281,7 @@
       const sums = new Map();
       for (const s of slots) sums.set(s.group, (sums.get(s.group) || 0) + s.count);
       const counts = split && panel.axisCounts && k.cfg.id ? panel.axisCounts : sums;
-      for (const g of groups) catLabelMap.set(g, shown(g) + ' (' + (counts.get(g) ?? 0) + ')');
+      for (const g of groups) catLabelMap.set(g, NS.withCount(g, new Map([[g, counts.get(g) ?? 0]]), shown));
     }
     const catLabels = groups.map((/** @type {string} */ g) => catLabelMap
       ? /** @type {string} */ (catLabelMap.get(g)) : shown(g));

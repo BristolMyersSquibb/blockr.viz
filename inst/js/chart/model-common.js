@@ -206,7 +206,7 @@
   };
 
   /**
-   * A panel's strip label: the facet value, with "(n)" when show_n covers
+   * A panel's strip label: the facet value, with "(N = 7)" when show_n covers
    * facets; null for a single panel.
    * @param {any[]} rows @param {Record<string, any>} cfg @param {number} nFacets
    * @returns {(facet: string) => string | null}

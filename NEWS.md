@@ -123,6 +123,8 @@ read.
 
 ## Changes in behaviour
 
+* A chart's group counts (`show_n`) read "ITA (N = 7)", as a table's headers
+  do, where they read "ITA (7)".
 * Table rows are bold only when the data marks them `.strong`. A row that
   heads deeper rows keeps the body weight in the table view and in the
   Excel, Word and PowerPoint downloads; it still runs across the table.
