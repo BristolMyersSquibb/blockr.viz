@@ -433,6 +433,21 @@ test('the prepare script sits behind a checkbox; unticking drops the script', ()
   assert.deepEqual(lastSet(u).values, { script: null });
 });
 
+test('a script the server takes no edit of is shown with a note', () => {
+  const t = setup({ type: 'bar', category: 'ARM', orientation: 'vertical', script: null });
+  const bar = (script) => ({ type: 'bar', category: 'ARM', orientation: 'vertical', script });
+  const off = (script) => Object.assign(payload(bar(script)),
+    { derived: { script: { inputs: [], values: [], error: null, readonly: true } } });
+  t.gear.update(off('data[1, ]'));
+  assert.equal(byKey(t.el, 'script').value, 'data[1, ]');
+  assert.equal(byKey(t.el, 'script').readOnly, true);
+  assert.equal(byKey(t.el, 'script_on'), null);
+  assert.match(row(t.el, 'script').textContent, /turned off/);
+  t.gear.update(off(null));
+  assert.equal(byKey(t.el, 'script'), null);
+  assert.match(row(t.el, 'script').textContent, /turned off/);
+});
+
 test('slider: sends a number on change', () => {
   const t = setup({ type: 'line', x: 'ADT', y: 'AVAL', line_width: 1 });
   const i = inp(t.el, 'line_width');

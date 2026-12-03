@@ -142,3 +142,9 @@ test_that("a category NA in every row leaves the chart text", {
   tt <- chart_titles(viz_block_spec("chart"), v, d, list(), list())
   expect_identical(tt$subtitle$text, "Val by arm")
 })
+
+test_that("a panel grid without rows has nothing to draw, and no error", {
+  v <- list(type = "bar", category = "day", facet = "arm", facet_row = "arm")
+  d <- es_df()[0L, ]
+  expect_identical(chart_grid_data(v, d), d)
+})

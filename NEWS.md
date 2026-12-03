@@ -362,9 +362,10 @@ read.
 
 * On a locked board (`options(blockr.locked = TRUE)`) the blocks take no
   settings from the browser; clicks still filter.
-* The prepare script (`script`) runs R code on the server, so the browser
-  can set it only with `options(blockr.viz.browser_script = TRUE)`. Code and
-  saved boards set it as before.
+* The prepare script (`script`) is R code the server runs. Readers can edit
+  it in the gear, as they can the code of a Script block.
+  `options(blockr.viz.browser_script = FALSE)` turns that off: the gear then
+  shows the script with a note, and a script from the browser is refused.
 
 ## Legacy
 

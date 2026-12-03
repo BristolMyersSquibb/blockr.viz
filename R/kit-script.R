@@ -96,9 +96,13 @@ viz_script_sources <- function(raw, state) {
       cb_expr(parsed(), specs(), values(), slot = TRUE)
     },
     derived = function() {
-      list(inputs = script_control_records(specs()),
-           values = script_control_values(specs(), state$script_values()),
-           error = run()$error)
+      c(
+        list(inputs = script_control_records(specs()),
+             values = script_control_values(specs(), state$script_values()),
+             error = run()$error),
+        # The gear shows the script without an editor.
+        if (!viz_browser_script()) list(readonly = TRUE)
+      )
     }
   )
 }

@@ -476,9 +476,18 @@
   }
 
   /** The prepare script sits behind a checkbox until there is one;
-   * unticking it drops the script.
+   * unticking it drops the script. Where the server takes no script, it is
+   * shown as it is, with a note.
    * @param {HTMLElement} el @param {VizRowCtx} ctx */
   function scriptCtl(el, ctx) {
+    if (ctx.script && ctx.script.readonly) {
+      if (isSet(ctx.value)) field(el, ctx, { multiline: true }).readOnly = true;
+      const note = document.createElement('div');
+      note.className = 'vz-help';
+      note.textContent = 'Editing the script is turned off in this app.';
+      el.appendChild(note);
+      return;
+    }
     const box = document.createElement('div');
     box.className = 'vz-script-wrap';
     const show = (/** @type {boolean} */ on) => { box.style.display = on ? '' : 'none'; };

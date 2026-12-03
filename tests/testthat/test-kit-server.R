@@ -116,12 +116,35 @@ test_that("a locked board takes no settings", {
   })
 })
 
-test_that("a browser script is dropped unless the option allows it", {
+test_that("the browser sets the script unless the option turns it off", {
   withr::local_options(blockr.viz.browser_script = NULL)
+  shiny::testServer(kit_server, args = list(spec = kit_spec()), {
+    session$setInputs(chart_set = set_msg(list(script = "data")))
+    expect_identical(session$returned$state$script(), "data")
+  })
+  withr::local_options(blockr.viz.browser_script = FALSE)
   shiny::testServer(kit_server, args = list(spec = kit_spec()), {
     session$setInputs(chart_set = set_msg(list(script = "data")))
     expect_null(session$returned$state$script())
   })
+  withr::local_options(blockr.viz.browser_script = NULL, blockr.locked = TRUE)
+  shiny::testServer(kit_server, args = list(spec = kit_spec()), {
+    session$setInputs(chart_set = set_msg(list(script = "data")))
+    expect_null(session$returned$state$script())
+  })
+})
+
+test_that("the gear learns when the script cannot be edited", {
+  derived <- function() {
+    shiny::isolate(viz_script_sources(
+      function() data.frame(a = 1),
+      list(script = function() "data", script_values = function() list())
+    )$derived())
+  }
+  withr::local_options(blockr.viz.browser_script = NULL)
+  expect_null(derived()$readonly)
+  withr::local_options(blockr.viz.browser_script = FALSE)
+  expect_true(derived()$readonly)
 })
 
 test_that("a forged script on a frozen block never runs", {

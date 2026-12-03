@@ -174,6 +174,8 @@ interface VizScript {
   inputs: VizScriptInput[];
   values: Record<string, VizScriptValue> | [];
   error: string | null;
+  /** Set when the server takes no script from the browser. */
+  readonly?: boolean;
 }
 
 /** The band above a view that draws the prepare script's controls (core/script-band.js). */

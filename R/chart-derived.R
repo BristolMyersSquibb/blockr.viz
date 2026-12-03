@@ -67,7 +67,7 @@ chart_facets <- function(state, data) {
 # `data` with the grid key column, when there is a grid.
 chart_grid_data <- function(state, data) {
   g <- chart_grid(state, data)
-  if (is.null(g)) return(data)
+  if (is.null(g) || !nrow(data)) return(data)
   lv <- function(col) {
     if (is.null(col)) return("")
     x <- as.character(data[[col]])

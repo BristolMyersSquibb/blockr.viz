@@ -48,8 +48,8 @@ ks_rows <- function(payload) {
   length(cols[[1L]])
 }
 
-test_that("the chart's script controls work without the browser_script option", {
-  withr::local_options(blockr.viz.browser_script = NULL)
+test_that("the chart's script controls work with script editing off", {
+  withr::local_options(blockr.viz.browser_script = FALSE)
   blk <- new_chart_block(type = "scatter", x = "Sepal.Length",
                          y = "Sepal.Width", script = ks_script)
   shiny::testServer(
@@ -79,8 +79,8 @@ test_that("the chart's script controls work without the browser_script option", 
   )
 })
 
-test_that("the table's script controls work without the browser_script option", {
-  withr::local_options(blockr.viz.browser_script = NULL)
+test_that("the table's script controls work with script editing off", {
+  withr::local_options(blockr.viz.browser_script = FALSE)
   blk <- new_table_block(rowname = "Species", script = ks_script)
   shiny::testServer(
     blockr.core:::get_s3_method("block_server", blk),

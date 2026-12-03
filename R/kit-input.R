@@ -199,8 +199,8 @@ viz_input_handlers <- function(specs) {
 #'
 #' Three gates, in order. On a locked board nothing applies: the browser can
 #' forge any input, so the refusal happens here. The prepare script is R
-#' code the server runs, so `script` applies only where the
-#' `blockr.viz.browser_script` option allows it. Its controls' values
+#' code the server runs. Readers may edit it, as they may a Script block's;
+#' `options(blockr.viz.browser_script = FALSE)` refuses it. Its controls' values
 #' (`script_values`) are data and pass; the settings observer checks them
 #' against the script's controls (viz_script_values()). A key changed on the
 #' server after the revision the message was built against is stale and
@@ -213,9 +213,7 @@ viz_input_handlers <- function(specs) {
 #' @return A named list of the values to apply.
 #' @noRd
 viz_gate_set <- function(msg, revs, locked = viz_locked(),
-                         browser_script = isTRUE(
-                           getOption("blockr.viz.browser_script", FALSE)
-                         )) {
+                         browser_script = viz_browser_script()) {
   if (locked) {
     return(list())
   }
@@ -224,6 +222,11 @@ viz_gate_set <- function(msg, revs, locked = viz_locked(),
     values <- values[setdiff(names(values), "script")]
   }
   values[setdiff(names(values), revs$stale(names(values), msg$rev))]
+}
+
+# Whether the browser may set the prepare script.
+viz_browser_script <- function() {
+  !isFALSE(getOption("blockr.viz.browser_script", TRUE))
 }
 
 # Whether the board is locked. The option decides until a block server can
