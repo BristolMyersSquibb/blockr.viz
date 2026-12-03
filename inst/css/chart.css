@@ -44,14 +44,14 @@
   letter-spacing: 0.05em;
   line-height: 1.3;
   overflow-wrap: break-word;
-  /* A long label wraps onto a second line; only a third is cut with "…". */
+  /* A long label wraps onto up to three lines; only a fourth is cut with "…". */
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   overflow: hidden;
 }
-/* Column strips sit on the panels' top edge, so labels of one and two lines
+/* Column strips sit on the panels' top edge, so labels of one to three lines
    leave the panels level. */
 .vz-chart-strip--col { text-align: center; text-transform: uppercase; align-self: end; }
 /* A row header spans the grid, in the subtitle's size: "Sex: F", the column

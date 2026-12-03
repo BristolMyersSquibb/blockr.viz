@@ -145,7 +145,7 @@
   };
 
   /** A panel grid's strips where they are on screen: a column strip centred
-   * on its panels' top edge, wrapped onto two lines at most; a row header on
+   * on its panels' top edge, wrapped onto three lines at most; a row header on
    * one line from the left, its column name in the name's own font and colour.
    * @param {CanvasRenderingContext2D} ctx @param {any} k @param {ChartView} view */
   const paintStrips = (ctx, k, view) => {
@@ -181,8 +181,8 @@
       let text = el.textContent || '';
       if (cs.textTransform === 'uppercase') text = text.toUpperCase();
       const wrap = lineWrapper(r.width, 0, (f) => view._measureFont(f))({ text, font, color: '' });
-      const lines = wrap.lines.slice(0, 2);
-      if (wrap.lines.length > 2) lines[1] = wrap.lines.slice(1).join(' ');
+      const lines = wrap.lines.slice(0, 3);
+      if (wrap.lines.length > 3) lines[2] = wrap.lines.slice(2).join(' ');
       const shown = lines.map((ln) => cut(ln, r.width, width));
       const lineH = parseFloat(cs.lineHeight) || wrap.lineH;
       ctx.font = font;

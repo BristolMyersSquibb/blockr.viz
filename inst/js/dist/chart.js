@@ -1,4 +1,4 @@
-// blockr.viz bundle 92cc9ae160bf79486c58a5235f853ab5, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 269b4839fd6deb448ecc7dd57b85a466, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -8242,7 +8242,7 @@
   };
 
   /** A panel grid's strips where they are on screen: a column strip centred
-   * on its panels' top edge, wrapped onto two lines at most; a row header on
+   * on its panels' top edge, wrapped onto three lines at most; a row header on
    * one line from the left, its column name in the name's own font and colour.
    * @param {CanvasRenderingContext2D} ctx @param {any} k @param {ChartView} view */
   const paintStrips = (ctx, k, view) => {
@@ -8278,8 +8278,8 @@
       let text = el.textContent || '';
       if (cs.textTransform === 'uppercase') text = text.toUpperCase();
       const wrap = lineWrapper(r.width, 0, (f) => view._measureFont(f))({ text, font, color: '' });
-      const lines = wrap.lines.slice(0, 2);
-      if (wrap.lines.length > 2) lines[1] = wrap.lines.slice(1).join(' ');
+      const lines = wrap.lines.slice(0, 3);
+      if (wrap.lines.length > 3) lines[2] = wrap.lines.slice(2).join(' ');
       const shown = lines.map((ln) => cut(ln, r.width, width));
       const lineH = parseFloat(cs.lineHeight) || wrap.lineH;
       ctx.font = font;
