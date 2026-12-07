@@ -76,8 +76,30 @@ test('grid, free_x: each panel lists its own subjects, y shared across all panel
   assert.strictEqual(new Set(p.map((x) => x.y)).size, 1);
 });
 
-test('grid, free: own subjects, y shared within a row', () => {
+test('grid, free: own subjects and own y on every panel', () => {
   const p = panels({ facet_row: 'SEX', facet_scales: 'free' });
   assert.deepStrictEqual(p.map((x) => x.cats.length).sort(), sizes(true));
-  assert.ok(new Set(p.map((x) => x.y)).size > 1);
+  assert.ok(p.every((x) => x.y === null));
+});
+
+// A shift plot: baseline against value with the identity line, in a grid.
+const SHIFT = { ...BASE, type: 'scatter', x: 'LO', y: 'HI', identity_line: true,
+                facet: 'ARM', facet_row: 'SEX' };
+
+test('grid shift plot, free: each panel keeps its own square x = y range', () => {
+  const r = h.draw({ ...SHIFT, facet_scales: 'free' }, F.data, F.columns, { width: 900, keepOpen: true });
+  try {
+    assert.strictEqual(r.error, null);
+    const slots = r.block._slots.filter((s) => s && s.chart);
+    assert.ok(slots.length > 1);
+    const doms = slots.map((s) => {
+      const o = s.chart.getOption();
+      assert.strictEqual(o.xAxis[0].min, o.yAxis[0].min);
+      assert.strictEqual(o.xAxis[0].max, o.yAxis[0].max);
+      return o.xAxis[0].min + ':' + o.xAxis[0].max;
+    });
+    assert.ok(new Set(doms).size > 1, doms.join(' '));
+  } finally {
+    r.env.close();
+  }
 });

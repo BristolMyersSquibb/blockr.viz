@@ -21,8 +21,9 @@ chart_spec_facets <- function() {
         "\"free\" both. A free category axis (x on a vertical bar, y on a",
         "horizontal bar and a gantt) lists only the panel's own categories,",
         "in a wrap and in a grid: a waterfall of subjects faceted by arm takes",
-        "\"free_x\". In a grid (`facet_row`) a free numeric x is shared within",
-        "a column and a free numeric y within a row."
+        "\"free_x\". In a grid (`facet_row`) \"free\" gives each panel its own",
+        "axes; \"free_x\" shares a numeric x within a column and \"free_y\" a",
+        "numeric y within a row."
       )
     ),
 

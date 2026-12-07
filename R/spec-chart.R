@@ -119,8 +119,8 @@ chart_spec_mapping <- function() {
       describe = paste(
         "Column whose levels make the rows of a panel grid, `facet` making",
         "its columns. Each row gets its own numeric y scale when `facet_scales`",
-        "is \"free_y\" or \"free\"; each column its own numeric x scale when",
-        "it is \"free_x\" or \"free\"."
+        "is \"free_y\", each column its own numeric x scale when it is",
+        "\"free_x\", and each panel its own axes when it is \"free\"."
       )
     ),
 

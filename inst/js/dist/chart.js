@@ -1,4 +1,4 @@
-// blockr.viz bundle 0dd129055761478d872afaa2ef4b24b8, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 5ee573c12e26ce1e97dc605b00bfdef8, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -8568,16 +8568,19 @@
     });
   };
 
-  /** In a grid, how each axis is shared: x down a column when free ("free_x", "free"), y along
-   * a row when free ("free_y", "free"), else across all panels. A free category axis lists each
+  /** In a grid, how each axis is shared: with "free" each panel keeps its own axes, so a shift
+   * plot stays square around its identity line. "free_x" shares x down a column, "free_y" y
+   * along a row, else an axis is shared across all panels. A free category axis lists each
    * panel's own categories (model), so its title shows on every panel. Null outside a grid.
    * @param {ChartSettings} cfg
-   * @returns {{ xBy: 'col' | 'all', yBy: 'row' | 'all', xOwn: boolean, yOwn: boolean } | null} */
+   * @returns {{ xBy: 'col' | 'panel' | 'all', yBy: 'row' | 'panel' | 'all', xOwn: boolean, yOwn: boolean } | null} */
   const share = (cfg) => {
     if (!cfg.facet_grid) return null;
     const free = NS.facetFree(cfg);
     const cat = NS.freeCategories(cfg) ? NS.categoryAxis(cfg) : null;
-    return { xBy: free.x ? 'col' : 'all', yBy: free.y ? 'row' : 'all',
+    const both = free.x && free.y;
+    return { xBy: both ? 'panel' : (free.x ? 'col' : 'all'),
+             yBy: both ? 'panel' : (free.y ? 'row' : 'all'),
              xOwn: cat === 'x', yOwn: cat === 'y' };
   };
 
@@ -8627,10 +8630,11 @@
     for (const g of groups(slots, gs.yBy)) shareAxis('yAxis', g);
   };
 
-  /** The slots by grid row, by grid column, or all in one group.
-   * @param {ChartSlot[]} slots @param {'row' | 'col' | 'all'} by @returns {ChartSlot[][]} */
+  /** The slots by grid row, by grid column, one per group, or all in one group.
+   * @param {ChartSlot[]} slots @param {'row' | 'col' | 'panel' | 'all'} by @returns {ChartSlot[][]} */
   const groups = (slots, by) => {
     if (by === 'all') return [slots];
+    if (by === 'panel') return slots.map((s) => [s]);
     /** @type {Map<any, ChartSlot[]>} */ const out = new Map();
     for (const s of slots) {
       const k = by === 'row' ? s.gridRow : s.gridCol;

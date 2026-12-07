@@ -32,7 +32,9 @@ read.
   down and `facet` levels across, for every chart type. The `facet` levels
   head the columns; each row of panels has a header, "Sex: F", in the
   subtitle's font. A long label wraps onto up to three lines. With
-  `facet_scales = "free_y"` each row has its own value axis. Every panel
+  `facet_scales = "free_y"` each row has its own value axis; with "free"
+  each panel has its own axes, so a shift plot stays square around its
+  identity line. Every panel
   draws its tick labels; each axis title shows once per row or column. The
   data view, the Excel download and the PNG, PowerPoint and web page
   exports know the grid.
