@@ -125,6 +125,14 @@ read.
 
 ## Changes in behaviour
 
+* A chart's vertical gaps are the same for every chart: 16px under the
+  subtitle, 4px from a facet title to its panel, 20px between rows of
+  panels. A plot no longer has an empty 30px band above it, so a facet
+  title sits on its panel instead of under the subtitle. Facet titles and
+  grid column labels centre on the plot. "Reset zoom" moves to the header,
+  beside the Select / Zoom switch, and resets every zoomed panel. In the
+  PNG export a grid's row headers line up with the title and facet titles
+  keep their capitals.
 * A chart's group counts (`show_n`) read "ITA (N = 7)", as a table's headers
   do, where they read "ITA (7)".
 * Table rows are bold only when the data marks them `.strong`. A row that

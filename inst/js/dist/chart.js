@@ -1,4 +1,4 @@
-// blockr.viz bundle 5ee573c12e26ce1e97dc605b00bfdef8, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle fd7ab86aaaf3604ddfae22fd9e51419c, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -82,13 +82,19 @@
   // limit renders blank, so past it the lanes squeeze instead.
   const PANEL_H_CAP = 4000;
 
+  // The grid's top margin over a plot: room for the top tick label, which
+  // sits half above the plot's edge. The facet title and the chart's head
+  // keep their own gaps (chart.css), so a plot needs nothing more up there.
+  // The timeline keeps its own band: its time axis is drawn at the top.
+  const PLOT_TOP = 8;
+
   // A fixed plot height, shorter in a panel grid (facet_row), where panels
   // stack in rows. Heights that grow with the data (bar rows, gantt lanes)
   // do not go through here.
   /** @param {any} cfg @param {number} h @returns {number} */
   const panelH = (cfg, h) => (cfg && cfg.facet_grid ? Math.round(h * 0.65) : h);
 
-  Object.assign(NS, { hasVal, labelled, rangesOf, maxOf, minOf, firstIndex, mk, PANEL_H_CAP, panelH });
+  Object.assign(NS, { hasVal, labelled, rangesOf, maxOf, minOf, firstIndex, mk, PANEL_H_CAP, PLOT_TOP, panelH });
 })();
 // --- chart/memo.js
 // @ts-check
@@ -4099,7 +4105,7 @@
     const { m, panel, cfg, ink, groups, colors, vertical, isGrouped, isPercent } = k;
     const { measure } = k.look;
     const valueLabels = cfg.value_labels === true;
-    const valuePx = vertical ? 350 - 30 - 66 : (k.plotW ? k.plotW - cat.gut.gridLeft - 5 : 0);
+    const valuePx = vertical ? 328 - NS.PLOT_TOP - 66 : (k.plotW ? k.plotW - cat.gut.gridLeft - 5 : 0);
     const labelRight = valueLabels
       ? barValueLabels(series, valAxis, {
           ink, vertical, stacked: !isGrouped && !isPercent && colors.length > 0,
@@ -4231,8 +4237,8 @@
     return {
       xFit: cat.xFit || undefined,
       // Horizontal: a fixed band per row. Vertical: canvas plus label gutter.
-      panelH: vertical ? NS.panelH(k.cfg, 350) + (xlab ? xlab.bottom : 0)
-        : 30 + Math.min(NS.PANEL_H_CAP, k.rowsH) + bottomBase,
+      panelH: vertical ? NS.panelH(k.cfg, 328) + (xlab ? xlab.bottom : 0)
+        : NS.PLOT_TOP + Math.min(NS.PANEL_H_CAP, k.rowsH) + bottomBase,
       labelNote: k.hCapped
         ? NS.axes.thinnedLabelNote(NS.PANEL_H_CAP, groups.length, P.title(k.cfg.category)) : null,
       option: {
@@ -4242,8 +4248,8 @@
         legend: colors.length > 0 ? { show: false, data: colors } : undefined,
         grid: vertical
           ? { left: 55, right: 10 + Math.max(side.labelRight, side.markRight, side.namesRight),
-              top: 30, bottom: bottomBase }
-          : { left: gut.gridLeft, right: 5 + Math.max(side.labelRight, side.markRight), top: 30,
+              top: NS.PLOT_TOP, bottom: bottomBase }
+          : { left: gut.gridLeft, right: 5 + Math.max(side.labelRight, side.markRight), top: NS.PLOT_TOP,
               bottom: bottomBase },
         xAxis: vertical ? cat.axis : valAxis,
         yAxis: vertical ? valAxis : cat.axis,
@@ -4343,7 +4349,7 @@
     }
     NS.axes.addValueLines(wfSeries, valAxis, false, false, cfg.value_lines, ink);
     return {
-      panelH: NS.panelH(cfg, 350) + xlab.bottom,
+      panelH: NS.panelH(cfg, 328) + xlab.bottom,
       xFit,
       labelNote: null,
       option: {
@@ -4359,7 +4365,7 @@
           }
         },
         legend: { show: false },
-        grid: { left: 55, right: 10 + labelRight, top: 30, bottom: 40 + 26 + xlab.bottom },
+        grid: { left: 55, right: 10 + labelRight, top: NS.PLOT_TOP, bottom: 40 + 26 + xlab.bottom },
         xAxis: catAxis,
         yAxis: valAxis,
         series: wfSeries
@@ -4826,8 +4832,8 @@
     return {
       xFit: cat.xFit,
       // Horizontal: one 28 px row per drawn slot, capped.
-      panelH: vertical ? NS.panelH(cfg, 350) + (xlab ? xlab.bottom : 0)
-        : 30 + Math.min(NS.PANEL_H_CAP, cats.length * 28) + bottomBase,
+      panelH: vertical ? NS.panelH(cfg, 328) + (xlab ? xlab.bottom : 0)
+        : NS.PLOT_TOP + Math.min(NS.PANEL_H_CAP, cats.length * 28) + bottomBase,
       labelNote: (!vertical && groups.length * 28 > NS.PANEL_H_CAP)
         ? NS.axes.thinnedLabelNote(NS.PANEL_H_CAP, groups.length, P.title(cfg.category)) : null,
       option: {
@@ -4835,8 +4841,8 @@
         tooltip: { trigger: 'item', confine: true, formatter: distTooltip(k) },
         legend: split ? { show: false, data: levels } : undefined,
         grid: vertical
-          ? { left: 55, right: 10, top: 30, bottom: bottomBase }
-          : { left: gut.gridLeft, right: 5, top: 30, bottom: bottomBase },
+          ? { left: 55, right: 10, top: NS.PLOT_TOP, bottom: bottomBase }
+          : { left: gut.gridLeft, right: 5, top: NS.PLOT_TOP, bottom: bottomBase },
         xAxis: vertical ? catAxes : valAxis,
         yAxis: vertical ? valAxis : catAxes,
         series: allSeries
@@ -6022,7 +6028,7 @@
   const option = /** @type {any} */ (NS.option = NS.option || {});
 
   // The canvas height, before turned x labels add their gutter.
-  const PANEL_H = 400;
+  const PANEL_H = 378;
   // The grid's left and right margins, which the x labels do not get.
   const X_INSET = 71;
 
@@ -6270,7 +6276,7 @@
       tooltip: isLine ? option.pointParts.lineTooltip(m, look, hover) : option.pointParts.pointTooltip(m, look),
       // Hidden: its selection model is what the chips toggle.
       legend: { show: false },
-      grid: { left: 66, right: 5 + labelPad, top: 30,
+      grid: { left: 66, right: 5 + labelPad, top: NS.PLOT_TOP,
               bottom: 52 + (xlab ? xlab.bottom : 0) },
       xAxis: crowd ? [xAxis, scrimAxis] : xAxis,
       yAxis: crowd ? [yAxis, scrimAxis] : yAxis,
@@ -7918,13 +7924,38 @@
   };
 
   /** @param {ChartSlot} slot */
-  const showLinks = (slot) => { slot.resetBtn.hidden = !slot.zoom; };
+  const unzoom = (slot) => {
+    slot.zoom = null;
+    apply(slot);
+  };
+
+  /** "Reset zoom" in the header row, beside the Select / Zoom switch, while
+   * any panel is zoomed: the plot's top edge has no room for it. It resets
+   * every zoomed panel. Built once per view, on the view's scope.
+   * @param {ChartView} view */
+  const showLinks = (view) => {
+    const on = view._slots.some((s) => s && s.zoom);
+    let b = view._resetEl;
+    if (!b) {
+      if (!on) return;
+      // blockr.ui's quiet button, smallest size.
+      b = view._resetEl = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vz-chart-zoom-reset blockr-btn blockr-btn--quiet blockr-btn--xs';
+      b.textContent = 'Reset zoom';
+      view.scope.on(b, 'click', () => {
+        for (const s of view._slots) if (s && s.zoom) unzoom(s);
+        showLinks(view);
+      });
+      view.frame.tools.prepend(b);
+    }
+    b.hidden = !on;
+  };
 
   /** @param {ChartView} view @param {ChartSlot} slot */
   const reset = (view, slot) => {
-    slot.zoom = null;
-    apply(slot);
-    showLinks(slot);
+    unzoom(slot);
+    showLinks(view);
   };
 
   const DAY_MS = 864e5;
@@ -7962,7 +7993,7 @@
     if (s.xAxis && !s.yAxis && slot.zoomRoles && slot.zoomRoles.yAxis) next.yAxis = null;
     slot.zoom = next.xAxis || next.yAxis ? next : null;
     apply(slot);
-    showLinks(slot);
+    showLinks(view);
   };
 
   const ICONS = {
@@ -8072,9 +8103,6 @@
       }
       if (slot.zoom) reset(view, slot);
     });
-    // The slot's scope goes with this chart; the next chart registers again.
-    const scope = /** @type {VizScope} */ (slot.scope);
-    scope.on(slot.resetBtn, 'click', () => reset(view, slot));
   };
 
   /**
@@ -8089,7 +8117,7 @@
     slot.zoomRoles = roles;
     if (!same) slot.zoom = null;
     if (slot.zoom) apply(slot);
-    showLinks(slot);
+    showLinks(view);
     if (i === 0) modeSwitch(view);
   };
 
@@ -8171,8 +8199,10 @@
                                        block('subtitle', frame.subEl, '13px', '#6b7280')])
       .filter(Boolean);
     const cap = block('caption', frame.capEl, 'italic 11px', '#6b7280');
+    // The gap under the titles is the panel grid's own top padding, as on
+    // screen (chart.css --vz-gap-head).
     const topH = top.length
-      ? pad + top.reduce((a, b) => a + b.lines.length * b.lineH, 0) + 6 : pad / 2;
+      ? pad + top.reduce((a, b) => a + b.lines.length * b.lineH, 0) : pad / 2;
     const capH = cap ? 6 + cap.lines.length * cap.lineH + pad : pad;
     const legendEl = view.legend.el;
     const legR = legendEl.offsetParent !== null ? legendEl.getBoundingClientRect() : null;
@@ -8210,6 +8240,16 @@
     return y;
   };
 
+  /** An element's box inside its padding, from its rect.
+   * @param {Element} el @param {{ left: number, top: number, width: number, height: number }} r */
+  const contentBox = (el, r) => {
+    const cs = getComputedStyle(el);
+    const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+    const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+    return { left: r.left + pl, top: r.top + pt, width: Math.max(0, r.width - pl - pr),
+             height: Math.max(0, r.height - pt - pb) };
+  };
+
   /** Every panel at its place in the grid, with its facet label.
    * @param {CanvasRenderingContext2D} ctx @param {any} k @param {any[]} panels */
   const paintPanels = (ctx, k, panels) => {
@@ -8221,13 +8261,16 @@
       const x0 = r.left - gridR.left;
       const y0 = y + (r.top - gridR.top);
       if (p.slot.labelEl) {
-        const lr = p.slot.labelEl.getBoundingClientRect();
-        ctx.font = fontOf(p.slot.labelEl, '600 11px');
-        ctx.fillStyle = colorOf(p.slot.labelEl, '#6b7280');
+        const el = p.slot.labelEl;
+        const lr = el.getBoundingClientRect();
+        const box = contentBox(el, lr);
+        let text = el.textContent || '';
+        if (getComputedStyle(el).textTransform === 'uppercase') text = text.toUpperCase();
+        ctx.font = fontOf(el, '600 11px');
+        ctx.fillStyle = colorOf(el, '#6b7280');
         ctx.textBaseline = 'top';
         ctx.textAlign = 'center';
-        ctx.fillText(p.slot.labelEl.textContent || '',
-                     lr.left - gridR.left + lr.width / 2, y + (lr.top - gridR.top) + 2);
+        ctx.fillText(text, box.left - gridR.left + box.width / 2, y + (box.top - gridR.top) + 2);
         ctx.textAlign = 'left';
       }
       ctx.drawImage(p.im, x0, y0, r.width, r.height);
@@ -8255,13 +8298,16 @@
       if (!r.width || !r.height) continue;
       const cs = getComputedStyle(el);
       const font = fontOf(el, '600 12px');
-      const x0 = r.left - gridR.left, y0 = y + (r.top - gridR.top);
+      // Inside the padding: a row header's starts on the title's edge, a
+      // column label's centres on its plot.
+      const b = contentBox(el, r);
+      const x0 = b.left - gridR.left, y0 = y + (b.top - gridR.top);
       const width = view._measureFont(font);
       if (el.classList.contains('vz-chart-strip--row')) {
         const nameEl = el.querySelector('.vz-chart-strip__name');
         const name = nameEl ? nameEl.textContent || '' : '';
         const value = (el.lastChild && el.lastChild.textContent) || '';
-        const top = y0 + (parseFloat(cs.paddingTop) || 0);
+        const top = y0;
         ctx.textAlign = 'left';
         let x = x0;
         if (nameEl && name) {
@@ -8273,21 +8319,21 @@
         }
         ctx.font = font;
         ctx.fillStyle = colorOf(el, '#111827');
-        ctx.fillText(cut(value, Math.max(0, x0 + r.width - x), width), x, top);
+        ctx.fillText(cut(value, Math.max(0, x0 + b.width - x), width), x, top);
         continue;
       }
       let text = el.textContent || '';
       if (cs.textTransform === 'uppercase') text = text.toUpperCase();
-      const wrap = lineWrapper(r.width, 0, (f) => view._measureFont(f))({ text, font, color: '' });
+      const wrap = lineWrapper(b.width, 0, (f) => view._measureFont(f))({ text, font, color: '' });
       const lines = wrap.lines.slice(0, 3);
       if (wrap.lines.length > 3) lines[2] = wrap.lines.slice(2).join(' ');
-      const shown = lines.map((ln) => cut(ln, r.width, width));
+      const shown = lines.map((ln) => cut(ln, b.width, width));
       const lineH = parseFloat(cs.lineHeight) || wrap.lineH;
       ctx.font = font;
       ctx.fillStyle = colorOf(el, '#6b7280');
       ctx.textAlign = 'center';
       shown.forEach((ln, i) =>
-        ctx.fillText(ln, x0 + r.width / 2, y0 + r.height - (shown.length - i) * lineH));
+        ctx.fillText(ln, x0 + b.width / 2, y0 + b.height - (shown.length - i) * lineH));
     }
     ctx.textAlign = 'left';
   };
@@ -8556,10 +8602,12 @@
       return el;
     };
     if (top === 2) {
-      layout.colLabels.forEach((c, j) => add('vz-chart-strip--col', c, 1, String(j + 1)));
+      layout.colLabels.forEach((c, j) => {
+        add('vz-chart-strip--col', c, 1, String(j + 1)).dataset.col = String(j);
+      });
     }
     layout.rowLabels.forEach((r, i) => {
-      const el = add('vz-chart-strip--row', r, top + 2 * i, '1 / -1');
+      const el = add('vz-chart-strip--row' + (i ? '' : ' vz-chart-strip--first'), r, top + 2 * i, '1 / -1');
       if (!layout.rowTitle) return;
       el.title = layout.rowTitle + ': ' + r;
       const name = mk('span', 'vz-chart-strip__name');
@@ -8692,7 +8740,37 @@
     }
   };
 
-  NS.panels = { gridRows, layout: gridLayout, place, strips, share, harmonise, groups, axisTitles };
+  /** The grid's left and right margins of a panel's plot, or null when the
+   * option does not give them in px. @param {ChartSlot} s
+   * @returns {[number, number] | null} */
+  const plotMargins = (s) => {
+    const g = (s.chart.getOption().grid || [])[0] || {};
+    const l = Number(g.left), r = Number(g.right);
+    return Number.isFinite(l) && Number.isFinite(r) ? [l, r] : null;
+  };
+
+  /** Facet titles and column labels centre on the plot, not on the panel,
+   * whose left margin holds the y axis: their padding repeats the plot's
+   * margins. A column label takes those of its column's top panel.
+   * @param {ChartView} view */
+  const centreLabels = (view) => {
+    const slots = view._slots.filter((s) => s && s.chart);
+    /** @param {HTMLElement} el @param {[number, number] | null} m */
+    const pad = (el, m) => {
+      el.style.paddingLeft = m ? m[0] + 'px' : '';
+      el.style.paddingRight = m ? m[1] + 'px' : '';
+    };
+    for (const s of slots) if (s.labelEl) pad(s.labelEl, plotMargins(s));
+    for (const el of view._stripEls) {
+      if (el.dataset.col == null) continue;
+      const col = slots.filter((s) => String(s.gridCol) === el.dataset.col)
+        .sort((a, b) => /** @type {number} */ (a.gridRow) - /** @type {number} */ (b.gridRow));
+      pad(el, col.length ? plotMargins(col[0]) : null);
+    }
+  };
+
+  NS.panels = { gridRows, layout: gridLayout, place, strips, share, harmonise, groups, axisTitles,
+                centreLabels };
 })();
 // --- chart/view.js
 // @ts-check
@@ -9087,6 +9165,7 @@
       // Lazy patches: ECharts applies them in one update on the next frame.
       NS.panels.harmonise(this);
       NS.panels.axisTitles(this);
+      NS.panels.centreLabels(this);
       // The ticks over the shared axes, then the zoom windows: the shared
       // axes are the full view they zoom in.
       this._slots.forEach((slot, i) => {
@@ -9179,15 +9258,7 @@
         const container = singleFacet ? this.chartGrid : mk('div', 'vz-chart-facet', this.chartGrid);
         const labelEl = singleFacet ? null : mk('div', 'vz-chart-facet-label', container);
         const chartDiv = mk('div', 'vz-chart-panel', container);
-        const zoomBar = mk('div', 'vz-chart-zoom-bar', container);
-        // blockr.ui's quiet button, smallest size.
-        const resetBtn = /** @type {HTMLButtonElement} */ (mk('button',
-          'vz-chart-zoom-reset blockr-btn blockr-btn--quiet blockr-btn--xs', zoomBar));
-        resetBtn.type = 'button';
-        resetBtn.textContent = 'Reset zoom';
-        resetBtn.hidden = true;
-        container.classList.add('vz-chart-zoom-host');
-        slot = { container, labelEl, chartDiv, resetBtn, zoomBar, chart: null, scope: null, facetVal: null,
+        slot = { container, labelEl, chartDiv, chart: null, scope: null, facetVal: null,
                  gridRow: null, gridCol: null, innerTitles: null,
                  dimmed: false, hover: { si: null }, brushable: false, brushAreas: null, brushSel: null, brushCaught: null,
                  zoom: null, zoomRoles: null, zoomDragAt: 0, ticks: null,

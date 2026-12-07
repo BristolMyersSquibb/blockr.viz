@@ -47,7 +47,7 @@ test('a plain bar: one series in group order, horizontal, 28 px a row', () => {
   assert.deepStrictEqual(values(opt.series[0]), [3, 1, 1]);
   assert.strictEqual(opt.yAxis.inverse, true);
   assert.strictEqual(opt.xAxis.name, 'Count');
-  assert.strictEqual(o.panels[0].height, 30 + 3 * 28 + 46 + 'px');
+  assert.strictEqual(o.panels[0].height, 8 + 3 * 28 + 46 + 'px');
   assert.strictEqual(o.panels[0].xFit, null);
 });
 
@@ -81,7 +81,7 @@ test('vertical: categories on x, labels fitted to the width, the canvas grows', 
   assert.strictEqual(opt.xAxis.type, 'category');
   const fit = o.panels[0].xFit;
   assert.ok(fit && fit.gutter > 0);
-  assert.strictEqual(o.panels[0].panelH, 350 + fit.gutter);
+  assert.strictEqual(o.panels[0].panelH, 328 + fit.gutter);
   assert.strictEqual(opt.grid.bottom, 66 + fit.gutter);
   const wide = build(VERTICAL, { widths: [2000] });
   assert.strictEqual(wide.o.panels[0].xFit.gutter, 0);

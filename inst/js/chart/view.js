@@ -390,6 +390,7 @@
       // Lazy patches: ECharts applies them in one update on the next frame.
       NS.panels.harmonise(this);
       NS.panels.axisTitles(this);
+      NS.panels.centreLabels(this);
       // The ticks over the shared axes, then the zoom windows: the shared
       // axes are the full view they zoom in.
       this._slots.forEach((slot, i) => {
@@ -482,15 +483,7 @@
         const container = singleFacet ? this.chartGrid : mk('div', 'vz-chart-facet', this.chartGrid);
         const labelEl = singleFacet ? null : mk('div', 'vz-chart-facet-label', container);
         const chartDiv = mk('div', 'vz-chart-panel', container);
-        const zoomBar = mk('div', 'vz-chart-zoom-bar', container);
-        // blockr.ui's quiet button, smallest size.
-        const resetBtn = /** @type {HTMLButtonElement} */ (mk('button',
-          'vz-chart-zoom-reset blockr-btn blockr-btn--quiet blockr-btn--xs', zoomBar));
-        resetBtn.type = 'button';
-        resetBtn.textContent = 'Reset zoom';
-        resetBtn.hidden = true;
-        container.classList.add('vz-chart-zoom-host');
-        slot = { container, labelEl, chartDiv, resetBtn, zoomBar, chart: null, scope: null, facetVal: null,
+        slot = { container, labelEl, chartDiv, chart: null, scope: null, facetVal: null,
                  gridRow: null, gridCol: null, innerTitles: null,
                  dimmed: false, hover: { si: null }, brushable: false, brushAreas: null, brushSel: null, brushCaught: null,
                  zoom: null, zoomRoles: null, zoomDragAt: 0, ticks: null,

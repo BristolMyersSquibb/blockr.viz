@@ -25,18 +25,35 @@
   padding: 2px 8px 0 2px;
 }
 
+/* ===== Vertical gaps =====
+   One set for every chart, single, wrapped or in a grid: a label sits closer
+   to what it names than to anything else. Above the plot itself the panel
+   keeps only room for the top tick label (PLOT_TOP, chart/common.js).
+   --vz-gap-head: the subtitle, or a legend on top, to the first label or plot.
+   --vz-gap-label: a facet title or column label to its panel.
+   --vz-gap-row: one row of panels to the next row's titles or header. */
+.vz-chart {
+  --vz-gap-head: 16px;
+  --vz-gap-label: 4px;
+  --vz-gap-row: 20px;
+}
+/* The gaps under the head are the chart's own: blockr.ui's gear header
+   margin would add to them. */
+.vz-chart > .vz-head { margin-bottom: 0; }
+
 /* ===== Chart grid (faceting) and zoom ===== */
 .vz-chart-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px 24px;
-  padding: 0;
+  gap: var(--vz-gap-row) 24px;
+  padding: var(--vz-gap-head) 0 0;
   margin-left: -10px;
   margin-right: -10px;
 }
 .vz-chart-grid.vz-chart-grid--single { display: block; }
-/* A grid (facet_row): column levels on top, a header above each row. */
-.vz-chart-grid.vz-chart-grid--matrix { gap: 8px 12px; }
+/* A grid (facet_row): column levels on top, a header above each row. The
+   strips carry the vertical gaps, so the grid adds none between its rows. */
+.vz-chart-grid.vz-chart-grid--matrix { gap: 0 12px; }
 .vz-chart-strip {
   font-size: var(--blockr-font-size-xs, 0.75rem);
   font-weight: var(--blockr-font-weight-semibold, 600);
@@ -55,7 +72,9 @@
    leave the panels level. */
 .vz-chart-strip--col { text-align: center; text-transform: uppercase; align-self: end; }
 /* A row header spans the grid, in the subtitle's size: "Sex: F", the column
-   name muted. */
+   name muted. A row gap above it, the label gap and a little more below, so
+   it heads the panels under it. The first has the head gap above it, or
+   12px under the column labels. */
 .vz-chart-strip--row {
   font-size: var(--blockr-font-size-sm, 0.8125rem);
   line-height: 20px;
@@ -63,20 +82,23 @@
   letter-spacing: normal;
   /* The grid reaches 10px past the block on each side (margin above); the
      header starts where the block's text does. */
-  padding: 4px 10px 0;
+  padding: var(--vz-gap-row) 10px calc(var(--vz-gap-label) + 2px);
 }
+.vz-chart-strip--row.vz-chart-strip--first { padding-top: 0; }
+.vz-chart-strip--col ~ .vz-chart-strip--row.vz-chart-strip--first { padding-top: 12px; }
 .vz-chart-strip__name {
   font-weight: var(--blockr-font-weight-normal, 400);
   color: var(--blockr-color-text-muted, #6b7280);
 }
-/* A facet strip is a section title centred over its panel: no card around the
-   panel, no band behind the name. */
+/* A facet strip is a section title centred over its plot (its side padding
+   is the plot's margins, panels.js centreLabels): no card around the panel,
+   no band behind the name. */
 .vz-chart-facet-label {
   font-size: var(--blockr-font-size-xs, 0.75rem);
   font-weight: var(--blockr-font-weight-semibold, 600);
   color: var(--blockr-color-text-muted, #6b7280);
   text-align: center;
-  padding: 4px 0 0;
+  padding: 0 0 var(--vz-gap-label);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -85,24 +107,12 @@
   /* Anchors the transient drill pulse, which is positioned at the click. */
   position: relative;
 }
-/* Over the panel's top right while zoomed: Reset zoom. The chart draws no
-   toolbox icons, so it is the visible way back from a drag-zoom (a
-   double-click is the other). */
-.vz-chart-zoom-host { position: relative; }
-.vz-chart-zoom-bar {
-  position: absolute;
-  top: 0;
-  right: 4px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-/* Under a facet panel's title. */
-.vz-chart-facet > .vz-chart-zoom-bar { top: 24px; }
 /* The Select / Zoom switch: blockr.ui's segmented control, icons only. */
 .vz-chart-zoom-mode[hidden] { display: none; }
 .vz-chart-zoom-mode .blockr-segmented__seg { display: inline-flex; align-items: center; padding: 0 6px; }
+/* In the header row while a panel is zoomed (zoom.js): Reset zoom. The chart
+   draws no toolbox icons, so it is the visible way back from a drag-zoom (a
+   double-click is the other). */
 .vz-chart-zoom-reset[hidden] { display: none; }
 
 /* The timeline's time axis, kept in view while a tall chart scrolls
@@ -207,8 +217,8 @@
   row-gap: 4px;
   padding: 6px 2px 2px;
 }
-/* Between the title band and the plot. */
-.vz-chart-legend--top { padding: 2px 2px 6px; }
+/* Between the title band and the plot; the grid's head gap follows it. */
+.vz-chart-legend--top { padding: 8px 2px 0; }
 .vz-chart-legend-title {
   font-size: var(--blockr-mark-font-size, 12px);
   font-weight: var(--blockr-font-weight-semibold, 600);

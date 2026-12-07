@@ -57,12 +57,12 @@
   "slots": [
    {
     "label": "F",
-    "height": "414px",
+    "height": "392px",
     "chart": true
    },
    {
     "label": "M",
-    "height": "414px",
+    "height": "392px",
     "chart": true
    }
   ]
@@ -108,7 +108,7 @@
       "grid": {
        "left": 55,
        "right": 10,
-       "top": 30,
+       "top": 8,
        "bottom": 110
       },
       "xAxis": [
@@ -812,7 +812,7 @@
       "grid": {
        "left": 55,
        "right": 10,
-       "top": 30,
+       "top": 8,
        "bottom": 110
       },
       "xAxis": [

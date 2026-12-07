@@ -39,7 +39,7 @@
   "slots": [
    {
     "label": null,
-    "height": "216px",
+    "height": "194px",
     "chart": true
    }
   ]
@@ -80,7 +80,7 @@
       "grid": {
        "left": 81,
        "right": 5,
-       "top": 30,
+       "top": 8,
        "bottom": 46
       },
       "xAxis": {

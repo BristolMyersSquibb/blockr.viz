@@ -61,22 +61,22 @@
   "slots": [
    {
     "label": null,
-    "height": "400px",
+    "height": "378px",
     "chart": true
    },
    {
     "label": "High Dose",
-    "height": "400px",
+    "height": "378px",
     "chart": true
    },
    {
     "label": "Low Dose",
-    "height": "400px",
+    "height": "378px",
     "chart": true
    },
    {
     "label": "Placebo",
-    "height": "400px",
+    "height": "378px",
     "chart": true
    }
   ]
@@ -118,7 +118,7 @@
       "grid": {
        "left": 66,
        "right": 5,
-       "top": 30,
+       "top": 8,
        "bottom": 52
       },
       "xAxis": {
@@ -382,7 +382,7 @@
       "grid": {
        "left": 66,
        "right": 5,
-       "top": 30,
+       "top": 8,
        "bottom": 52
       },
       "xAxis": {
@@ -721,7 +721,7 @@
       "grid": {
        "left": 66,
        "right": 5,
-       "top": 30,
+       "top": 8,
        "bottom": 52
       },
       "xAxis": {
@@ -1084,7 +1084,7 @@
       "grid": {
        "left": 66,
        "right": 5,
-       "top": 30,
+       "top": 8,
        "bottom": 52
       },
       "xAxis": {

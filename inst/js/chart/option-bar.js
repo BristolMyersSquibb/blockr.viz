@@ -166,7 +166,7 @@
     const { m, panel, cfg, ink, groups, colors, vertical, isGrouped, isPercent } = k;
     const { measure } = k.look;
     const valueLabels = cfg.value_labels === true;
-    const valuePx = vertical ? 350 - 30 - 66 : (k.plotW ? k.plotW - cat.gut.gridLeft - 5 : 0);
+    const valuePx = vertical ? 328 - NS.PLOT_TOP - 66 : (k.plotW ? k.plotW - cat.gut.gridLeft - 5 : 0);
     const labelRight = valueLabels
       ? barValueLabels(series, valAxis, {
           ink, vertical, stacked: !isGrouped && !isPercent && colors.length > 0,
@@ -298,8 +298,8 @@
     return {
       xFit: cat.xFit || undefined,
       // Horizontal: a fixed band per row. Vertical: canvas plus label gutter.
-      panelH: vertical ? NS.panelH(k.cfg, 350) + (xlab ? xlab.bottom : 0)
-        : 30 + Math.min(NS.PANEL_H_CAP, k.rowsH) + bottomBase,
+      panelH: vertical ? NS.panelH(k.cfg, 328) + (xlab ? xlab.bottom : 0)
+        : NS.PLOT_TOP + Math.min(NS.PANEL_H_CAP, k.rowsH) + bottomBase,
       labelNote: k.hCapped
         ? NS.axes.thinnedLabelNote(NS.PANEL_H_CAP, groups.length, P.title(k.cfg.category)) : null,
       option: {
@@ -309,8 +309,8 @@
         legend: colors.length > 0 ? { show: false, data: colors } : undefined,
         grid: vertical
           ? { left: 55, right: 10 + Math.max(side.labelRight, side.markRight, side.namesRight),
-              top: 30, bottom: bottomBase }
-          : { left: gut.gridLeft, right: 5 + Math.max(side.labelRight, side.markRight), top: 30,
+              top: NS.PLOT_TOP, bottom: bottomBase }
+          : { left: gut.gridLeft, right: 5 + Math.max(side.labelRight, side.markRight), top: NS.PLOT_TOP,
               bottom: bottomBase },
         xAxis: vertical ? cat.axis : valAxis,
         yAxis: vertical ? valAxis : cat.axis,
@@ -410,7 +410,7 @@
     }
     NS.axes.addValueLines(wfSeries, valAxis, false, false, cfg.value_lines, ink);
     return {
-      panelH: NS.panelH(cfg, 350) + xlab.bottom,
+      panelH: NS.panelH(cfg, 328) + xlab.bottom,
       xFit,
       labelNote: null,
       option: {
@@ -426,7 +426,7 @@
           }
         },
         legend: { show: false },
-        grid: { left: 55, right: 10 + labelRight, top: 30, bottom: 40 + 26 + xlab.bottom },
+        grid: { left: 55, right: 10 + labelRight, top: NS.PLOT_TOP, bottom: 40 + 26 + xlab.bottom },
         xAxis: catAxis,
         yAxis: valAxis,
         series: wfSeries

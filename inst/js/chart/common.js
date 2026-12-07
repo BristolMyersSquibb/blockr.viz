@@ -63,11 +63,17 @@
   // limit renders blank, so past it the lanes squeeze instead.
   const PANEL_H_CAP = 4000;
 
+  // The grid's top margin over a plot: room for the top tick label, which
+  // sits half above the plot's edge. The facet title and the chart's head
+  // keep their own gaps (chart.css), so a plot needs nothing more up there.
+  // The timeline keeps its own band: its time axis is drawn at the top.
+  const PLOT_TOP = 8;
+
   // A fixed plot height, shorter in a panel grid (facet_row), where panels
   // stack in rows. Heights that grow with the data (bar rows, gantt lanes)
   // do not go through here.
   /** @param {any} cfg @param {number} h @returns {number} */
   const panelH = (cfg, h) => (cfg && cfg.facet_grid ? Math.round(h * 0.65) : h);
 
-  Object.assign(NS, { hasVal, labelled, rangesOf, maxOf, minOf, firstIndex, mk, PANEL_H_CAP, panelH });
+  Object.assign(NS, { hasVal, labelled, rangesOf, maxOf, minOf, firstIndex, mk, PANEL_H_CAP, PLOT_TOP, panelH });
 })();

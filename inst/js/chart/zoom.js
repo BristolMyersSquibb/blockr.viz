@@ -106,13 +106,38 @@
   };
 
   /** @param {ChartSlot} slot */
-  const showLinks = (slot) => { slot.resetBtn.hidden = !slot.zoom; };
+  const unzoom = (slot) => {
+    slot.zoom = null;
+    apply(slot);
+  };
+
+  /** "Reset zoom" in the header row, beside the Select / Zoom switch, while
+   * any panel is zoomed: the plot's top edge has no room for it. It resets
+   * every zoomed panel. Built once per view, on the view's scope.
+   * @param {ChartView} view */
+  const showLinks = (view) => {
+    const on = view._slots.some((s) => s && s.zoom);
+    let b = view._resetEl;
+    if (!b) {
+      if (!on) return;
+      // blockr.ui's quiet button, smallest size.
+      b = view._resetEl = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vz-chart-zoom-reset blockr-btn blockr-btn--quiet blockr-btn--xs';
+      b.textContent = 'Reset zoom';
+      view.scope.on(b, 'click', () => {
+        for (const s of view._slots) if (s && s.zoom) unzoom(s);
+        showLinks(view);
+      });
+      view.frame.tools.prepend(b);
+    }
+    b.hidden = !on;
+  };
 
   /** @param {ChartView} view @param {ChartSlot} slot */
   const reset = (view, slot) => {
-    slot.zoom = null;
-    apply(slot);
-    showLinks(slot);
+    unzoom(slot);
+    showLinks(view);
   };
 
   const DAY_MS = 864e5;
@@ -150,7 +175,7 @@
     if (s.xAxis && !s.yAxis && slot.zoomRoles && slot.zoomRoles.yAxis) next.yAxis = null;
     slot.zoom = next.xAxis || next.yAxis ? next : null;
     apply(slot);
-    showLinks(slot);
+    showLinks(view);
   };
 
   const ICONS = {
@@ -260,9 +285,6 @@
       }
       if (slot.zoom) reset(view, slot);
     });
-    // The slot's scope goes with this chart; the next chart registers again.
-    const scope = /** @type {VizScope} */ (slot.scope);
-    scope.on(slot.resetBtn, 'click', () => reset(view, slot));
   };
 
   /**
@@ -277,7 +299,7 @@
     slot.zoomRoles = roles;
     if (!same) slot.zoom = null;
     if (slot.zoom) apply(slot);
-    showLinks(slot);
+    showLinks(view);
     if (i === 0) modeSwitch(view);
   };
 

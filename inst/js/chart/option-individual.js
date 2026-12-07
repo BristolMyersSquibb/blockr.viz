@@ -17,7 +17,7 @@
   const option = /** @type {any} */ (NS.option = NS.option || {});
 
   // The canvas height, before turned x labels add their gutter.
-  const PANEL_H = 400;
+  const PANEL_H = 378;
   // The grid's left and right margins, which the x labels do not get.
   const X_INSET = 71;
 
@@ -265,7 +265,7 @@
       tooltip: isLine ? option.pointParts.lineTooltip(m, look, hover) : option.pointParts.pointTooltip(m, look),
       // Hidden: its selection model is what the chips toggle.
       legend: { show: false },
-      grid: { left: 66, right: 5 + labelPad, top: 30,
+      grid: { left: 66, right: 5 + labelPad, top: NS.PLOT_TOP,
               bottom: 52 + (xlab ? xlab.bottom : 0) },
       xAxis: crowd ? [xAxis, scrimAxis] : xAxis,
       yAxis: crowd ? [yAxis, scrimAxis] : yAxis,

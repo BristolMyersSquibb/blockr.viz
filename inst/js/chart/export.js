@@ -73,8 +73,10 @@
                                        block('subtitle', frame.subEl, '13px', '#6b7280')])
       .filter(Boolean);
     const cap = block('caption', frame.capEl, 'italic 11px', '#6b7280');
+    // The gap under the titles is the panel grid's own top padding, as on
+    // screen (chart.css --vz-gap-head).
     const topH = top.length
-      ? pad + top.reduce((a, b) => a + b.lines.length * b.lineH, 0) + 6 : pad / 2;
+      ? pad + top.reduce((a, b) => a + b.lines.length * b.lineH, 0) : pad / 2;
     const capH = cap ? 6 + cap.lines.length * cap.lineH + pad : pad;
     const legendEl = view.legend.el;
     const legR = legendEl.offsetParent !== null ? legendEl.getBoundingClientRect() : null;
@@ -112,6 +114,16 @@
     return y;
   };
 
+  /** An element's box inside its padding, from its rect.
+   * @param {Element} el @param {{ left: number, top: number, width: number, height: number }} r */
+  const contentBox = (el, r) => {
+    const cs = getComputedStyle(el);
+    const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+    const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+    return { left: r.left + pl, top: r.top + pt, width: Math.max(0, r.width - pl - pr),
+             height: Math.max(0, r.height - pt - pb) };
+  };
+
   /** Every panel at its place in the grid, with its facet label.
    * @param {CanvasRenderingContext2D} ctx @param {any} k @param {any[]} panels */
   const paintPanels = (ctx, k, panels) => {
@@ -123,13 +135,16 @@
       const x0 = r.left - gridR.left;
       const y0 = y + (r.top - gridR.top);
       if (p.slot.labelEl) {
-        const lr = p.slot.labelEl.getBoundingClientRect();
-        ctx.font = fontOf(p.slot.labelEl, '600 11px');
-        ctx.fillStyle = colorOf(p.slot.labelEl, '#6b7280');
+        const el = p.slot.labelEl;
+        const lr = el.getBoundingClientRect();
+        const box = contentBox(el, lr);
+        let text = el.textContent || '';
+        if (getComputedStyle(el).textTransform === 'uppercase') text = text.toUpperCase();
+        ctx.font = fontOf(el, '600 11px');
+        ctx.fillStyle = colorOf(el, '#6b7280');
         ctx.textBaseline = 'top';
         ctx.textAlign = 'center';
-        ctx.fillText(p.slot.labelEl.textContent || '',
-                     lr.left - gridR.left + lr.width / 2, y + (lr.top - gridR.top) + 2);
+        ctx.fillText(text, box.left - gridR.left + box.width / 2, y + (box.top - gridR.top) + 2);
         ctx.textAlign = 'left';
       }
       ctx.drawImage(p.im, x0, y0, r.width, r.height);
@@ -157,13 +172,16 @@
       if (!r.width || !r.height) continue;
       const cs = getComputedStyle(el);
       const font = fontOf(el, '600 12px');
-      const x0 = r.left - gridR.left, y0 = y + (r.top - gridR.top);
+      // Inside the padding: a row header's starts on the title's edge, a
+      // column label's centres on its plot.
+      const b = contentBox(el, r);
+      const x0 = b.left - gridR.left, y0 = y + (b.top - gridR.top);
       const width = view._measureFont(font);
       if (el.classList.contains('vz-chart-strip--row')) {
         const nameEl = el.querySelector('.vz-chart-strip__name');
         const name = nameEl ? nameEl.textContent || '' : '';
         const value = (el.lastChild && el.lastChild.textContent) || '';
-        const top = y0 + (parseFloat(cs.paddingTop) || 0);
+        const top = y0;
         ctx.textAlign = 'left';
         let x = x0;
         if (nameEl && name) {
@@ -175,21 +193,21 @@
         }
         ctx.font = font;
         ctx.fillStyle = colorOf(el, '#111827');
-        ctx.fillText(cut(value, Math.max(0, x0 + r.width - x), width), x, top);
+        ctx.fillText(cut(value, Math.max(0, x0 + b.width - x), width), x, top);
         continue;
       }
       let text = el.textContent || '';
       if (cs.textTransform === 'uppercase') text = text.toUpperCase();
-      const wrap = lineWrapper(r.width, 0, (f) => view._measureFont(f))({ text, font, color: '' });
+      const wrap = lineWrapper(b.width, 0, (f) => view._measureFont(f))({ text, font, color: '' });
       const lines = wrap.lines.slice(0, 3);
       if (wrap.lines.length > 3) lines[2] = wrap.lines.slice(2).join(' ');
-      const shown = lines.map((ln) => cut(ln, r.width, width));
+      const shown = lines.map((ln) => cut(ln, b.width, width));
       const lineH = parseFloat(cs.lineHeight) || wrap.lineH;
       ctx.font = font;
       ctx.fillStyle = colorOf(el, '#6b7280');
       ctx.textAlign = 'center';
       shown.forEach((ln, i) =>
-        ctx.fillText(ln, x0 + r.width / 2, y0 + r.height - (shown.length - i) * lineH));
+        ctx.fillText(ln, x0 + b.width / 2, y0 + b.height - (shown.length - i) * lineH));
     }
     ctx.textAlign = 'left';
   };

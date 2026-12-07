@@ -317,7 +317,6 @@ interface ChartSlot {
   container: HTMLElement;
   labelEl: HTMLElement | null;
   chartDiv: HTMLElement;
-  resetBtn: HTMLButtonElement;
   chart: any;
   scope: VizScope | null;
   facetVal: any;
@@ -347,7 +346,6 @@ interface ChartSlot {
   zoomDragAt: number;
   /** The tick values each axis with a ticks setting draws, for the zoom (ticks.js). */
   ticks: Record<string, { vals: number[], own: number[] | null } | null> | null;
-  zoomBar: HTMLElement;
   focus: any;
   focusSi: number | null;
   band: any;
@@ -390,6 +388,7 @@ interface ChartView extends VizView {
   zoomOn: boolean;
   /** The Select / Zoom switch in the header row (zoom.js). */
   _modeEl?: HTMLElement;
+  _resetEl?: HTMLButtonElement;
   family(): ChartFamily;
   highlight(lazy?: boolean): void;
   status(): void;

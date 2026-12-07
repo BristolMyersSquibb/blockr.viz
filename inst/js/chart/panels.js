@@ -105,10 +105,12 @@
       return el;
     };
     if (top === 2) {
-      layout.colLabels.forEach((c, j) => add('vz-chart-strip--col', c, 1, String(j + 1)));
+      layout.colLabels.forEach((c, j) => {
+        add('vz-chart-strip--col', c, 1, String(j + 1)).dataset.col = String(j);
+      });
     }
     layout.rowLabels.forEach((r, i) => {
-      const el = add('vz-chart-strip--row', r, top + 2 * i, '1 / -1');
+      const el = add('vz-chart-strip--row' + (i ? '' : ' vz-chart-strip--first'), r, top + 2 * i, '1 / -1');
       if (!layout.rowTitle) return;
       el.title = layout.rowTitle + ': ' + r;
       const name = mk('span', 'vz-chart-strip__name');
@@ -241,5 +243,35 @@
     }
   };
 
-  NS.panels = { gridRows, layout: gridLayout, place, strips, share, harmonise, groups, axisTitles };
+  /** The grid's left and right margins of a panel's plot, or null when the
+   * option does not give them in px. @param {ChartSlot} s
+   * @returns {[number, number] | null} */
+  const plotMargins = (s) => {
+    const g = (s.chart.getOption().grid || [])[0] || {};
+    const l = Number(g.left), r = Number(g.right);
+    return Number.isFinite(l) && Number.isFinite(r) ? [l, r] : null;
+  };
+
+  /** Facet titles and column labels centre on the plot, not on the panel,
+   * whose left margin holds the y axis: their padding repeats the plot's
+   * margins. A column label takes those of its column's top panel.
+   * @param {ChartView} view */
+  const centreLabels = (view) => {
+    const slots = view._slots.filter((s) => s && s.chart);
+    /** @param {HTMLElement} el @param {[number, number] | null} m */
+    const pad = (el, m) => {
+      el.style.paddingLeft = m ? m[0] + 'px' : '';
+      el.style.paddingRight = m ? m[1] + 'px' : '';
+    };
+    for (const s of slots) if (s.labelEl) pad(s.labelEl, plotMargins(s));
+    for (const el of view._stripEls) {
+      if (el.dataset.col == null) continue;
+      const col = slots.filter((s) => String(s.gridCol) === el.dataset.col)
+        .sort((a, b) => /** @type {number} */ (a.gridRow) - /** @type {number} */ (b.gridRow));
+      pad(el, col.length ? plotMargins(col[0]) : null);
+    }
+  };
+
+  NS.panels = { gridRows, layout: gridLayout, place, strips, share, harmonise, groups, axisTitles,
+                centreLabels };
 })();

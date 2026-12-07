@@ -41,7 +41,7 @@ test('a scatter: a series per level, titled axes, the brush armed', () => {
   assert.strictEqual(opt.brush.yAxisIndex, 0);
   assert.strictEqual(po.brushable, true);
   assert.strictEqual(po.focus, null);
-  assert.strictEqual(po.height, '400px');
+  assert.strictEqual(po.height, '378px');
 });
 
 test('a scatter with series is clicked, not brushed', () => {
@@ -214,9 +214,9 @@ test('categorical x: the labels fit the panel width; turned labels grow the canv
   const wide = build({ type: 'line', x: 'VIS', series: 'ID' });
   assert.deepStrictEqual(plain(wide.opt.xAxis[0].data), ['Base', 'W2']);
   assert.strictEqual(wide.po.xFit.inset, 71);
-  assert.strictEqual(wide.po.height, '400px');
+  assert.strictEqual(wide.po.height, '378px');
   const narrow = build({ type: 'line', x: 'VIS', series: 'ID' }, { widths: [100] });
-  assert.ok(narrow.po.panelH > 400);
+  assert.ok(narrow.po.panelH > 378);
   assert.strictEqual(narrow.opt.xAxis[0].axisLabel.rotate, 90);
 });
 

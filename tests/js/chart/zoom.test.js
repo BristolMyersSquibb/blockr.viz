@@ -99,7 +99,7 @@ test('a drag box zooms x and y; a flat drag x only, refitting y', () => {
   assert.deepStrictEqual(plain(c.zooms().pop().action.batch), [
     { dataZoomId: 'vz-zoom-x', startValue: 10, endValue: 110 },
     { dataZoomId: 'vz-zoom-y', startValue: 20, endValue: 120 }]);
-  assert.strictEqual(c.slot().resetBtn.hidden, false);
+  assert.strictEqual(c.block._resetEl.hidden, false);
   c.drag([30, 50], [80, 53]);
   assert.deepStrictEqual(plain(c.slot().zoom), { xAxis: [30, 80], yAxis: null });
   const n = c.zooms().length;
@@ -116,9 +116,9 @@ test('the window survives a new payload; the link and a double-click reset it', 
   c.drag([10, 20], [110, 120]);
   c.send({ ...LINE, line_width: 2 }, { data: null });
   assert.deepStrictEqual(plain(c.slot().zoom.xAxis), [10, 110], 'kept across the redraw');
-  c.slot().resetBtn.click();
+  c.block._resetEl.click();
   assert.strictEqual(c.slot().zoom, null);
-  assert.strictEqual(c.slot().resetBtn.hidden, true);
+  assert.strictEqual(c.block._resetEl.hidden, true);
   assert.deepStrictEqual(plain(c.zooms().pop().action.batch[0]), { dataZoomId: 'vz-zoom-x', start: 0, end: 100 });
   c.drag([10, 20], [110, 120]);
   c.zr('dblclick');
@@ -148,7 +148,7 @@ test('a log axis zooms by its min and max, back to its limits on a reset', () =>
   const zooms = chart.log.filter((x) => x.op === 'dispatchAction' && x.action.type === 'dataZoom');
   assert.ok(zooms.every((x) => x.action.batch.every((b) => b.dataZoomId !== 'vz-zoom-y')),
             'no dataZoom for the log axis');
-  c.slot().resetBtn.click();
+  c.block._resetEl.click();
   const back = [].concat(chart.getOption().yAxis)[0];
   assert.strictEqual(back.min, 1, 'back to the limit');
   assert.strictEqual(back.max, null, 'and auto above');
@@ -193,8 +193,22 @@ test('a scatter drag brushes until the switch gives it to the zoom', () => {
 test('a zoom is a view: it sets no limits and leaves no link but Reset zoom', () => {
   const c = open(LINE);
   c.drag([10, 20], [110, 120]);
-  assert.strictEqual(c.slot().zoomBar.querySelectorAll('button').length, 1);
-  assert.strictEqual(c.slot().resetBtn.hidden, false);
+  assert.strictEqual(c.block._resetEl.parentElement, c.block.frame.tools, 'in the header row');
+  assert.strictEqual(c.block._resetEl.hidden, false);
   assert.strictEqual(c.sets().length, 0, 'nothing goes to R');
+  c.close();
+});
+
+test('Reset zoom in the header resets every zoomed panel', () => {
+  const c = open({ ...LINE, facet: 'ARM' });
+  const slots = c.block._slots.filter((s) => s && s.chart);
+  assert.ok(slots.length > 1, 'a facet per arm');
+  assert.ok(!c.block._resetEl, 'no button before a zoom');
+  c.drag([10, 20], [110, 120]);
+  slots[1].zoom = { xAxis: [10, 20] };
+  assert.strictEqual(c.block._resetEl.hidden, false);
+  c.block._resetEl.click();
+  assert.ok(slots.every((s) => s.zoom === null));
+  assert.strictEqual(c.block._resetEl.hidden, true);
   c.close();
 });

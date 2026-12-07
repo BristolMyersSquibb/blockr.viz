@@ -387,8 +387,8 @@
     return {
       xFit: cat.xFit,
       // Horizontal: one 28 px row per drawn slot, capped.
-      panelH: vertical ? NS.panelH(cfg, 350) + (xlab ? xlab.bottom : 0)
-        : 30 + Math.min(NS.PANEL_H_CAP, cats.length * 28) + bottomBase,
+      panelH: vertical ? NS.panelH(cfg, 328) + (xlab ? xlab.bottom : 0)
+        : NS.PLOT_TOP + Math.min(NS.PANEL_H_CAP, cats.length * 28) + bottomBase,
       labelNote: (!vertical && groups.length * 28 > NS.PANEL_H_CAP)
         ? NS.axes.thinnedLabelNote(NS.PANEL_H_CAP, groups.length, P.title(cfg.category)) : null,
       option: {
@@ -396,8 +396,8 @@
         tooltip: { trigger: 'item', confine: true, formatter: distTooltip(k) },
         legend: split ? { show: false, data: levels } : undefined,
         grid: vertical
-          ? { left: 55, right: 10, top: 30, bottom: bottomBase }
-          : { left: gut.gridLeft, right: 5, top: 30, bottom: bottomBase },
+          ? { left: 55, right: 10, top: NS.PLOT_TOP, bottom: bottomBase }
+          : { left: gut.gridLeft, right: 5, top: NS.PLOT_TOP, bottom: bottomBase },
         xAxis: vertical ? catAxes : valAxis,
         yAxis: vertical ? valAxis : catAxes,
         series: allSeries
