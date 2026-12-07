@@ -1,4 +1,4 @@
-/* blockr.viz bundle c4e67b2d39d1329cac86ce6e2b4eb2c4, built by tools/bundle.js. Do not edit. */
+/* blockr.viz bundle d4a434b7a7434bfda494a0813fcb12e6, built by tools/bundle.js. Do not edit. */
 /* sources: frame.css gear.css */
 /* --- frame.css */
 /* The frame every block view draws in (core/frame.js): header, titles,
@@ -810,6 +810,12 @@
   border-radius: var(--blockr-radius-sm, 4px);
   background: var(--blockr-color-bg-surface, #fff);
   box-shadow: var(--blockr-shadow-md, 0 4px 12px rgba(0, 0, 0, 0.1));
+}
+/* What a value lines field typed over its word cannot draw, in its help's place. */
+.vz-slot-help.vz-slot-help--warn {
+  border-color: #fde68a;
+  background: var(--blockr-color-warning-bg, #fffbeb);
+  color: #b45309;
 }
 
 /* ===== Exposed mapping band =====

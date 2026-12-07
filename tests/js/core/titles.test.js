@@ -222,6 +222,35 @@ test('limits on the face: one word per end, each typed over on its own', () => {
   assert.deepEqual(plain(lastSet(t).values), { y_limits: null }, 'both ends auto is no limits');
 });
 
+test('a value lines word warns in place of its help, and Enter waits for a fix', () => {
+  const env = loadGear();
+  const t = Object.assign(env, mountGear(env));
+  t.gear.update(payload({ type: 'line', x: 'ADT', y: 'AVAL', value_lines: null },
+                        { derived: { titles: TITLES } }));
+  const slots = t.V.titleWords.slots({ gear: t.gear, scope: t.scope });
+  const head = t.doc.body.appendChild(t.doc.createElement('div'));
+  slots.paint(head, { parts: [{ text: 'AVAL with ' }, { text: 'no lines', arg: 'value_lines' }] });
+  head.querySelector('.blockr-slot').click();
+  const input = head.querySelector('input.blockr-slot-input');
+  const help = () => t.doc.body.querySelector('.vz-slot-help');
+  assert.match(help().textContent, /^Separate lines with ;/);
+  assert.ok(!help().classList.contains('vz-slot-help--warn'));
+  input.value = 'Target:22';
+  input.dispatchEvent(new t.win.Event('input'));
+  assert.equal(help().textContent, 'Add a space after the colon: "Target: 22".');
+  assert.ok(help().classList.contains('vz-slot-help--warn'));
+  const sets = t.sent.length;
+  key(t, input, 'Enter');
+  assert.equal(t.sent.length, sets, 'nothing sent');
+  assert.ok(head.contains(input), 'still open');
+  input.value = 'Target: 22';
+  input.dispatchEvent(new t.win.Event('input'));
+  assert.match(help().textContent, /^Separate lines with ;/, 'the help is back');
+  key(t, input, 'Enter');
+  assert.deepEqual(plain(lastSet(t).values), { value_lines: [{ value: 22, label: 'Target' }] });
+  assert.equal(help(), null, 'the help goes with the field');
+});
+
 test('slots without blockr.ui open the gear for a list', () => {
   const t = setup();
   const opened = [];

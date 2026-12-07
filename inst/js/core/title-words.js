@@ -30,26 +30,29 @@
    * @param {{ panel?: Element | null, under?: HTMLElement, scope?: VizScope }} at
    *   `scope` takes the floating line away when the field goes. */
   function helpLine(help, at) {
-    if (!help) return;
+    if (!help) return null;
     const line = document.createElement('div');
     line.className = 'vz-slot-help';
     line.textContent = help;
-    if (at.panel) { at.panel.appendChild(line); return; }
-    if (!at.under || !at.scope) return;
+    if (at.panel) { at.panel.appendChild(line); return line; }
+    if (!at.under || !at.scope) return null;
     line.classList.add('vz-slot-help--floating');
     document.body.appendChild(line);
     const place = ui().place;
     const placed = place ? place(line, at.under, { width: { min: 180, max: 320 } }) : null;
     at.scope.own({ dispose: () => { if (placed) placed.stop(); line.remove(); } });
+    return line;
   }
 
   /** Type a value over its word: Enter or leaving commits, Escape puts the
    * word back. A number is held in its range and steps on the arrow keys
    * (by ten with Shift); an emptied number keeps its value, unless it can be
    * empty (`clear`).
+   * A value lines field says in place of its help which entries draw no line,
+   * and Enter leaves it open while there are some.
    * @param {VizScope} scope @param {HTMLElement} anchor
-   * @param {VizSlotOpener & { kind: 'number' | 'entry' }} how */
-  function edit(scope, anchor, how) {
+   * @param {VizSlotOpener & { kind: 'number' | 'entry' }} how @param {VizArg} [arg] */
+  function edit(scope, anchor, how, arg) {
     const es = scope.own(new V.Scope());
     const num = how.kind === 'number' ? how : null;
     const cur = how.value;
@@ -93,12 +96,20 @@
         const by = num.step * (e.shiftKey ? 10 : 1) * (e.key === 'ArrowUp' ? 1 : -1);
         input.value = String(Number(fix((Number.isFinite(v) ? v : 0) + by).toFixed(10)));
       }
-      if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+      if (e.key === 'Enter') { e.preventDefault(); if (!V.gear.linesNote(arg, input.value)) finish(true); }
       if (e.key === 'Escape') { e.preventDefault(); finish(false); }
     });
     es.on(input, 'blur', () => finish(true));
     anchor.replaceWith(input);
-    helpLine(how.help, { under: input, scope: es });
+    const line = helpLine(how.help, { under: input, scope: es });
+    const sync = () => {
+      const note = V.gear.linesNote(arg, input.value);
+      if (!line) return;
+      line.textContent = note || how.help || '';
+      line.classList.toggle('vz-slot-help--warn', !!note);
+    };
+    es.on(input, 'input', sync);
+    sync();
     input.focus();
     input.select();
   }
@@ -195,7 +206,7 @@
       const how = given || gear.slot(key);
       if (!how) { openGear(); return; }
       if (how.kind === 'flag') { how.set(!how.value); return; }
-      if (how.kind === 'entry' || how.kind === 'number') { edit(ps, anchor, how); return; }
+      if (how.kind === 'entry' || how.kind === 'number') { edit(ps, anchor, how, (gear.spec || {})[key]); return; }
       if (how.kind === 'pair') { edit(ps, anchor, how.ends[0]); return; }
       if (how.kind === 'words') { openSlot(key + '#0', anchor, ps, by, how.words[0].how); return; }
       const menu = openMenu(anchor, how, by, () => {

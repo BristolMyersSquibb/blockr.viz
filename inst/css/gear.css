@@ -571,6 +571,12 @@
   background: var(--blockr-color-bg-surface, #fff);
   box-shadow: var(--blockr-shadow-md, 0 4px 12px rgba(0, 0, 0, 0.1));
 }
+/* What a value lines field typed over its word cannot draw, in its help's place. */
+.vz-slot-help.vz-slot-help--warn {
+  border-color: #fde68a;
+  background: var(--blockr-color-warning-bg, #fffbeb);
+  color: #b45309;
+}
 
 /* ===== Exposed mapping band =====
    Mapping roles promoted out of the gear onto the block's face (the chart

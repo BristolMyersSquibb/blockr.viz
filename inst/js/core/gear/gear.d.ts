@@ -231,6 +231,7 @@ type VizEndOpener = VizSlotBase & { kind: 'entry'; value: unknown;
 
 interface VizGear {
   readonly block: string;
+  readonly spec: VizSpec;
   update(payload: VizPayload): void;
   /** Show a block's own gear at its tab of that title. */
   showTab(title: string): void;
@@ -321,6 +322,8 @@ interface VizGearNamespace {
   };
   /** Under a value lines field, the entries that draw no line (lines-warn.js). */
   linesWarn(el: HTMLElement, inp: HTMLInputElement, ctx: VizRowCtx): void;
+  /** Why entries typed in a value lines field draw no line, or '' (lines-warn.js). */
+  linesNote(arg: VizArg | undefined, text: string): string;
   /** Controls defined outside controls.js, by name (range.js, profile.js). */
   more?: Record<string, (el: HTMLElement, ctx: VizRowCtx) => void>;
   /** Rows a package adds to a block's own gear, by key (profile.js). */

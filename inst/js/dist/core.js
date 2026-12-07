@@ -1,4 +1,4 @@
-// blockr.viz bundle 9ef263a326b1ba7fa7b35b0ff3ef46c9, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 1b0aed4f4dfdba4b0c21003e386bf373, built by tools/bundle.js. Do not edit.
 // sources: core/namespace.js core/util.js core/lazy.js core/tooltip.js core/scope.js core/busy.js core/binding.js core/download.js core/capture.js core/titles.js core/title-words.js core/ticks.js core/slot-pair.js core/gear/tray-nav.js core/gear/sections.js core/gear/tiles.js core/gear/icons.js core/gear/controls.js core/gear/range.js core/gear/ticks.js core/gear/profile.js core/gear/tray.js core/gear/counts.js core/gear/focus.js core/gear/lines-warn.js core/gear/engine.js core/frame.js core/data-view.js core/script-band.js spec/chart.js spec/table.js
 // --- core/namespace.js
 // @ts-check
@@ -1511,26 +1511,29 @@
    * @param {{ panel?: Element | null, under?: HTMLElement, scope?: VizScope }} at
    *   `scope` takes the floating line away when the field goes. */
   function helpLine(help, at) {
-    if (!help) return;
+    if (!help) return null;
     const line = document.createElement('div');
     line.className = 'vz-slot-help';
     line.textContent = help;
-    if (at.panel) { at.panel.appendChild(line); return; }
-    if (!at.under || !at.scope) return;
+    if (at.panel) { at.panel.appendChild(line); return line; }
+    if (!at.under || !at.scope) return null;
     line.classList.add('vz-slot-help--floating');
     document.body.appendChild(line);
     const place = ui().place;
     const placed = place ? place(line, at.under, { width: { min: 180, max: 320 } }) : null;
     at.scope.own({ dispose: () => { if (placed) placed.stop(); line.remove(); } });
+    return line;
   }
 
   /** Type a value over its word: Enter or leaving commits, Escape puts the
    * word back. A number is held in its range and steps on the arrow keys
    * (by ten with Shift); an emptied number keeps its value, unless it can be
    * empty (`clear`).
+   * A value lines field says in place of its help which entries draw no line,
+   * and Enter leaves it open while there are some.
    * @param {VizScope} scope @param {HTMLElement} anchor
-   * @param {VizSlotOpener & { kind: 'number' | 'entry' }} how */
-  function edit(scope, anchor, how) {
+   * @param {VizSlotOpener & { kind: 'number' | 'entry' }} how @param {VizArg} [arg] */
+  function edit(scope, anchor, how, arg) {
     const es = scope.own(new V.Scope());
     const num = how.kind === 'number' ? how : null;
     const cur = how.value;
@@ -1574,12 +1577,20 @@
         const by = num.step * (e.shiftKey ? 10 : 1) * (e.key === 'ArrowUp' ? 1 : -1);
         input.value = String(Number(fix((Number.isFinite(v) ? v : 0) + by).toFixed(10)));
       }
-      if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+      if (e.key === 'Enter') { e.preventDefault(); if (!V.gear.linesNote(arg, input.value)) finish(true); }
       if (e.key === 'Escape') { e.preventDefault(); finish(false); }
     });
     es.on(input, 'blur', () => finish(true));
     anchor.replaceWith(input);
-    helpLine(how.help, { under: input, scope: es });
+    const line = helpLine(how.help, { under: input, scope: es });
+    const sync = () => {
+      const note = V.gear.linesNote(arg, input.value);
+      if (!line) return;
+      line.textContent = note || how.help || '';
+      line.classList.toggle('vz-slot-help--warn', !!note);
+    };
+    es.on(input, 'input', sync);
+    sync();
     input.focus();
     input.select();
   }
@@ -1676,7 +1687,7 @@
       const how = given || gear.slot(key);
       if (!how) { openGear(); return; }
       if (how.kind === 'flag') { how.set(!how.value); return; }
-      if (how.kind === 'entry' || how.kind === 'number') { edit(ps, anchor, how); return; }
+      if (how.kind === 'entry' || how.kind === 'number') { edit(ps, anchor, how, (gear.spec || {})[key]); return; }
       if (how.kind === 'pair') { edit(ps, anchor, how.ends[0]); return; }
       if (how.kind === 'words') { openSlot(key + '#0', anchor, ps, by, how.words[0].how); return; }
       const menu = openMenu(anchor, how, by, () => {
@@ -3955,7 +3966,8 @@
  * A value lines field says, as it is typed, which entries draw no line:
  * `Target:4` lacks the space after the colon, `Target: four` is no number.
  * What was typed stays in the field until the value changes elsewhere, so a
- * redraw of the tray does not blank it.
+ * redraw of the tray does not blank it. The same note replaces the help under
+ * the field typed over the word in the titles (title-words.js).
  */
 (function () {
   'use strict';
@@ -3974,10 +3986,23 @@
       : '"' + p + '" is not a number, so no line is drawn.';
   };
 
+  /** @param {VizArg | undefined} arg */
+  const isLines = (arg) => !!arg && !!arg.gear && arg.gear.parse === 'lines' && arg.type.name === 'numbers';
+
+  /** Why entries of `text` draw no line, or '' (also for any other field).
+   * @param {VizArg | undefined} arg @param {string} text */
+  V.gear.linesNote = function (arg, text) {
+    if (!isLines(arg)) return '';
+    /** @type {string[]} */
+    const bad = [];
+    V.gear.controls.parseLines(text, true, bad);
+    return bad.map(why).join(' ');
+  };
+
   /** @param {HTMLElement} el @param {HTMLInputElement} inp @param {VizRowCtx} ctx */
   V.gear.linesWarn = function (el, inp, ctx) {
     const arg = ctx.arg;
-    if (!arg.gear || arg.gear.parse !== 'lines' || arg.type.name !== 'numbers') return;
+    if (!isLines(arg)) return;
     const C = V.gear.controls;
     if (!typed.has(ctx.host)) typed.set(ctx.host, {});
     const mine = /** @type {Record<string, string>} */ (typed.get(ctx.host));
@@ -3987,12 +4012,10 @@
     warn.className = 'vz-template-warn vz-lines-warn';
     warn.setAttribute('role', 'status');
     const sync = () => {
-      /** @type {string[]} */
-      const bad = [];
-      C.parseLines(inp.value, true, bad);
+      const note = V.gear.linesNote(arg, inp.value);
       mine[ctx.key] = inp.value;
-      warn.hidden = !bad.length;
-      warn.textContent = bad.map(why).join(' ');
+      warn.hidden = !note;
+      warn.textContent = note;
     };
     ctx.scope.on(inp, 'input', sync);
     sync();
