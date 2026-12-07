@@ -161,9 +161,9 @@ test('slots: words open their setting; plain words stay text', () => {
   assert.deepEqual(words, ['ARM', ' values', ' 30 bins'], 'unit has no control on the face');
   assert.match(head.textContent, /in CHF/);
   const offers = Array.from(head.querySelectorAll('.blockr-slot-offer')).map((w) => w.textContent);
-  assert.deepEqual(offers, ['+ Color', '+ Facet', 'More settings']);
-  head.querySelector('.blockr-slot-offer--more').click();
-  assert.equal(opened.length, 1);
+  assert.equal(offers.length, 4, 'every offer shows, none hands over to the gear');
+  assert.deepEqual(offers.slice(0, 2), ['+ Color', '+ Facet']);
+  assert.equal(head.querySelector('.blockr-slot-offer--more'), null);
 
   head.querySelectorAll('.blockr-slot')[1].click();
   assert.deepEqual(lastSet(t).values, { value_labels: true }, 'a flag toggles in place');

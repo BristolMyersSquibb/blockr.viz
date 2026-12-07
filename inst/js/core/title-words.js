@@ -148,15 +148,13 @@
     return menu;
   }
 
-  /** The settings a sentence would name if they were set, three at most.
+  /** The settings a sentence would name if they were set, every one of
+   * them: the face never sends the user to the gear for one.
    * @param {HTMLElement} el @param {string[]} offers @param {VizScope} ps
-   * @param {VizGear} gear @param {(key: string, chip: HTMLElement) => void} openSlot
-   * @param {() => void} openGear */
-  function paintOffers(el, offers, ps, gear, openSlot, openGear) {
-    const MAX = 3;
-    const keys = offers.filter((k) => typeof k === 'string');
-    const shown = keys.length > MAX ? keys.slice(0, MAX - 1) : keys;
-    for (const key of shown) {
+   * @param {VizGear} gear @param {(key: string, chip: HTMLElement) => void} openSlot */
+  function paintOffers(el, offers, ps, gear, openSlot) {
+    for (const key of offers) {
+      if (typeof key !== 'string') continue;
       const c = document.createElement('span');
       c.className = 'blockr-slot-offer';
       const how = gear.slot(key);
@@ -164,19 +162,13 @@
       wire(ps, c, () => openSlot(key, c));
       el.appendChild(c);
     }
-    if (keys.length <= MAX) return;
-    const more = document.createElement('span');
-    more.className = 'blockr-slot-offer blockr-slot-offer--more';
-    more.textContent = 'More settings';
-    wire(ps, more, openGear);
-    el.appendChild(more);
   }
 
   /** The sentence on the block's face. A word R marked with an argument is
    * a control when the gear has one for it: a flag toggles in place, a
    * number or a list of values is typed over, anything else opens its list
    * (blockr.ui's Blockr.Select.menu). Offers name settings the sentence
-   * would show if they were set; past three the last reads "More settings".
+   * would show if they were set, all of them.
    * @param {{ gear: VizGear, scope: VizScope, openGear?: () => void }} opts
    * @returns {VizSlots} */
   function slots(opts) {
@@ -239,7 +231,7 @@
         wire(ps, w, () => openSlot(arg, w, ps, p.by));
         el.appendChild(w);
       }
-      paintOffers(el, band.offers || [], ps, gear, (key, c) => openSlot(key, c, ps), openGear);
+      paintOffers(el, band.offers || [], ps, gear, (key, c) => openSlot(key, c, ps));
     };
 
     own.own({ dispose: () => {
