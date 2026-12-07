@@ -50,6 +50,12 @@ read.
 * `point_opacity` sets the opacity of a scatter's points, 0 to 1. 0 hides
   them and keeps the smoother, the identity line, the reference lines, the
   axes and the legend. The default is 0.8, as before.
+* A flag in the prepare script is labelled as in blockr.script's script
+  block: `#| label = "Excluding unscheduled visits", label_off = "Exclude
+  unscheduled visits"`. `label` is its word while on, `label_off` the text
+  of the `+` chip that offers it while off. The older `on =` still works,
+  read as `label`, with its `label` read as `label_off`, and says once per
+  session that it is deprecated.
 
 ## Arguments
 

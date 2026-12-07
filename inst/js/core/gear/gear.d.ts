@@ -208,6 +208,8 @@ interface VizWordOf { label: string; script: boolean; shadows: string | null }
  * `set` writes the value where it lives (the setting, or `script_values[name]`). */
 interface VizSlotBase {
   label: string;
+  /** The text of the `+` chip that offers the word while it is off, when not the label. */
+  offer?: string;
   set(value: unknown): void;
   /** The setting's help (gear(help =)), shown under what the word opens. */
   help?: string;

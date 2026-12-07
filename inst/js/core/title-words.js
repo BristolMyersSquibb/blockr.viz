@@ -158,7 +158,7 @@
       const c = document.createElement('span');
       c.className = 'blockr-slot-offer';
       const how = gear.slot(key);
-      c.textContent = '+ ' + (how ? how.label : gear.label(key));
+      c.textContent = '+ ' + (how ? how.offer || how.label : gear.label(key));
       wire(ps, c, () => openSlot(key, c));
       el.appendChild(c);
     }

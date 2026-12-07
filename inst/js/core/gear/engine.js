@@ -528,7 +528,7 @@
                      fromText: (/** @type {string} */ s) => s };
       switch (sp.kind) {
         case 'segmented':
-          return { kind: 'flag', value: value === true || value === 'on', set, label };
+          return { kind: 'flag', value: value === true || value === 'on', set, label, offer: sp.label_off };
         case 'number': {
           const num = (/** @type {unknown} */ x) => (typeof x === 'number' ? x : null);
           const lo = num(sp.min), hi = num(sp.max);

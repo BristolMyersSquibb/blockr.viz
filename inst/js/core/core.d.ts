@@ -151,6 +151,8 @@ interface VizScriptControl {
   max?: number | string;
   step?: number;
   placeholder?: string;
+  /** A flag's `#| label_off`: the text of its `+` chip while off. */
+  label_off?: string;
 }
 
 /** A declaration that could not become a control, with its reason. */

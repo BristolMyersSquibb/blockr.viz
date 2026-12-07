@@ -32,12 +32,14 @@ CB_VALUE_CALLS <- c("c", "factor", "as.Date", "as.POSIXct")
 
 #' Annotation keys accepted after `#|`
 #' @noRd
-# `on`: the word a flag prints while on (its label otherwise). `when`: the name
+# `label_off`: the text of the `+` chip a flag is offered as while off (its
+# label otherwise), as in blockr.script's script block. `on` is the older
+# spelling, still read (cb_legacy_on()). `when`: the name
 # of a flag declared above; while that flag is off the control is off (not
 # drawn, an empty word, not offered). `labels` and `notes`: what each choice
 # of a select shows, and a muted note beside it in the menu ("12 patients").
-CB_ANN_KEYS <- c("label", "min", "max", "step", "placeholder", "on", "when",
-                 "multiple", "labels", "notes")
+CB_ANN_KEYS <- c("label", "label_off", "min", "max", "step", "placeholder",
+                 "on", "when", "multiple", "labels", "notes")
 
 #' Call names accepted as an annotation wrapper (`#| number(min = 1)`)
 #' @noRd
@@ -210,7 +212,35 @@ cb_annotation <- function(line_text) {
   for (k in intersect(lazy, names(args))) {
     if (!is.null(args[[k]])) out[[k]] <- args[[k]]
   }
-  out
+  cb_legacy_on(out)
+}
+
+#' Read the older `on` key of a flag's annotation
+#'
+#' `#| label = "Add thresholds", on = "Remove thresholds"` was the first
+#' spelling: `label` the text while off, `on` the word while on. A flag now
+#' reads as blockr.script's script block does: `label` is its word while on,
+#' `label_off` the text of its `+` chip while off. `on` is read as the
+#' second spelling, with a message once per session.
+#'
+#' @param ann An evaluated annotation.
+#' @return The annotation, `on` moved to `label` and `label` to `label_off`.
+#' @noRd
+cb_legacy_on <- function(ann) {
+  if (is.null(ann$on)) {
+    return(ann)
+  }
+  rlang::inform(
+    paste0("`#| on =` is deprecated. Write the word while on as `label` and ",
+           "the text while off as `label_off`."),
+    .frequency = "once", .frequency_id = "blockr.viz-annotation-on"
+  )
+  if (is.null(ann$label_off) && !is.null(ann$label)) {
+    ann$label_off <- ann$label
+  }
+  ann$label <- ann$on
+  ann$on <- NULL
+  ann
 }
 
 #' Derive the widget from a declaration's value

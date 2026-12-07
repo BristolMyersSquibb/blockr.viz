@@ -147,6 +147,20 @@ test('on the face the words are slots; the offer reads the control\'s label', ()
   assert.deepEqual(offers, ['+ Serious only', '+ Color']);
 });
 
+test("a flag's offer reads its label_off when the script names one", () => {
+  const script = Object.assign({}, SCRIPT, {
+    inputs: SCRIPT.inputs.map((x) => (x.name === 'serious'
+      ? Object.assign({}, x, { label: 'Serious events only', label_off: 'Restrict to serious' })
+      : x))
+  });
+  const env = loadGear();
+  const m = mountGear(env);
+  m.gear.update(payload(CONFIG, { derived: { titles: { subtitle: SUBTITLE }, script } }));
+  const f = face(Object.assign(env, m));
+  const offers = Array.from(f.head.querySelectorAll('.blockr-slot-offer')).map((o) => o.textContent);
+  assert.deepEqual(offers, ['+ Restrict to serious', '+ Color']);
+});
+
 test('typing over a number word writes script_values by name, keeping the others', () => {
   const t = setup();
   const f = face(t);

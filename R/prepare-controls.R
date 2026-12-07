@@ -47,6 +47,8 @@ script_control_records <- function(specs) {
     if (identical(s$kind, "flag")) {
       rec$options <- list(list(value = "on", label = label),
                           list(value = "off", label = label))
+      # The `+` chip a flag is offered as while off.
+      if (script_has_label_off(s)) rec$label_off <- as.character(s$label_off)[[1L]]
     }
     for (k in c("min", "max", "step", "placeholder")) {
       if (!is.null(s[[k]])) rec[[k]] <- s[[k]]
@@ -64,6 +66,12 @@ script_spec_ok <- function(s) {
 # A `#| setting` line: the block's own setting, not a control of the script.
 script_is_setting <- function(s) {
   identical(s$kind, "setting")
+}
+
+# Whether a flag's annotation names its `+` chip (`#| label_off =`).
+script_has_label_off <- function(s) {
+  lab <- s$label_off
+  is.character(lab) && length(lab) == 1L && !is.na(lab) && nzchar(lab)
 }
 
 # A control's label: the `#| label =` annotation, else the variable name in
@@ -160,9 +168,10 @@ script_title_args <- function(roles, specs, values = list()) {
     if (isTRUE(s$off)) {
       return("")
     }
-    # A flag prints its `on` word while on, else its label; nothing when off.
+    # A flag prints its label while on and nothing when off; it is then
+    # offered as a `+` chip named by its `label_off`.
     if (is.logical(v) && length(v) == 1L) {
-      v <- if (isTRUE(v)) as.character(s$on %||% script_label(s)) else ""
+      v <- if (isTRUE(v)) script_label(s) else ""
     }
     # A date or number without a value prints its placeholder
     # ("automatic"), or nothing, so a `[ ... ]` clause can carry it.

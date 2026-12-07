@@ -536,10 +536,10 @@ test_that("a multi-select's title word ignores picks its pool dropped", {
   )
 })
 
-test_that("a flag's `on` word, and a `when` control off with its flag", {
+test_that("a flag's `label_off`, and a `when` control off with its flag", {
   d <- data.frame(x = 1:3)
   txt <- script_of(
-    "thr <- TRUE #| label = \"Add thresholds\", on = \"Remove thresholds\"",
+    "thr <- TRUE #| label = \"Remove thresholds\", label_off = \"Add thresholds\"",
     ".pool <- c(\"LLN\", \"ULN\")",
     "pick <- factor(.pool, levels = .pool) #| label = \"Pick\", when = \"thr\"",
     "data"
@@ -551,6 +551,7 @@ test_that("a flag's `on` word, and a `when` control off with its flag", {
     args <- script_title_args(list(), specs, values)
     list(
       controls = vapply(script_control_records(specs), `[[`, "", "name"),
+      records = script_control_records(specs),
       sv = names(script_control_values(specs, values)),
       sub = viz_titles(list(subtitle = tpl), d, list(), args)$subtitle
     )
@@ -558,6 +559,10 @@ test_that("a flag's `on` word, and a `when` control off with its flag", {
 
   on <- band(list())
   expect_identical(on$controls, c("thr", "pick"))
+  # The flag's control is named by its label; its chip by `label_off`.
+  expect_identical(on$records[[1L]]$label, "Remove thresholds")
+  expect_identical(on$records[[1L]]$label_off, "Add thresholds")
+  expect_null(on$records[[2L]]$label_off)
   expect_identical(on$sub$text, "Thresholds: all; Remove thresholds")
   expect_length(on$sub$offers, 0L)
 
@@ -574,6 +579,37 @@ test_that("a flag's `on` word, and a `when` control off with its flag", {
     viz_script_values(list(pick = "ULN"), specs_off, list(thr = FALSE)),
     list(thr = FALSE)
   )
+})
+
+test_that("the older `on =` reads as `label`, its label as `label_off`", {
+  d <- data.frame(x = 1:3)
+  rlang::reset_message_verbosity("blockr.viz-annotation-on")
+  expect_message(
+    ann <- cb_annotation(
+      "thr <- TRUE #| label = \"Add thresholds\", on = \"Remove thresholds\""
+    ),
+    "deprecated"
+  )
+  expect_identical(ann, list(label = "Remove thresholds",
+                             label_off = "Add thresholds"))
+  # Once per session.
+  expect_no_message(cb_annotation("x <- TRUE #| label = \"A\", on = \"B\""))
+  # A `label_off` written beside `on` wins over the label.
+  expect_identical(
+    cb_annotation("x <- TRUE #| label = \"A\", on = \"B\", label_off = \"C\""),
+    list(label = "B", label_off = "C")
+  )
+
+  p <- cb_parse(script_of(
+    "thr <- TRUE #| label = \"Add thresholds\", on = \"Remove thresholds\"",
+    "data"
+  ))
+  specs <- cb_specs(p, d, list())
+  args <- script_title_args(list(), specs, list())
+  expect_identical(resolve_title_template("[{@thr}]", d, args),
+                   "Remove thresholds")
+  expect_identical(script_control_records(specs)[[1L]]$label_off,
+                   "Add thresholds")
 })
 
 test_that("#| select(multiple = TRUE) makes a one-value factor a multi-select", {

@@ -1,4 +1,4 @@
-// blockr.viz bundle bb5e83195ee7b14d9c6a50497be691e5, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle b2491a9855cfeb5b2d4151d4cb0a4f2b, built by tools/bundle.js. Do not edit.
 // sources: core/namespace.js core/util.js core/lazy.js core/tooltip.js core/scope.js core/busy.js core/binding.js core/download.js core/capture.js core/titles.js core/title-words.js core/ticks.js core/slot-pair.js core/gear/tray-nav.js core/gear/sections.js core/gear/tiles.js core/gear/icons.js core/gear/controls.js core/gear/range.js core/gear/ticks.js core/gear/profile.js core/gear/tray.js core/gear/counts.js core/gear/focus.js core/gear/lines-warn.js core/gear/engine.js core/frame.js core/data-view.js core/script-band.js spec/chart.js spec/table.js
 // --- core/namespace.js
 // @ts-check
@@ -1639,7 +1639,7 @@
       const c = document.createElement('span');
       c.className = 'blockr-slot-offer';
       const how = gear.slot(key);
-      c.textContent = '+ ' + (how ? how.label : gear.label(key));
+      c.textContent = '+ ' + (how ? how.offer || how.label : gear.label(key));
       wire(ps, c, () => openSlot(key, c));
       el.appendChild(c);
     }
@@ -4545,7 +4545,7 @@
                      fromText: (/** @type {string} */ s) => s };
       switch (sp.kind) {
         case 'segmented':
-          return { kind: 'flag', value: value === true || value === 'on', set, label };
+          return { kind: 'flag', value: value === true || value === 'on', set, label, offer: sp.label_off };
         case 'number': {
           const num = (/** @type {unknown} */ x) => (typeof x === 'number' ? x : null);
           const lo = num(sp.min), hi = num(sp.max);
