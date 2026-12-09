@@ -423,6 +423,24 @@ test('x_ranges shade x, direct labels name the lines and make room', () => {
   assert.ok(opt.grid.right > 5);
 });
 
+test('x_ranges and y_ranges: one name shades where both meet, an open end runs to the edge', () => {
+  const L = (a, b) => [{ value: a, label: null }, { value: b, label: null }];
+  const { opt } = build({ x: 'DAY', y: 'VAL', x_ranges: { Q: L(10, null), Early: L(null, 3) },
+                          y_ranges: { Q: L(6, null), Low: L(0, 2) } });
+  const host = opt.series.find((s) => s.markArea);
+  assert.deepStrictEqual(plain(host.markArea.data), [
+    [{ name: 'Q', xAxis: 10, yAxis: 6, label: { position: 'insideTopRight' } }, {}],
+    [{ name: 'Early' }, { xAxis: 3 }],
+    [{ name: 'Low', yAxis: 0 }, { yAxis: 2 }]
+  ]);
+  // On a log y a start at or below zero sits on the floor; an end there drops the shade.
+  const log = build({ x: 'DAY', y: 'VAL', y_transform: 'log10',
+                      y_ranges: { Low: L(0, 4), Gone: L(1, -1) } }).opt;
+  const d = log.series.find((s) => s.markArea).markArea.data;
+  assert.strictEqual(d.length, 1);
+  assert.ok(d[0][0].yAxis > 0 && d[0][1].yAxis === 4);
+});
+
 test('an area fills and stacks a colour split, from zero, without dots', () => {
   const { opt } = build({ type: 'area', color: 'ARM' });
   const areas = opt.series.filter((s) => s.areaStyle);

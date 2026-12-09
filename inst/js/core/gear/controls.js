@@ -37,7 +37,7 @@
   /** @type {Record<string, string>} */
   const PLACEHOLDERS = {
     lines: 'e.g. 4 or Target: 4; Max: 6',
-    ranges: 'e.g. Recession: 2008-01-01 to 2009-06-30'
+    ranges: 'e.g. Recession: 2008-01-01 to 2009-06-30; High: 100 to auto'
   };
 
   // -- values as text ---------------------------------------------------------
@@ -81,8 +81,10 @@
       const part = raw.trim();
       if (!part) continue;
       const m = /^(.*?):\s+(.*)$/.exec(part);
-      const span = (m ? m[2] : part).split(/\s+to\s+/i).map((b) => scalar(b.trim()));
-      if (span.length !== 2 || span.some((b) => b === '')) continue;
+      // "auto" (or nothing) is an open end, to the axis edge.
+      const span = (m ? m[2] : part).split(/\s+to\s+/i)
+        .map((b) => (/^(auto)?$/i.test(b.trim()) ? null : scalar(b.trim())));
+      if (span.length !== 2 || span.every((b) => b == null)) continue;
       n += 1;
       const name = (m && m[1].trim()) || 'Range ' + n;
       out[name] = span.map((value) => ({ value, label: null }));
@@ -101,7 +103,7 @@
     const parse = arg.gear && arg.gear.parse;
     if (parse === 'ranges') {
       return Object.entries(/** @type {Record<string, unknown>} */ (value)).map(([name, span]) =>
-        name + ': ' + labelled(span).map((b) => String(b.value)).join(' to ')).join('; ');
+        name + ': ' + labelled(span).map((b) => (b.value == null ? 'auto' : String(b.value))).join(' to ')).join('; ');
     }
     if (parse === 'lines') {
       return labelled(value).map((l) => (l.label ? l.label + ': ' : '') + String(l.value)).join('; ');

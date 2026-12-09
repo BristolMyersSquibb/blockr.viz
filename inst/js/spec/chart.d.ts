@@ -41,6 +41,7 @@ interface ChartConfig {
   linetype: string | null;
   shape: string | null;
   x_ranges: Record<string, { value: number | string; label: string | null }[]> | null;
+  y_ranges: Record<string, { value: number | string; label: string | null }[]> | null;
   legend: 'bottom' | 'top' | 'marks' | 'none';
   highlight: Record<string, { value: number | string; label: string | null }[]> | null;
   smoother: 'none' | 'lm' | 'loess';

@@ -229,7 +229,9 @@ check_values <- function(x, arg) {
     x <- format(x)
   }
   x <- json_atomic(x)
-  if (!is.atomic(x) || anyNA(x)) {
+  # An open end (a shaded range's "auto") is NA; not both.
+  na_ok <- isTRUE(arg$type$open) && !all(is.na(x))
+  if (!is.atomic(x) || (anyNA(x) && !na_ok)) {
     value_fail("must be numbers or strings without NA, not ", value_text(x))
   }
   out <- if (is.numeric(x)) as.numeric(x) else as.character(x)

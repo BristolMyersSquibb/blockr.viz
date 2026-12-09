@@ -397,6 +397,9 @@ test('text: lines and ranges parse into their wire forms and back', () => {
   assert.deepEqual(r, { Recession: [{ value: '2008-01-01', label: null }, { value: '2009-06-30', label: null }],
                         'Range 2': [{ value: 2, label: null }, { value: 4, label: null }] });
   assert.equal(C.toText(spec.x_ranges, r), 'Recession: 2008-01-01 to 2009-06-30; Range 2: 2 to 4');
+  const open = plain(C.fromText(spec.y_ranges, "Hy's Law: 2 to auto; auto to auto"));
+  assert.deepEqual(open, { "Hy's Law": [{ value: 2, label: null }, { value: null, label: null }] });
+  assert.equal(C.toText(spec.y_ranges, open), "Hy's Law: 2 to auto");
 });
 
 test('text: a string commits on blur, Escape restores, empty is ""', () => {

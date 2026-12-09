@@ -107,7 +107,8 @@ spec_type <- function(x) {
 #
 # - `type_values(of)`: values of the column another argument names
 #   (reference lines on x). With `of = NULL`, of a column named elsewhere,
-#   such as the entry name of a `type_named()` list.
+#   such as the entry name of a `type_named()` list. `open = TRUE` takes NA
+#   for an open end, as a shaded range's "3 to auto".
 # - `type_record(...)`: one record, or `NULL`. The fields are given by name
 #   as types (`column = "column"`), as `viz_arg()` entries when a field
 #   needs values, a default or `required`, or all at once as a spec
@@ -120,8 +121,8 @@ spec_type <- function(x) {
 #   a label, and whose values have the type `value` (a type, or a
 #   `viz_arg()`): `highlight = list(country = "Switzerland")`,
 #   `x_ranges = list(Recession = c(from, to))`. `max` caps the entries.
-type_values <- function(of = NULL) {
-  structure(list(name = "values", of = of), class = "viz_type")
+type_values <- function(of = NULL, open = FALSE) {
+  structure(list(name = "values", of = of, open = open), class = "viz_type")
 }
 
 type_record <- function(..., spec = NULL) {

@@ -52,7 +52,7 @@ DROPPED_ARGS <- list(chart = character(), table = "max_height")
 # The reference's names were never released, so LEGACY_NAMES has no row.
 ADDED_ARGS <- list(chart = c("category", "value", "open", "facet_row", "x_limits", "y_limits",
                                "x_ticks", "y_ticks", "shape", "ref_lines",
-                               "ref_line_colors", "point_opacity"),
+                               "ref_line_colors", "point_opacity", "y_ranges"),
                    table = c("group_rows", "open", "row_sections",
                              "row_groups"))
 REFERENCE_RENAMES <- list(chart = c(y_lines = "value_lines"),

@@ -485,7 +485,9 @@
     /** @type {any[]} */
     const areas = [];
     for (const r of NS.rangesOf(ranges)) {
-      const a = catOf(r.from, cats, true), b = catOf(r.to, cats, true);
+      // An open end is the axis's first or last category.
+      const a = r.from == null ? String(cats[0]) : catOf(r.from, cats, true);
+      const b = r.to == null ? String(cats[cats.length - 1]) : catOf(r.to, cats, true);
       if (a == null || b == null) continue;
       // Both ends past the same edge: the range misses the axis.
       const ia = cats.map(String).indexOf(a), ib = cats.map(String).indexOf(b);

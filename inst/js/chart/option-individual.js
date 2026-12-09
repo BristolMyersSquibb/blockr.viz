@@ -11,6 +11,8 @@
  */
 (function () {
   'use strict';
+  // Room over the plot for the label of a vertical reference line.
+  const V_LINE_LABEL_H = 16;
   const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
   const V = /** @type {VizNamespace} */ (root.Blockr.viz);
   const NS = V.chart;
@@ -265,7 +267,9 @@
       tooltip: isLine ? option.pointParts.lineTooltip(m, look, hover) : option.pointParts.pointTooltip(m, look),
       // Hidden: its selection model is what the chips toggle.
       legend: { show: false },
-      grid: { left: 66, right: 5 + labelPad, top: NS.PLOT_TOP,
+      // A vertical reference line's label sits above the plot, where a facet
+      // strip would cover it: the plot moves down to make room.
+      grid: { left: 66, right: 5 + labelPad, top: NS.PLOT_TOP + (NS.labelled(cfg.x_lines).length ? V_LINE_LABEL_H : 0),
               bottom: 52 + (xlab ? xlab.bottom : 0) },
       xAxis: crowd ? [xAxis, scrimAxis] : xAxis,
       yAxis: crowd ? [yAxis, scrimAxis] : yAxis,

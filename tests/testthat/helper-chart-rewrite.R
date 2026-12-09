@@ -196,7 +196,7 @@ record_computed <- function(x) {
 # recorded state.
 record_rw_new_args <- c("open", "facet_row", "x_limits", "y_limits", "x_ticks",
                         "y_ticks", "shape", "ref_lines", "ref_line_colors",
-                        "point_opacity")
+                        "point_opacity", "y_ranges")
 
 record_rw_expected <- function(rec, sc) {
   sel <- function(st) {

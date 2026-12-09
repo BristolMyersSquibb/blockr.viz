@@ -689,6 +689,32 @@
       "slot": false,
       "ctrl": true
     },
+    "y_ranges": {
+      "type": {
+        "name": "named",
+        "value": {
+          "type": {
+            "name": "values"
+          },
+          "nullable": false,
+          "required": true,
+          "slot": false,
+          "ctrl": true
+        }
+      },
+      "nullable": true,
+      "applies": {
+        "only": ["scatter", "line", "area"]
+      },
+      "gear": {
+        "group": "Reference lines",
+        "control": "text",
+        "label": "Shaded (y)",
+        "parse": "ranges"
+      },
+      "slot": false,
+      "ctrl": true
+    },
     "legend": {
       "type": {
         "name": "enum"

@@ -45,6 +45,7 @@ new_chart_block(
   linetype = NULL,
   shape = NULL,
   x_ranges = NULL,
+  y_ranges = NULL,
   legend = "bottom",
   highlight = NULL,
   smoother = "none",
@@ -158,7 +159,9 @@ new_chart_block(
 
 \item{shape}{Column whose values set each point's marker: circle, triangle, diamond, square, rounded square, pin, arrow, then again. Levels in factor order, else sorted; a missing value is a circle. A line chart shows its points when it is set. Default \code{NULL}: all circles.}
 
-\item{x_ranges}{Named stretches of x shaded behind the marks, as \code{list(Recession = c("2008-01-01", "2009-06-30"))}. Text form: "Recession: 2008-01-01 to 2009-06-30; ...". Default \code{NULL}: no ranges.}
+\item{x_ranges}{Named stretches of x shaded behind the marks, as \code{list(Recession = c("2008-01-01", "2009-06-30"))}. \code{NA} is an open end, to the axis edge. An entry \code{y_ranges} has under the same name shades the rectangle of both. Text form: "Recession: 2008-01-01 to 2009-06-30; ...", "auto" for an open end. Default \code{NULL}: no ranges.}
+
+\item{y_ranges}{As \code{x_ranges}, stretches of y shaded across the chart. An entry named as one in \code{x_ranges} shades only where both meet, as \verb{x_ranges = list(Q = c(3, NA)), y_ranges = list(Q = c(2, NA))} for the top right quadrant from x = 3 and y = 2. Default \code{NULL}: no ranges.}
 
 \item{legend}{Where the color legend goes. "marks" writes the names on the marks where the type has room, and keeps the legend elsewhere. One of \code{"bottom"}, \code{"top"}, \code{"marks"}, \code{"none"}. Default: \code{"bottom"}.}
 
@@ -196,7 +199,7 @@ new_chart_block(
 
 \item{bins}{About how many bins x is cut into, at readable breaks. Default: \code{30L}.}
 
-\item{show_n}{Observation counts in labels, e.g. "Female (12)". One of \code{"none"}, \code{"axis"}, \code{"facet"}, \code{"both"}. Default: \code{"none"}.}
+\item{show_n}{Observation counts in labels, e.g. "Female (N = 12)". One of \code{"none"}, \code{"axis"}, \code{"facet"}, \code{"both"}. Default: \code{"none"}.}
 
 \item{missing}{Rows whose category is missing: "level" gives them their own ("(Missing)"; a click on it gives the rows with no value), "drop" removes them from the categories. One of \code{"level"}, \code{"drop"}. Default: \code{"level"}.}
 

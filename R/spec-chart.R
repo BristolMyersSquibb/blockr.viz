@@ -342,16 +342,32 @@ chart_spec_look <- function() {
     ),
 
     x_ranges = chart_arg(
-      type = type_named(type_values()), null = "no ranges",
+      type = type_named(type_values(open = TRUE)), null = "no ranges",
       applies = c("bar", "scatter", "line", "area"),
       gear = gear("Reference lines", "text", "Shaded", parse = "ranges"),
       slot = FALSE,
       describe = paste(
         "Named stretches of x shaded behind the marks, as",
-        "`list(Recession = c(\"2008-01-01\", \"2009-06-30\"))`. Text form:",
-        "\"Recession: 2008-01-01 to 2009-06-30; ...\"."
+        "`list(Recession = c(\"2008-01-01\", \"2009-06-30\"))`. `NA` is an",
+        "open end, to the axis edge. An entry `y_ranges` has under the same",
+        "name shades the rectangle of both. Text form: \"Recession:",
+        "2008-01-01 to 2009-06-30; ...\", \"auto\" for an open end."
       ),
       example = list(Recession = c("2008-01-01", "2009-06-30"))
+    ),
+
+    y_ranges = chart_arg(
+      type = type_named(type_values(open = TRUE)), null = "no ranges",
+      applies = c("scatter", "line", "area"),
+      gear = gear("Reference lines", "text", "Shaded (y)", parse = "ranges"),
+      slot = FALSE,
+      describe = paste(
+        "As `x_ranges`, stretches of y shaded across the chart. An entry",
+        "named as one in `x_ranges` shades only where both meet, as",
+        "`x_ranges = list(Q = c(3, NA)), y_ranges = list(Q = c(2, NA))`",
+        "for the top right quadrant from x = 3 and y = 2."
+      ),
+      example = list(High = c(100, NA))
     ),
 
     waterfall_totals = chart_arg(
@@ -538,7 +554,7 @@ chart_spec <- function() {
     "format", "unit", "y_transform", "x_transform", "x_limits", "y_limits", "x_ticks", "y_ticks",
     "tooltip", "drill",
     "line_width", "point_size", "point_opacity", "connect", "value_lines",
-    "x_lines", "ymin", "ymax", "linetype", "shape", "x_ranges", "legend", "highlight", "smoother",
+    "x_lines", "ymin", "ymax", "linetype", "shape", "x_ranges", "y_ranges", "legend", "highlight", "smoother",
     "identity_line", "box_points", "summary", "whiskers", "connect_centers",
     "band_window", "band_size", "band_min_n", "id", "ref_min", "ref_max",
     "ref_lines", "ref_line_colors",

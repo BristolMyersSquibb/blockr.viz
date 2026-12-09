@@ -42,6 +42,7 @@ new_chart_block <- function(
     linetype = NULL,
     shape = NULL,
     x_ranges = NULL,
+    y_ranges = NULL,
     legend = "bottom",
     highlight = NULL,
     smoother = "none",

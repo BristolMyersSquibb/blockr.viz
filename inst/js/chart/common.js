@@ -17,13 +17,14 @@
    * @param {any} v @returns {{ value: any, label: string | null }[]} */
   const labelled = (v) => (Array.isArray(v) ? v : []);
 
-  /** The `x_ranges` setting, `{name: [from, to]}`, as a list of spans.
+  /** The `x_ranges` or `y_ranges` setting, `{name: [from, to]}`, as a list of spans. A null end
+   * is open; a span with neither end is left out.
    * @param {any} r @returns {{ name: string, from: any, to: any }[]} */
   const rangesOf = (r) => (r && typeof r === 'object' ? Object.entries(r) : [])
     .map(([name, span]) => {
       const s = labelled(span);
       return { name, from: s[0] ? s[0].value : null, to: s[1] ? s[1].value : null };
-    }).filter((x) => x.from != null && x.to != null);
+    }).filter((x) => x.from != null || x.to != null);
 
   // Largest / smallest without spreading into arguments (a RangeError past
   // about 100k values). NaN as soon as one value is NaN, like Math.max.

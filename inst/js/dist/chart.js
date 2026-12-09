@@ -1,4 +1,4 @@
-// blockr.viz bundle 81e922295ca8175f3f2c00ce582209ea, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 61223918eaccc1a8dd7ec840828e742f, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -36,13 +36,14 @@
    * @param {any} v @returns {{ value: any, label: string | null }[]} */
   const labelled = (v) => (Array.isArray(v) ? v : []);
 
-  /** The `x_ranges` setting, `{name: [from, to]}`, as a list of spans.
+  /** The `x_ranges` or `y_ranges` setting, `{name: [from, to]}`, as a list of spans. A null end
+   * is open; a span with neither end is left out.
    * @param {any} r @returns {{ name: string, from: any, to: any }[]} */
   const rangesOf = (r) => (r && typeof r === 'object' ? Object.entries(r) : [])
     .map(([name, span]) => {
       const s = labelled(span);
       return { name, from: s[0] ? s[0].value : null, to: s[1] ? s[1].value : null };
-    }).filter((x) => x.from != null && x.to != null);
+    }).filter((x) => x.from != null || x.to != null);
 
   // Largest / smallest without spreading into arguments (a RangeError past
   // about 100k values). NaN as soon as one value is NaN, like Math.max.
@@ -1903,7 +1904,9 @@
     /** @type {any[]} */
     const areas = [];
     for (const r of NS.rangesOf(ranges)) {
-      const a = catOf(r.from, cats, true), b = catOf(r.to, cats, true);
+      // An open end is the axis's first or last category.
+      const a = r.from == null ? String(cats[0]) : catOf(r.from, cats, true);
+      const b = r.to == null ? String(cats[cats.length - 1]) : catOf(r.to, cats, true);
       if (a == null || b == null) continue;
       // Both ends past the same edge: the range misses the axis.
       const ia = cats.map(String).indexOf(a), ib = cats.map(String).indexOf(b);
@@ -5186,7 +5189,7 @@
     const muted = NS.mutedMark(ink);
 
     return {
-      cfg, ink, m, panel, isLine, dm, lm, crowd, dots, stepMode, floorX, loEnd, hiEnd, isArea,
+      cfg, ink, m, panel, isLine, dm, lm, crowd, dots, stepMode, floorX, floorY, loEnd, hiEnd, isArea,
       lineMarkerPx: BASE_LINE_MARKER * dm,
       // At 0 a scatter's points have no symbol, so nothing catches the cursor. The data stays:
       // the axes and the identity line are ranged on it.
@@ -5359,24 +5362,54 @@
     return series;
   };
 
-  /** `x_ranges`: named stretches of x, shaded behind the marks.
+  /** `x_ranges` and `y_ranges`: named stretches of x (full height) and of y (full width), shaded
+   * behind the marks. An entry both name is the rectangle where they meet. A null end is open, to
+   * the axis edge (the end is left out of the markArea item); on a log axis a start at or below
+   * zero sits on the floor, an end there drops the shade.
    * @param {any} k @param {any[]} series */
   const addRanges = (k, series) => {
-    const { cfg, ink, m, floorX, encodeX } = k;
-    const ranges = NS.rangesOf(cfg.x_ranges);
+    const { cfg, ink, m, floorX, floorY, encodeX } = k;
+    const xs = NS.rangesOf(cfg.x_ranges), ys = NS.rangesOf(cfg.y_ranges);
     const host = series.find((sr) => sr.type === 'line' || sr.type === 'scatter');
-    if (!ranges.length || !host) return;
+    if ((!xs.length && !ys.length) || !host) return;
+    const cat = m.x.type === 'category';
+    /** One end on an axis: undefined leaves it open, null drops the shade.
+     * @param {any} v @param {boolean} start @param {number | null} floor @param {(v: any) => any} enc */
+    const end = (v, start, floor, enc) => {
+      if (v == null) return undefined;
+      if (floor != null && !(Number(v) > 0)) return start ? floor : null;
+      return enc(v);
+    };
+    const encX = (/** @type {any} */ v) => (cat ? NS.axes.catOf(v, m.x.cats || [], true) : encodeX(v));
+    /** @param {any} r @param {'x' | 'y'} ax */
+    const ends = (r, ax) => (ax === 'x'
+      ? [end(r.from, true, floorX, encX), end(r.to, false, floorX, encX)]
+      : [end(r.from, true, floorY, Number), end(r.to, false, floorY, Number)]);
+    const byName = new Map(ys.map((/** @type {any} */ y) => [y.name, y]));
+    /** @type {any[]} */
+    const data = [];
+    /** @param {string} name @param {any[] | null} x @param {any[] | null} y */
+    const push = (name, x, y) => {
+      if ([...(x || []), ...(y || [])].some((v) => v === null)) return;
+      const a = { name: name || '' }, b = {};
+      if (x) { if (x[0] !== undefined) a.xAxis = x[0]; if (x[1] !== undefined) b.xAxis = x[1]; }
+      // Open to the right, the shade can be narrow: its name hangs from the right edge, inside.
+      if (x && x[1] === undefined) a.label = { position: 'insideTopRight' };
+      if (y) { if (y[0] !== undefined) a.yAxis = y[0]; if (y[1] !== undefined) b.yAxis = y[1]; }
+      data.push([a, b]);
+    };
+    for (const r of xs) {
+      const y = cat ? null : byName.get(r.name);
+      push(r.name, ends(r, 'x'), y ? ends(y, 'y') : null);
+    }
+    const xNames = new Set(xs.map((/** @type {any} */ r) => r.name));
+    for (const r of ys) if (cat || !xNames.has(r.name)) push(r.name, null, ends(r, 'y'));
+    if (!data.length) return;
     host.markArea = {
       silent: true,
       itemStyle: { color: ink.muted, opacity: 0.08 },
       label: { position: 'insideTop', color: ink.muted, fontSize: ink.fontSize },
-      // On a category axis an end names its category, as the x lines do.
-      data: ranges.map((/** @type {any} */ r) => (m.x.type === 'category'
-        ? [{ name: r.name || '', xAxis: NS.axes.catOf(r.from, m.x.cats || [], true) },
-           { xAxis: NS.axes.catOf(r.to, m.x.cats || [], true) }]
-        : [{ name: r.name || '', xAxis: floorX != null && !(Number(r.from) > 0) ? floorX : encodeX(r.from) },
-           { xAxis: floorX != null && !(Number(r.to) > 0) ? null : encodeX(r.to) }]))
-        .filter((/** @type {any} */ d) => d[0].xAxis != null && d[1].xAxis != null)
+      data
     };
   };
 
@@ -6028,6 +6061,8 @@
  */
 (function () {
   'use strict';
+  // Room over the plot for the label of a vertical reference line.
+  const V_LINE_LABEL_H = 16;
   const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
   const V = /** @type {VizNamespace} */ (root.Blockr.viz);
   const NS = V.chart;
@@ -6282,7 +6317,9 @@
       tooltip: isLine ? option.pointParts.lineTooltip(m, look, hover) : option.pointParts.pointTooltip(m, look),
       // Hidden: its selection model is what the chips toggle.
       legend: { show: false },
-      grid: { left: 66, right: 5 + labelPad, top: NS.PLOT_TOP,
+      // A vertical reference line's label sits above the plot, where a facet
+      // strip would cover it: the plot moves down to make room.
+      grid: { left: 66, right: 5 + labelPad, top: NS.PLOT_TOP + (NS.labelled(cfg.x_lines).length ? V_LINE_LABEL_H : 0),
               bottom: 52 + (xlab ? xlab.bottom : 0) },
       xAxis: crowd ? [xAxis, scrimAxis] : xAxis,
       yAxis: crowd ? [yAxis, scrimAxis] : yAxis,

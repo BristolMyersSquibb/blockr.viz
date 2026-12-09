@@ -1,4 +1,4 @@
-// blockr.viz bundle b2491a9855cfeb5b2d4151d4cb0a4f2b, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 558bae539aacddf70d850ed5a523dbbf, built by tools/bundle.js. Do not edit.
 // sources: core/namespace.js core/util.js core/lazy.js core/tooltip.js core/scope.js core/busy.js core/binding.js core/download.js core/capture.js core/titles.js core/title-words.js core/ticks.js core/slot-pair.js core/gear/tray-nav.js core/gear/sections.js core/gear/tiles.js core/gear/icons.js core/gear/controls.js core/gear/range.js core/gear/ticks.js core/gear/profile.js core/gear/tray.js core/gear/counts.js core/gear/focus.js core/gear/lines-warn.js core/gear/engine.js core/frame.js core/data-view.js core/script-band.js spec/chart.js spec/table.js
 // --- core/namespace.js
 // @ts-check
@@ -2665,7 +2665,7 @@
   /** @type {Record<string, string>} */
   const PLACEHOLDERS = {
     lines: 'e.g. 4 or Target: 4; Max: 6',
-    ranges: 'e.g. Recession: 2008-01-01 to 2009-06-30'
+    ranges: 'e.g. Recession: 2008-01-01 to 2009-06-30; High: 100 to auto'
   };
 
   // -- values as text ---------------------------------------------------------
@@ -2709,8 +2709,10 @@
       const part = raw.trim();
       if (!part) continue;
       const m = /^(.*?):\s+(.*)$/.exec(part);
-      const span = (m ? m[2] : part).split(/\s+to\s+/i).map((b) => scalar(b.trim()));
-      if (span.length !== 2 || span.some((b) => b === '')) continue;
+      // "auto" (or nothing) is an open end, to the axis edge.
+      const span = (m ? m[2] : part).split(/\s+to\s+/i)
+        .map((b) => (/^(auto)?$/i.test(b.trim()) ? null : scalar(b.trim())));
+      if (span.length !== 2 || span.every((b) => b == null)) continue;
       n += 1;
       const name = (m && m[1].trim()) || 'Range ' + n;
       out[name] = span.map((value) => ({ value, label: null }));
@@ -2729,7 +2731,7 @@
     const parse = arg.gear && arg.gear.parse;
     if (parse === 'ranges') {
       return Object.entries(/** @type {Record<string, unknown>} */ (value)).map(([name, span]) =>
-        name + ': ' + labelled(span).map((b) => String(b.value)).join(' to ')).join('; ');
+        name + ': ' + labelled(span).map((b) => (b.value == null ? 'auto' : String(b.value))).join(' to ')).join('; ');
     }
     if (parse === 'lines') {
       return labelled(value).map((l) => (l.label ? l.label + ': ' : '') + String(l.value)).join('; ');
@@ -5935,6 +5937,32 @@
         "group": "Reference lines",
         "control": "text",
         "label": "Shaded",
+        "parse": "ranges"
+      },
+      "slot": false,
+      "ctrl": true
+    },
+    "y_ranges": {
+      "type": {
+        "name": "named",
+        "value": {
+          "type": {
+            "name": "values"
+          },
+          "nullable": false,
+          "required": true,
+          "slot": false,
+          "ctrl": true
+        }
+      },
+      "nullable": true,
+      "applies": {
+        "only": ["scatter", "line", "area"]
+      },
+      "gear": {
+        "group": "Reference lines",
+        "control": "text",
+        "label": "Shaded (y)",
         "parse": "ranges"
       },
       "slot": false,
