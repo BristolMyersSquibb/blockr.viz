@@ -1,4 +1,4 @@
-// blockr.viz bundle f0642e9359fe9fc099844b07bffa236f, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 42ed2b48917f58955d3949046fdba73b, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -2603,10 +2603,36 @@
     return slots;
   };
 
+  /** `ref_lines` in one distribution panel: each listed column with a finite value among the
+   * panel's rows, at the mean of those values. A cell brings the mean of its rows (`.ref.<col>`)
+   * and their count (`.refn.<col>`, R/chart-cells.R), so the panel's mean weighs each cell by it.
+   * @param {{ rows: any[], ix: any, cfg: Record<string, any>, facet: string }} p
+   * @returns {{ col: string, value: number }[]} */
+  const distributionRefLines = ({ rows, ix, cfg, facet }) => {
+    const cols = /** @type {any[]} */ ([]).concat(cfg.ref_lines || []).filter(Boolean).map(String);
+    if (!cols.length) return [];
+    const facetCol = cfg.facet;
+    const facetRows = (facetCol && facet !== '__all__')
+      ? ix.get(rows, facetCol, 'nz', String(facet)) : rows;
+    /** @type {{ col: string, value: number }[]} */
+    const out = [];
+    for (const col of cols) {
+      let sum = 0, n = 0;
+      for (const r of facetRows) {
+        const v = r['.ref.' + col], k = Number(r['.refn.' + col]);
+        if (v == null || !(k > 0)) continue;
+        const x = Number(v);
+        if (Number.isFinite(x)) { sum += x * k; n += k; }
+      }
+      if (n) out.push({ col, value: sum / n });
+    }
+    return out;
+  };
+
   /**
    * @typedef {{ facet: string, label: string | null, groups: string[], cells: any[],
    *             axisCounts: Map<string, any> | null, ttRep: Record<string, any[]> | null,
-   *             slots: any[] | null }} AggregatedPanel
+   *             slots: any[] | null, refLines: { col: string, value: number }[] }} AggregatedPanel
    * @typedef {{ family: 'aggregated', empty: VizEmpty | null, type: string,
    *             cumulative: boolean, colors: string[], colorScale: any,
    *             levels: string[], split: boolean, distribution: boolean,
@@ -2687,7 +2713,9 @@
         ttRep: ttRep ? (ttRep.get(restrict ? String(fv) : '__all__') || {}) : null,
         slots: (distribution && !out.noValue)
           ? distributionSlots({ rows, ix, cfg, groups, levels: out.levels, facet: fv,
-                                panels: facets.length }) : null
+                                panels: facets.length }) : null,
+        refLines: (distribution && !out.noValue)
+          ? distributionRefLines({ rows, ix, cfg, facet: fv }) : []
       });
     }
     highlightMarks(out, rows, ix, cfg);
@@ -4819,6 +4847,39 @@
     return { valAxis, catAxes: [catAxis, posAxis] };
   };
 
+  /** `ref_lines` on the value axis: a dashed line at each column's mean in the panel
+   * (model-aggregated.js), in its `ref_line_colors` colour (else the reference red), labelled with
+   * the column's label, else its name, as on a scatter (option-individual.js). They join the
+   * `value_lines` on the first series' markLine. The axis ends then take in both, unless a limit
+   * was set (`preset`). Mutates `series[0]` and `valAxis`.
+   * @param {any[]} series @param {any} valAxis @param {boolean} onX @param {any} k
+   * @param {{ min: any, max: any }} preset */
+  const addRefLines = (series, valAxis, onX, k, preset) => {
+    const { cfg, ink, look, panel } = k;
+    const refs = /** @type {{ col: string, value: number }[]} */ (panel.refLines || []);
+    if (!refs.length || !series.length) return;
+    const colours = cfg.ref_line_colors && typeof cfg.ref_line_colors === 'object' ? cfg.ref_line_colors : {};
+    const data = refs.map((r) => {
+      const own = typeof colours[r.col] === 'string' && colours[r.col] ? colours[r.col] : null;
+      const text = NS.axes.axisTitle(look.columns, r.col);
+      return {
+        [onX ? 'xAxis' : 'yAxis']: r.value,
+        lineStyle: { color: own || ink.danger, type: 'dashed', width: 1.5, opacity: 0.8 },
+        // A function: a name with braces is not an ECharts template.
+        label: { show: true, position: onX ? 'start' : 'insideEndTop', color: own || ink.muted,
+                 fontSize: ink.fontSize, fontWeight: 400, formatter: () => text }
+      };
+    });
+    const ml = series[0].markLine;
+    series[0].markLine = ml ? { ...ml, data: [...ml.data, ...data] }
+      : { silent: true, symbol: 'none', data };
+    const typed = /** @type {{ value: any }[]} */ (NS.labelled(cfg.value_lines))
+      .map((x) => Number(x.value)).filter(Number.isFinite);
+    const edges = NS.axes.lineEdges([...typed, ...refs.map((r) => r.value)], !valAxis.scale);
+    if (preset.min == null) valAxis.min = edges.min;
+    if (preset.max == null) valAxis.max = edges.max;
+  };
+
   /**
    * @param {any} m @param {any} panel @param {any} look @param {number} plotW
    */
@@ -4835,7 +4896,9 @@
     const { xlab, gut } = cat;
     const bottomBase = 46 + (xlab ? xlab.bottom : 0);
     const { valAxis, catAxes } = distAxes(k, cat);
+    const preset = { min: valAxis.min, max: valAxis.max };
     NS.axes.addValueLines(series, valAxis, !vertical, false, cfg.value_lines, ink);
+    addRefLines(series, valAxis, !vertical, k, preset);
     const onPos = vertical ? { xAxisIndex: 1 } : { yAxisIndex: 1 };
     const allSeries = [...series, ...pointSeries].map((s) => ({ ...s, ...onPos }));
     return {

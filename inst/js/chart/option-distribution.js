@@ -365,6 +365,39 @@
     return { valAxis, catAxes: [catAxis, posAxis] };
   };
 
+  /** `ref_lines` on the value axis: a dashed line at each column's mean in the panel
+   * (model-aggregated.js), in its `ref_line_colors` colour (else the reference red), labelled with
+   * the column's label, else its name, as on a scatter (option-individual.js). They join the
+   * `value_lines` on the first series' markLine. The axis ends then take in both, unless a limit
+   * was set (`preset`). Mutates `series[0]` and `valAxis`.
+   * @param {any[]} series @param {any} valAxis @param {boolean} onX @param {any} k
+   * @param {{ min: any, max: any }} preset */
+  const addRefLines = (series, valAxis, onX, k, preset) => {
+    const { cfg, ink, look, panel } = k;
+    const refs = /** @type {{ col: string, value: number }[]} */ (panel.refLines || []);
+    if (!refs.length || !series.length) return;
+    const colours = cfg.ref_line_colors && typeof cfg.ref_line_colors === 'object' ? cfg.ref_line_colors : {};
+    const data = refs.map((r) => {
+      const own = typeof colours[r.col] === 'string' && colours[r.col] ? colours[r.col] : null;
+      const text = NS.axes.axisTitle(look.columns, r.col);
+      return {
+        [onX ? 'xAxis' : 'yAxis']: r.value,
+        lineStyle: { color: own || ink.danger, type: 'dashed', width: 1.5, opacity: 0.8 },
+        // A function: a name with braces is not an ECharts template.
+        label: { show: true, position: onX ? 'start' : 'insideEndTop', color: own || ink.muted,
+                 fontSize: ink.fontSize, fontWeight: 400, formatter: () => text }
+      };
+    });
+    const ml = series[0].markLine;
+    series[0].markLine = ml ? { ...ml, data: [...ml.data, ...data] }
+      : { silent: true, symbol: 'none', data };
+    const typed = /** @type {{ value: any }[]} */ (NS.labelled(cfg.value_lines))
+      .map((x) => Number(x.value)).filter(Number.isFinite);
+    const edges = NS.axes.lineEdges([...typed, ...refs.map((r) => r.value)], !valAxis.scale);
+    if (preset.min == null) valAxis.min = edges.min;
+    if (preset.max == null) valAxis.max = edges.max;
+  };
+
   /**
    * @param {any} m @param {any} panel @param {any} look @param {number} plotW
    */
@@ -381,7 +414,9 @@
     const { xlab, gut } = cat;
     const bottomBase = 46 + (xlab ? xlab.bottom : 0);
     const { valAxis, catAxes } = distAxes(k, cat);
+    const preset = { min: valAxis.min, max: valAxis.max };
     NS.axes.addValueLines(series, valAxis, !vertical, false, cfg.value_lines, ink);
+    addRefLines(series, valAxis, !vertical, k, preset);
     const onPos = vertical ? { xAxisIndex: 1 } : { yAxisIndex: 1 };
     const allSeries = [...series, ...pointSeries].map((s) => ({ ...s, ...onPos }));
     return {

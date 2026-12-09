@@ -106,6 +106,16 @@ function chartCells(data, config, columns) {
       if (cfg.box_points === 'outliers') out['.out'] = stats.map((s) => s.out);
     }
   }
+  if (dist && value) {
+    // A `ref_lines` column: the mean of its finite values per cell, and their count.
+    for (const c of list(cfg.ref_lines).filter(has)) {
+      const vals = cells.map((rs) => rs.map((r) => r[c])
+        .filter((v) => v != null && v !== '' && typeof v !== 'boolean')
+        .map(Number).filter(Number.isFinite));
+      out['.ref.' + c] = vals.map((vs) => (vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : null));
+      out['.refn.' + c] = vals.map((vs) => vs.length);
+    }
+  }
   if (cfg.missing === 'drop') {
     const drop = cells.map((rs) => keys.some((c) => str(rs[0][c]) === ''));
     if (drop.some(Boolean)) out['.drop'] = drop;

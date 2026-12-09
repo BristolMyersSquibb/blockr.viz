@@ -518,20 +518,20 @@ chart_spec_lines <- function() {
 
     ref_lines = chart_arg(
       type = "columns", null = "no lines",
-      applies = c("scatter", "line", "area"),
+      applies = c("scatter", "line", "area", "boxplot", "pointrange"),
       gear = gear("Reference lines", "columns", "From columns"),
       slot = FALSE,
       describe = paste(
         "Columns holding reference limits (a normal range, grade",
         "thresholds). Per panel, each column with a value in the panel's rows",
-        "draws a dashed horizontal line at the mean of those values,",
+        "draws a dashed line across the value axis at the mean of those values,",
         "labelled with the column's label, else its name."
       )
     ),
 
     ref_line_colors = chart_arg(
       type = type_named("string"), null = "the reference line color",
-      applies = c("scatter", "line", "area"),
+      applies = c("scatter", "line", "area", "boxplot", "pointrange"),
       slot = FALSE,
       describe = paste(
         "Colors of the `ref_lines`, by column, as",

@@ -986,7 +986,7 @@
       },
       "nullable": true,
       "applies": {
-        "only": ["scatter", "line", "area"]
+        "only": ["scatter", "line", "area", "boxplot", "pointrange"]
       },
       "gear": {
         "group": "Reference lines",
@@ -1011,7 +1011,7 @@
       },
       "nullable": true,
       "applies": {
-        "only": ["scatter", "line", "area"]
+        "only": ["scatter", "line", "area", "boxplot", "pointrange"]
       },
       "slot": false,
       "ctrl": true

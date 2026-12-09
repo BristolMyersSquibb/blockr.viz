@@ -222,10 +222,36 @@
     return slots;
   };
 
+  /** `ref_lines` in one distribution panel: each listed column with a finite value among the
+   * panel's rows, at the mean of those values. A cell brings the mean of its rows (`.ref.<col>`)
+   * and their count (`.refn.<col>`, R/chart-cells.R), so the panel's mean weighs each cell by it.
+   * @param {{ rows: any[], ix: any, cfg: Record<string, any>, facet: string }} p
+   * @returns {{ col: string, value: number }[]} */
+  const distributionRefLines = ({ rows, ix, cfg, facet }) => {
+    const cols = /** @type {any[]} */ ([]).concat(cfg.ref_lines || []).filter(Boolean).map(String);
+    if (!cols.length) return [];
+    const facetCol = cfg.facet;
+    const facetRows = (facetCol && facet !== '__all__')
+      ? ix.get(rows, facetCol, 'nz', String(facet)) : rows;
+    /** @type {{ col: string, value: number }[]} */
+    const out = [];
+    for (const col of cols) {
+      let sum = 0, n = 0;
+      for (const r of facetRows) {
+        const v = r['.ref.' + col], k = Number(r['.refn.' + col]);
+        if (v == null || !(k > 0)) continue;
+        const x = Number(v);
+        if (Number.isFinite(x)) { sum += x * k; n += k; }
+      }
+      if (n) out.push({ col, value: sum / n });
+    }
+    return out;
+  };
+
   /**
    * @typedef {{ facet: string, label: string | null, groups: string[], cells: any[],
    *             axisCounts: Map<string, any> | null, ttRep: Record<string, any[]> | null,
-   *             slots: any[] | null }} AggregatedPanel
+   *             slots: any[] | null, refLines: { col: string, value: number }[] }} AggregatedPanel
    * @typedef {{ family: 'aggregated', empty: VizEmpty | null, type: string,
    *             cumulative: boolean, colors: string[], colorScale: any,
    *             levels: string[], split: boolean, distribution: boolean,
@@ -306,7 +332,9 @@
         ttRep: ttRep ? (ttRep.get(restrict ? String(fv) : '__all__') || {}) : null,
         slots: (distribution && !out.noValue)
           ? distributionSlots({ rows, ix, cfg, groups, levels: out.levels, facet: fv,
-                                panels: facets.length }) : null
+                                panels: facets.length }) : null,
+        refLines: (distribution && !out.noValue)
+          ? distributionRefLines({ rows, ix, cfg, facet: fv }) : []
       });
     }
     highlightMarks(out, rows, ix, cfg);

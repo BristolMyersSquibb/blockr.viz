@@ -109,7 +109,13 @@ cells_cases <- list(
   boxplot_outliers = list(type = "boxplot", category = "term", color = "sev",
                           value = "val", whiskers = "p10_p90",
                           box_points = "outliers"),
-  boxplot_no_value = list(type = "boxplot", category = "term")
+  boxplot_no_value = list(type = "boxplot", category = "term"),
+  boxplot_ref_lines = list(type = "boxplot", category = "term", color = "sev",
+                           facet = "arm", value = "val",
+                           ref_lines = c("val", "id", "gone")),
+  pointrange_ref_lines = list(type = "pointrange", category = "term",
+                              value = "val", ref_lines = "val"),
+  bar_ref_lines = list(type = "bar", category = "term", ref_lines = "val")
 )
 
 for (nm in names(cells_cases)) {

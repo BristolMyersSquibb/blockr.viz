@@ -191,7 +191,7 @@ new_chart_block(
 
 \item{ref_max}{Column holding an upper reference limit per row, as \code{ref_min}. Default \code{NULL}: no upper limit.}
 
-\item{ref_lines}{Columns holding reference limits (a normal range, grade thresholds). Per panel, each column with a value in the panel's rows draws a dashed horizontal line at the mean of those values, labelled with the column's label, else its name. Default \code{NULL}: no lines.}
+\item{ref_lines}{Columns holding reference limits (a normal range, grade thresholds). Per panel, each column with a value in the panel's rows draws a dashed line across the value axis at the mean of those values, labelled with the column's label, else its name. Default \code{NULL}: no lines.}
 
 \item{ref_line_colors}{Colors of the \code{ref_lines}, by column, as \code{list(LLN = "#4DAF4A", ULN = "#4DAF4A")}. A column without one takes the reference line color. Default \code{NULL}: the reference line color.}
 

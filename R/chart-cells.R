@@ -33,6 +33,9 @@
 #   .out                box_points = "outliers": the values beyond the
 #                       whiskers (a list). The one column that can grow with
 #                       the rows: every outlier is sent, as every one is drawn.
+#   .ref.<col>          a `ref_lines` column: the mean of its finite values
+#                       in the cell, with .refn.<col> the count of them, so
+#                       the browser can take a panel's mean over its cells.
 #
 # The numbers are table_aggregate()'s and chart_dist_stats()'s, the engines
 # of the chart's Summary table and its Excel download.
@@ -86,6 +89,7 @@ chart_cells_args <- function(v, data) {
            points = box && identical(v$box_points, "outliers"),
            id = col(v$id))
     },
+    ref = if (dist && length(value)) col(v$ref_lines),
     drill = drill,
     hl_col = hl_col,
     hl_values = if (length(hl_col)) chart_labelled_values(hl[[1L]])
@@ -95,7 +99,7 @@ chart_cells_args <- function(v, data) {
 # The columns of `data` the cells are computed from.
 chart_cells_cols <- function(a) {
   unique(c(unlist(a[c("facets", "category", "color", "value", "sort",
-                      "tooltip", "label", "id", "drill", "hl_col")],
+                      "tooltip", "label", "id", "drill", "hl_col", "ref")],
                   use.names = FALSE), a$dist$id))
 }
 
@@ -131,6 +135,9 @@ chart_cells <- function(data, a) {
   }
   if (!is.null(a$dist)) {
     out <- cbind(out, cell_dist(data, g, cells, a))
+  }
+  for (col in a$ref) {
+    out <- cbind(out, cell_ref(data[[col]], g, cells, col))
   }
   if (a$drop) {
     dropping <- if (isTRUE(a$category_unset)) {
@@ -171,6 +178,19 @@ is_chart_cells <- function(df) isTRUE(attr(df, "blockr_cells"))
 chart_levels <- function(x) {
   lv <- unique(cell_text(x))
   utils::head(lv[!is.na(lv) & nzchar(lv)], 500L)
+}
+
+# A `ref_lines` column per cell: the mean of its finite values
+# (`.ref.<col>`, NA without one) and their count (`.refn.<col>`).
+cell_ref <- function(x, g, cells, col) {
+  num <- if (is.logical(x)) rep(NA_real_, length(x)) else cell_number(x, NA_real_)
+  ok <- is.finite(num)
+  n <- tabulate(g[ok], cells)
+  sum <- vapply(split(num[ok], factor(g[ok], levels = seq_len(cells))),
+                sum, numeric(1L), USE.NAMES = FALSE)
+  out <- data.frame(ifelse(n > 0L, sum / n, NA_real_), n)
+  names(out) <- paste0(c(".ref.", ".refn."), col)
+  out
 }
 
 # The aggregate per cell. table_aggregate() groups by the cell index, so
