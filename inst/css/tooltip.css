@@ -20,6 +20,28 @@
   font-size: 12px;
   line-height: 20px;
 }
+/* On a card with a max width (chart/tooltip.js) a long value wraps in its
+   own column. The label keeps its line up to half the card. */
+.vz-tt-row > .vz-tt-label {
+  flex: 0 0 auto;
+  max-width: 50%;
+  align-self: flex-start;
+}
+.vz-tt-value {
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+/* A muted line of its own (core/tooltip.js note()); under a row with a
+   swatch it starts where that row's label does. */
+.vz-tt-row.vz-tt-label {
+  display: block;
+  line-height: 16px;
+  margin-bottom: 3px;
+}
+.vz-tt-row:has(> .vz-tt-sw) + .vz-tt-row.vz-tt-label {
+  padding-left: 16px;
+}
 .vz-tt-sw {
   flex: 0 0 auto;
   width: 10px;

@@ -482,12 +482,15 @@
       typeof val[2 + i] === 'number' ? V.util.num3(val[2 + i]) : val[2 + i]
     ])).filter((/** @type {[string, any]} */ [, v]) => v != null && v !== '');
 
-  /** The tooltip fields as a "  (col: v, col2: v2)" suffix on a line's row.
+  /** The tooltip fields under a line's row: a row each when the card shows one
+   * line, one muted line of "col: v · col2: v2" under each row when it shows
+   * several, so a card of many lines does not grow by a row per field.
    * @param {any} m @param {any} look */
-  const ttSuffixOf = (m, look) => (/** @type {any} */ val) => {
+  const ttRowsOf = (m, look) => (/** @type {any} */ val, /** @type {boolean} */ alone) => {
     const pairs = ttPairs(m, look, val);
-    return pairs.length
-      ? '  (' + pairs.map(([t, v]) => V.util.esc(t) + ': ' + V.util.esc(v)).join(', ') + ')' : '';
+    if (!pairs.length) return '';
+    if (alone) return pairs.map(([t, v]) => V.tooltip.row(V.util.esc(t), V.util.esc(v))).join('');
+    return V.tooltip.note(pairs.map(([t, v]) => V.util.esc(t) + ': ' + V.util.esc(v)).join(' \u00b7 '));
   };
 
   /**
@@ -498,7 +501,7 @@
    */
   const lineTooltip = (m, look, hover) => {
     const title = (/** @type {any} */ col) => NS.axes.axisTitle(look.columns, col);
-    const ttSuffix = ttSuffixOf(m, look);
+    const ttRows = ttRowsOf(m, look);
     const vf = NS.valueFormat(look.cfg);
     return {
       trigger: 'axis',
@@ -532,10 +535,11 @@
         // Highest first, the order the lines stack in at the crosshair.
         rows.sort((/** @type {any} */ a, /** @type {any} */ b) =>
           (Number(b.value[1]) || 0) - (Number(a.value[1]) || 0));
+        const alone = rows.length === 1;
         const lines = rows.slice(0, TT_ROW_CAP).map((/** @type {any} */ p) => {
           const nm = m.splitCol ? V.util.esc(p.seriesName) : V.util.esc(title(m.y.col));
-          return V.tooltip.row(nm, (vf ? vf(p.value[1]) : V.util.num3(p.value[1])) + ttSuffix(p.value),
-                           m.splitCol ? p.color : null, null);
+          return V.tooltip.row(nm, vf ? vf(p.value[1]) : V.util.num3(p.value[1]),
+                           m.splitCol ? p.color : null, null) + ttRows(p.value, alone);
         });
         if (rows.length > TT_ROW_CAP) lines.push(V.tooltip.note('+' + (rows.length - TT_ROW_CAP) + ' more'));
         return V.tooltip.head(V.util.esc(head)) + lines.join('');

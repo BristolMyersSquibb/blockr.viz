@@ -217,8 +217,22 @@ test('line tooltip: x in the headline, the line and its tooltip fields by label'
                                          value: [3, 6, 'S02'] }]);
   assert.match(html, /Study Day: 3/);
   assert.match(html, /Analysis Value/);
-  assert.match(html, /Subject: S02/);
+  assert.match(html, /Subject<\/span><span class="vz-tt-value">S02</);
   noBareName(html, 'line tooltip');
+});
+
+test('line tooltip: a field is a row of its own under one line, a muted line under several', () => {
+  const { opt } = ind({ type: 'line', x: 'ADY', y: 'AVAL', color: 'SEX',
+                        tooltip: ['USUBJID', 'AVISIT'] });
+  const one = opt.tooltip.formatter([{ seriesType: 'line', seriesIndex: 0, seriesName: 'M',
+                                        value: [3, 6, 'S02', 'WEEK 2'] }]);
+  assert.match(one, /<span class="vz-tt-value">6<\/span>/);
+  assert.match(one, /Subject<\/span><span class="vz-tt-value">S02</);
+  const two = opt.tooltip.formatter([
+    { seriesType: 'line', seriesIndex: 0, seriesName: 'M', value: [3, 6, 'S02', 'WEEK 2'] },
+    { seriesType: 'line', seriesIndex: 1, seriesName: 'F', value: [3, 4, 'S05', 'WEEK 2'] }]);
+  assert.match(two, /<div class="vz-tt-row vz-tt-label">Subject: S02 \u00b7 [^<]*: WEEK 2<\/div>/);
+  assert.doesNotMatch(two, /\(Subject/);
 });
 
 test('gantt tooltip: lane, interval, colour, series and fields by label', () => {

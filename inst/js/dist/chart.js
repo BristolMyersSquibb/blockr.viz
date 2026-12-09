@@ -1,4 +1,4 @@
-// blockr.viz bundle 61223918eaccc1a8dd7ec840828e742f, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle f0642e9359fe9fc099844b07bffa236f, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -453,6 +453,9 @@
       .map((p) => V.tooltip.row(V.util.esc(p[0]), V.util.esc(p[1])))
       .join('');
 
+  /** The widest a tooltip card gets, in px. */
+  const MAX_W = 320;
+
   /** The raised card every tooltip sits on; mutates the option. @param {any} option @param {Ink} ink */
   const cardTooltip = (option, ink) => {
     const tts = Array.isArray(option.tooltip) ? option.tooltip
@@ -462,7 +465,10 @@
         backgroundColor: ink.raised, borderColor: ink.border, borderWidth: 1,
         padding: [6, 10],
         textStyle: { color: ink.text, fontSize: 12, fontFamily: ink.face },
-        extraCssText: 'border-radius:8px;box-shadow:' + ink.shadow + ';'
+        // ECharts sets white-space:nowrap on the card; long values wrap
+        // at MAX_W instead of stretching it.
+        extraCssText: 'border-radius:8px;white-space:normal;max-width:' + MAX_W + 'px;' +
+          'box-shadow:' + ink.shadow + ';'
       });
     }
     return option;
@@ -5545,12 +5551,15 @@
       typeof val[2 + i] === 'number' ? V.util.num3(val[2 + i]) : val[2 + i]
     ])).filter((/** @type {[string, any]} */ [, v]) => v != null && v !== '');
 
-  /** The tooltip fields as a "  (col: v, col2: v2)" suffix on a line's row.
+  /** The tooltip fields under a line's row: a row each when the card shows one
+   * line, one muted line of "col: v · col2: v2" under each row when it shows
+   * several, so a card of many lines does not grow by a row per field.
    * @param {any} m @param {any} look */
-  const ttSuffixOf = (m, look) => (/** @type {any} */ val) => {
+  const ttRowsOf = (m, look) => (/** @type {any} */ val, /** @type {boolean} */ alone) => {
     const pairs = ttPairs(m, look, val);
-    return pairs.length
-      ? '  (' + pairs.map(([t, v]) => V.util.esc(t) + ': ' + V.util.esc(v)).join(', ') + ')' : '';
+    if (!pairs.length) return '';
+    if (alone) return pairs.map(([t, v]) => V.tooltip.row(V.util.esc(t), V.util.esc(v))).join('');
+    return V.tooltip.note(pairs.map(([t, v]) => V.util.esc(t) + ': ' + V.util.esc(v)).join(' \u00b7 '));
   };
 
   /**
@@ -5561,7 +5570,7 @@
    */
   const lineTooltip = (m, look, hover) => {
     const title = (/** @type {any} */ col) => NS.axes.axisTitle(look.columns, col);
-    const ttSuffix = ttSuffixOf(m, look);
+    const ttRows = ttRowsOf(m, look);
     const vf = NS.valueFormat(look.cfg);
     return {
       trigger: 'axis',
@@ -5595,10 +5604,11 @@
         // Highest first, the order the lines stack in at the crosshair.
         rows.sort((/** @type {any} */ a, /** @type {any} */ b) =>
           (Number(b.value[1]) || 0) - (Number(a.value[1]) || 0));
+        const alone = rows.length === 1;
         const lines = rows.slice(0, TT_ROW_CAP).map((/** @type {any} */ p) => {
           const nm = m.splitCol ? V.util.esc(p.seriesName) : V.util.esc(title(m.y.col));
-          return V.tooltip.row(nm, (vf ? vf(p.value[1]) : V.util.num3(p.value[1])) + ttSuffix(p.value),
-                           m.splitCol ? p.color : null, null);
+          return V.tooltip.row(nm, vf ? vf(p.value[1]) : V.util.num3(p.value[1]),
+                           m.splitCol ? p.color : null, null) + ttRows(p.value, alone);
         });
         if (rows.length > TT_ROW_CAP) lines.push(V.tooltip.note('+' + (rows.length - TT_ROW_CAP) + ' more'));
         return V.tooltip.head(V.util.esc(head)) + lines.join('');

@@ -193,7 +193,7 @@
         "fontSize": 12,
         "fontFamily": "\"Open Sans\", system-ui, sans-serif"
        },
-       "extraCssText": "border-radius:8px;box-shadow:0 4px 12px rgba(0, 0, 0, 0.1);"
+       "extraCssText": "border-radius:8px;white-space:normal;max-width:320px;box-shadow:0 4px 12px rgba(0, 0, 0, 0.1);"
       },
       "legend": {
        "show": false
