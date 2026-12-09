@@ -53,6 +53,17 @@ test('limits become the axis min and max, on the value axis whichever way it lie
   assert.deepStrictEqual(plain(ZO.ends({ type: 'line', y_limits: ['1', 'x'] }, 'y', 'value')), [1, null]);
 });
 
+test('a log axis with limits takes its ticks over the limits', () => {
+  const opt = { xAxis: { type: 'log', min: 0.5, max: 5, axisLabel: { customValues: [0.5, 1, 2, 5] } },
+                yAxis: { type: 'log', min: 0.3, max: 3 } };
+  const d = ZO.decorate(opt, { type: 'scatter', x_limits: [0.1, 100], y_limits: [null, 10] });
+  const xt = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
+  assert.deepStrictEqual(plain(d.option.xAxis.axisLabel.customValues), xt);
+  assert.deepStrictEqual(plain(d.option.xAxis.axisTick.customValues), xt);
+  assert.deepStrictEqual(plain(d.option.yAxis.axisLabel.customValues), [0.5, 1, 2, 5, 10]);
+  assert.deepStrictEqual(opt.xAxis.axisLabel.customValues, [0.5, 1, 2, 5], 'the option passed in is unchanged');
+});
+
 /** The chart with a 400 x 300 plot at the origin; the fake converts pixels to equal values. */
 const open = (cfg) => {
   const c = D.open(cfg);

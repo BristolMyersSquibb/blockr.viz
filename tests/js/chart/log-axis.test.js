@@ -95,6 +95,13 @@ test('a guide line at or below zero is left out and counted', () => {
   assert.strictEqual(o.labelNote, 'Log scale: 3 values at or below zero not shown.');
 });
 
+test('a log axis takes in its guide lines, a tick past them', () => {
+  const { opt } = build({ x_transform: 'log10', y_transform: 'log10',
+                          x_lines: [{ value: 200000, label: 'cap' }], value_lines: [{ value: 90, label: null }] });
+  assert.deepStrictEqual([ax(opt.xAxis).min, ax(opt.xAxis).max], [200, 500000]);
+  assert.deepStrictEqual([ax(opt.yAxis).min, ax(opt.yAxis).max], [50, 100]);
+});
+
 test('an interval end at or below zero: the low end is cut at the floor', () => {
   const { opt } = build({ type: 'scatter', x: 'YEAR', y: 'GDP', y_transform: 'log10', ymin: ['LO'], ymax: ['HI'] });
   const y = ax(opt.yAxis);

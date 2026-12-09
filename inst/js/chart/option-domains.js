@@ -85,8 +85,9 @@
       (b ? keys.flatMap((key) => (Array.isArray(b[key]) ? b[key] : [])) : []));
 
   /**
-   * [lo, hi] of the positive values one panel draws along an axis (on y also
-   * the interval ends and the band), or null.
+   * [lo, hi] of the positive values one panel draws along an axis (`x_lines`
+   * on x, `value_lines` on y; on y also the interval ends and the band), or
+   * null.
    * @param {any} m @param {any} panel @param {any} cfg @param {ChartDerived} derived
    * @param {'x' | 'y'} axis
    */
@@ -100,6 +101,11 @@
     };
     const k = axis === 'x' ? 0 : 1;
     for (const s of panel.series) for (const p of s.pts) scan(p[k]);
+    // The fixed guide lines: a threshold beyond the data still shows. A
+    // line on the frame would hide in it, so the end moves a tick past it.
+    for (const l of NS.labelled(axis === 'x' ? cfg.x_lines : cfg.value_lines)) {
+      if (pos(l.value)) { scan(Number(l.value) * 1.01); scan(Number(l.value) / 1.01); }
+    }
     if (axis === 'y') {
       const pairs = intervalPairs(cfg);
       for (const s of panel.series) {

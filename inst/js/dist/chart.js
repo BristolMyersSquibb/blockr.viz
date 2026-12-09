@@ -1,4 +1,4 @@
-// blockr.viz bundle fd7ab86aaaf3604ddfae22fd9e51419c, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle 81e922295ca8175f3f2c00ce582209ea, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -5910,8 +5910,9 @@
       (b ? keys.flatMap((key) => (Array.isArray(b[key]) ? b[key] : [])) : []));
 
   /**
-   * [lo, hi] of the positive values one panel draws along an axis (on y also
-   * the interval ends and the band), or null.
+   * [lo, hi] of the positive values one panel draws along an axis (`x_lines`
+   * on x, `value_lines` on y; on y also the interval ends and the band), or
+   * null.
    * @param {any} m @param {any} panel @param {any} cfg @param {ChartDerived} derived
    * @param {'x' | 'y'} axis
    */
@@ -5925,6 +5926,11 @@
     };
     const k = axis === 'x' ? 0 : 1;
     for (const s of panel.series) for (const p of s.pts) scan(p[k]);
+    // The fixed guide lines: a threshold beyond the data still shows. A
+    // line on the frame would hide in it, so the end moves a tick past it.
+    for (const l of NS.labelled(axis === 'x' ? cfg.x_lines : cfg.value_lines)) {
+      if (pos(l.value)) { scan(Number(l.value) * 1.01); scan(Number(l.value) / 1.01); }
+    }
     if (axis === 'y') {
       const pairs = intervalPairs(cfg);
       for (const s of panel.series) {
@@ -6716,6 +6722,16 @@
     return lim ? [axisValue(lim[0], type), axisValue(lim[1], type)] : [null, null];
   };
 
+  /** A log axis's ticks over its min and max, both set.
+   * @param {any} ax */
+  const logLimitTicks = (ax) => {
+    const t = NS.axes.logTicks(ax.min, ax.max);
+    if (!t) return;
+    const vals = t.ticks.filter((/** @type {number} */ v) => v >= ax.min && v <= ax.max);
+    ax.axisLabel = { ...(ax.axisLabel || {}), customValues: vals };
+    ax.axisTick = { ...(ax.axisTick || {}), customValues: vals };
+  };
+
   /**
    * The option with the limits on its axes and a zoom component per
    * zooming axis. The option passed in is not changed (the memo keeps it).
@@ -6743,6 +6759,9 @@
       if (axisType(ax, key) === 'log') logEnds[key] = [lo, hi];
       if (lo != null) ax.min = lo;
       if (hi != null) ax.max = hi;
+      // A log axis brings its 1-2-5 ticks over the data; with limits they
+      // span the limits instead.
+      if (axisType(ax, key) === 'log' && (lo != null || hi != null)) logLimitTicks(ax);
       NS.ticks.decorateAxis(ax, cfg, role, axisType(ax, key), [lo, hi]);
       axes[0] = ax;
       out[key] = many ? axes : ax;

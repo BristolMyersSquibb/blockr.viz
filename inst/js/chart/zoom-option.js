@@ -84,6 +84,16 @@
     return lim ? [axisValue(lim[0], type), axisValue(lim[1], type)] : [null, null];
   };
 
+  /** A log axis's ticks over its min and max, both set.
+   * @param {any} ax */
+  const logLimitTicks = (ax) => {
+    const t = NS.axes.logTicks(ax.min, ax.max);
+    if (!t) return;
+    const vals = t.ticks.filter((/** @type {number} */ v) => v >= ax.min && v <= ax.max);
+    ax.axisLabel = { ...(ax.axisLabel || {}), customValues: vals };
+    ax.axisTick = { ...(ax.axisTick || {}), customValues: vals };
+  };
+
   /**
    * The option with the limits on its axes and a zoom component per
    * zooming axis. The option passed in is not changed (the memo keeps it).
@@ -111,6 +121,9 @@
       if (axisType(ax, key) === 'log') logEnds[key] = [lo, hi];
       if (lo != null) ax.min = lo;
       if (hi != null) ax.max = hi;
+      // A log axis brings its 1-2-5 ticks over the data; with limits they
+      // span the limits instead.
+      if (axisType(ax, key) === 'log' && (lo != null || hi != null)) logLimitTicks(ax);
       NS.ticks.decorateAxis(ax, cfg, role, axisType(ax, key), [lo, hi]);
       axes[0] = ax;
       out[key] = many ? axes : ax;
