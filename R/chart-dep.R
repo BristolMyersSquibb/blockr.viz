@@ -65,19 +65,31 @@ tooltip_card_dep <- memoise0(function() {
 # (`derived$theme_src`, echart_theme_src()) before it draws, so that
 # `echarts.init(el, name)` resolves the name.
 drilldown_echarts_themes_dep <- memoise0(function() {
-  theme_dir <- echart_theme_dir()
+  ec <- echarts4r_lib_dep()
+  theme_dir <- echart_theme_dir(ec)
   if (!nzchar(theme_dir)) return(NULL)
   htmltools::htmlDependency(
     name = "echarts4r-themes",
-    version = "6.0.0",
+    version = ec$version,
     src = theme_dir,
     script = NULL,
     all_files = TRUE
   )
 })
 
-echart_theme_dir <- function() {
-  system.file("htmlwidgets/lib/echarts-6.0.0/themes", package = "echarts4r")
+# The themes folder next to the ECharts library echarts4r ships
+# (htmlwidgets/lib/echarts-<version>/themes), so it follows the installed
+# echarts4r; "" if there is none.
+echart_theme_dir <- function(ec = echarts4r_lib_dep()) {
+  if (is.null(ec)) return("")
+  system.file(ec$src$file, "themes", package = "echarts4r")
+}
+
+# echarts4r's dependency for the ECharts library itself.
+echarts4r_lib_dep <- function() {
+  deps <- viz_echarts_dep()
+  hit <- Filter(function(d) identical(d$name, "echarts4r"), deps)
+  if (length(hit)) hit[[1L]] else NULL
 }
 
 # The themes the board option offers that come as files

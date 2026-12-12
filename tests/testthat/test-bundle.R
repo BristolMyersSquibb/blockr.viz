@@ -79,10 +79,17 @@ test_that("snapdom and the ECharts themes are not loaded with the page", {
 })
 
 test_that("a theme with a file is named by its served path", {
+  # A NULL dependency means the themes folder was not found in echarts4r:
+  # every file theme would then fall back to the default without a word.
   dep <- drilldown_echarts_themes_dep()
-  skip_if(is.null(dep))
+  expect_false(is.null(dep))
+  expect_true(file.exists(file.path(echart_theme_dir(), "dark.js")))
   expect_null(dep$script)
-  expect_identical(echart_theme_src("dark"), "echarts4r-themes-6.0.0/dark.js")
+  expect_identical(
+    echart_theme_src("dark"),
+    paste0("echarts4r-themes-", dep$version, "/dark.js")
+  )
+  expect_identical(dep$version, echarts4r_lib_dep()$version)
   expect_true(file.exists(file.path(dep$src$file, "purple-passion.js")))
   expect_null(echart_theme_src("default"))
   expect_null(echart_theme_src("blockr"))
