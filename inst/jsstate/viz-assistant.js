@@ -6,8 +6,9 @@
  * the chart's picture() composes them for the downloads (js/chart/export.js).
  *
  * The assistant mounts the block's output in `el`, off screen, and calls
- * capture(). It resolves with { png, width, height }, png a data URL, or with
- * null where the output is no chart, as for a table.
+ * capture(). It resolves with { png, width, height }, png a data URL, with
+ * { text } for a chart that draws only its empty state, or with null where
+ * the output is no chart, as for a table.
  */
 
 const WAIT_MS = 15000;
@@ -29,6 +30,8 @@ async function drawnView(el, signal) {
     const view = out && out._viz && out._viz.view;
     if (view) {
       if (out.dataset.vizView !== "chart") return { name: out.dataset.vizView, view };
+      // An empty state draws no panel, only its message.
+      if (view._blank) return { name: "chart", view, empty: true };
       if (Array.isArray(view._slots) && view._slots.some((/** @type {any} */ s) => s.chart)) return { name: "chart", view };
     } else if (el.childElementCount > 0 && !out && Date.now() - start > 3000) {
       // Another renderer drew the output.
@@ -71,6 +74,10 @@ export default {
   async capture(el, context) {
     const found = await drawnView(el, context && context.signal);
     if (!found || found.name !== "chart") return null;
+    if (found.empty) {
+      const message = (found.view.chartGrid.textContent || "").trim();
+      return { text: `The chart draws no plot, only its empty state${message ? `: "${message}"` : ""}. Its settings or its data leave nothing to plot.` };
+    }
     await finished(found.view);
     const V = /** @type {any} */ (window).Blockr.viz;
     // The picture's background is that of the chart's frame, white where the
