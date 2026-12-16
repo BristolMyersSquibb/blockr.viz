@@ -29,7 +29,7 @@ ctrl_subject <- function(session = shiny::getDefaultReactiveDomain()) {
   }
 
   val <- tryCatch(
-    blockr.core::get_board_option_or_null("study_roles", session),
+    viz_option_or_null("study_roles", session),
     error = function(e) NULL
   )
 

@@ -2,19 +2,10 @@
 
 S3method(as_annotated_df,data.frame)
 S3method(as_annotated_df,default)
-S3method(blockr.assistant::describe_block,chart_block)
 S3method(blockr.core::block_eval,chart_block)
 S3method(blockr.core::block_eval,table_block)
 S3method(blockr.core::board_options,chart_block)
 S3method(blockr.core::board_options,table_block)
-S3method(blockr_deser,chart_block)
-S3method(blockr_deser,heatmap_block)
-S3method(blockr_deser,lane_chart_block)
-S3method(blockr_deser,rank_block)
-S3method(blockr_deser,summarize_table_block)
-S3method(blockr_deser,summary_table_block)
-S3method(blockr_deser,table_block)
-S3method(blockr_deser,tile_block)
 S3method(format,cards_exhibit)
 S3method(format,summarize_exhibit)
 S3method(html_exhibit,cards_exhibit)
@@ -111,18 +102,14 @@ export(write_annotated_xlsx)
 export(write_exhibit_html)
 export(write_exhibit_png)
 export(write_exhibit_pptx)
-importFrom(blockr.core,
-  arg_array,
-  arg_boolean,
-  arg_enum,
-  arg_integer,
-  arg_number,
-  arg_object,
-  arg_string,
-  blockr_deser,
-  new_arg_spec,
-  new_arg_specs,
-  register_blocks
-)
 importFrom(echarts4r,e_charts)
 importFrom(rlang,"%||%")
+export(._BLOCKR_MODULES_)
+export(viz_chart_block)
+export(new_viz_chart_block)
+export(viz_block_rows)
+export(viz_table_block)
+export(new_viz_table_block)
+export(viz_output)
+S3method(blockr.core::output_schema,viz_output)
+S3method(blockr.core::output_requests,viz_output)

@@ -93,7 +93,7 @@ download_footer_text <- function(template, data, user = NULL,
 # board without this one.
 board_download_footer <- function(session = blockr.core::get_session()) {
   tryCatch(
-    blockr.core::get_board_option_or_null("download_footer", session),
+    viz_option_or_null("download_footer", session),
     error = function(e) NULL
   )
 }

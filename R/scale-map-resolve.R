@@ -5,7 +5,7 @@
 # Reactive over the board's "scale_map" option; NULL when the board has none.
 dd_board_scale_map <- function() {
   shiny::reactive({
-    val <- blockr.core::get_board_option_or_null(
+    val <- viz_option_or_null(
       "scale_map", blockr.core::get_session()
     )
     if (is.null(val) || !length(val)) NULL else val

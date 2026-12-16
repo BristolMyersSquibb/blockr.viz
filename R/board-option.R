@@ -21,9 +21,9 @@ new_input_option <- function(option_id, default, input, update, category,
     },
     server = function(..., session) {
       shiny::observeEvent(
-        blockr.core::get_board_option_or_null(option_id, session),
+        viz_option_or_null(option_id, session),
         update(session, option_id,
-               blockr.core::get_board_option_value(option_id, session))
+               viz_option_or_null(option_id, session))
       )
     },
     category = category,

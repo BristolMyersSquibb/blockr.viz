@@ -164,7 +164,7 @@ dt_flat_widths <- function(data, label_col, value_cols, disp_by_col, rotate) {
     # column width -- that is the point of rotating. Value columns size on
     # their CELL content alone (a count needs ~30px, not the 60px+ the
     # header estimator floors at), the stub keeps the standard estimate.
-    stub_w <- blockr.ui::column_widths_px(
+    stub_w <- ui_column_widths_px(
       col_names = label_col,
       col_labels = flat_labels[1L],
       formatted = list(as.character(data[[label_col]]))
@@ -175,7 +175,7 @@ dt_flat_widths <- function(data, label_col, value_cols, disp_by_col, rotate) {
     }, numeric(1))
     return(round(c(stub_w, val_w)))
   }
-  blockr.ui::column_widths_px(
+  ui_column_widths_px(
     col_names = c(label_col, value_cols),
     col_labels = flat_labels,
     formatted = lapply(c(list(as.character(data[[label_col]])), disp_by_col),

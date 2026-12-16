@@ -1,0 +1,276 @@
+/* The chart block's own styles: the panel grid and zoom, the clicked mark's
+   light, the legend band. The frame and the gear are styled by frame.css and
+   gear.css, which the core dependency loads. */
+
+/* ===== Header =====
+   The icons sit on the title's line only. Under a title the sentence runs the
+   full width, below the icons, so an offer ("+ Facet") stays at the end of
+   its line, as in 0.2. The titles box gives its children to the header grid;
+   its padding moves to them. Without a title the sentence takes the title's
+   place beside the icons. */
+.vz-chart > .vz-head > .vz-head__titles { display: contents; }
+.vz-chart > .vz-head > .vz-head__titles > .vz-title {
+  grid-area: titles;
+  min-width: 0;
+  padding: 2px 8px 0 2px;
+}
+.vz-chart > .vz-head > .vz-head__titles > .vz-subtitle {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 0 2px;
+}
+.vz-chart > .vz-head > .vz-head__titles > .vz-title[hidden] + .vz-subtitle {
+  grid-column: auto;
+  grid-area: titles;
+  padding: 2px 8px 0 2px;
+}
+
+/* ===== Vertical gaps =====
+   One set for every chart, single, wrapped or in a grid: a label sits closer
+   to what it names than to anything else. Above the plot itself the panel
+   keeps only room for the top tick label (PLOT_TOP, chart/common.js).
+   --vz-gap-head: the subtitle, or a legend on top, to the first label or plot.
+   --vz-gap-label: a facet title or column label to its panel.
+   --vz-gap-row: one row of panels to the next row's titles or header. */
+.vz-chart {
+  --vz-gap-head: 16px;
+  --vz-gap-label: 4px;
+  --vz-gap-row: 20px;
+}
+/* The gaps under the head are the chart's own: blockr.ui's gear header
+   margin would add to them. */
+.vz-chart > .vz-head { margin-bottom: 0; }
+
+/* ===== Chart grid (faceting) and zoom ===== */
+.vz-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--vz-gap-row) 24px;
+  padding: var(--vz-gap-head) 0 0;
+  margin-left: -10px;
+  margin-right: -10px;
+}
+.vz-chart-grid.vz-chart-grid--single { display: block; }
+/* A grid (facet_row): column levels on top, a header above each row. The
+   strips carry the vertical gaps, so the grid adds none between its rows. */
+.vz-chart-grid.vz-chart-grid--matrix { gap: 0 12px; }
+.vz-chart-strip {
+  font-size: var(--blockr-font-size-xs, 0.75rem);
+  font-weight: var(--blockr-font-weight-semibold, 600);
+  color: var(--blockr-color-text-muted, #6b7280);
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+  /* A long label wraps onto up to three lines; only a fourth is cut with "…". */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+/* Column strips sit on the panels' top edge, so labels of one to three lines
+   leave the panels level. */
+.vz-chart-strip--col { text-align: center; text-transform: uppercase; align-self: end; }
+/* A row header spans the grid, in the subtitle's size: "Sex: F", the column
+   name muted. A row gap above it, the label gap and a little more below, so
+   it heads the panels under it. The first has the head gap above it, or
+   12px under the column labels. */
+.vz-chart-strip--row {
+  font-size: var(--blockr-font-size-sm, 0.8125rem);
+  line-height: 20px;
+  color: var(--blockr-color-text-default, #111827);
+  letter-spacing: normal;
+  /* The grid reaches 10px past the block on each side (margin above); the
+     header starts where the block's text does. */
+  padding: var(--vz-gap-row) 10px calc(var(--vz-gap-label) + 2px);
+}
+.vz-chart-strip--row.vz-chart-strip--first { padding-top: 0; }
+.vz-chart-strip--col ~ .vz-chart-strip--row.vz-chart-strip--first { padding-top: 12px; }
+.vz-chart-strip__name {
+  font-weight: var(--blockr-font-weight-normal, 400);
+  color: var(--blockr-color-text-muted, #6b7280);
+}
+/* A facet strip is a section title centred over its plot (its side padding
+   is the plot's margins, panels.js centreLabels): no card around the panel,
+   no band behind the name. */
+.vz-chart-facet-label {
+  font-size: var(--blockr-font-size-xs, 0.75rem);
+  font-weight: var(--blockr-font-weight-semibold, 600);
+  color: var(--blockr-color-text-muted, #6b7280);
+  text-align: center;
+  padding: 0 0 var(--vz-gap-label);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.vz-chart-panel {
+  width: 100%;
+  /* Anchors the transient drill pulse, which is positioned at the click. */
+  position: relative;
+}
+/* The Select / Zoom switch: blockr.ui's segmented control, icons only. */
+.vz-chart-zoom-mode[hidden] { display: none; }
+.vz-chart-zoom-mode .blockr-segmented__seg { display: inline-flex; align-items: center; padding: 0 6px; }
+/* In the header row while a panel is zoomed (zoom.js): Reset zoom. The chart
+   draws no toolbox icons, so it is the visible way back from a drag-zoom (a
+   double-click is the other). */
+.vz-chart-zoom-reset[hidden] { display: none; }
+
+/* The timeline's time axis, kept in view while a tall chart scrolls
+   (family-timeline.js). It lies over the panel's top band (its negative
+   margin, set with its height), hidden until the axis has scrolled out. */
+.vz-chart-axis-strip {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  visibility: hidden;
+  pointer-events: none;
+  box-shadow: 0 1px 0 var(--blockr-color-border, #e5e7eb);
+}
+
+/* ===== Transient drill ===== */
+/* What a drill click leaves behind when the chart sends its claim to another
+   block (ctrl_target set). The chart holds no selection, so nothing here may
+   look latched: the mark is lit, held just long enough to read, and released.
+   The hold is an animation-delay with `both`: the element shows its first
+   frame for the whole delay and only then starts to leave. The fade is
+   linear, because a long ease-out tail looks like a selection nobody can
+   clear. */
+/* The clicked mark, deepened. The box comes from the clicked zrender element
+   (getBoundingRect and its transform), so it is the mark's own geometry and
+   not a guess from the cursor.
+   `mix-blend-mode: multiply` darkens whatever is under the box, so the mark
+   goes a deeper version of its own colour and comes back. Nothing is added on
+   top, so it needs to know nothing about the palette, the theme or the series
+   colour, and the clicked bar keeps matching its legend swatch. Multiplying
+   against the white plot background changes nothing, so only the mark moves.
+   Same clock as the table's flash (400ms hold, 1400ms linear): the two
+   surfaces are one gesture and should not decay at different rates. Opacity,
+   because it is what interpolates. */
+.vz-chart-flash {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  background: #000;
+  mix-blend-mode: multiply;
+  animation: vz-chart-flash 1400ms linear 400ms both;
+}
+@keyframes vz-chart-flash {
+  from { opacity: 0.22; }
+  to { opacity: 0; }
+}
+/* The fallback for a mark a box cannot trace: a pie wedge is a sector and a
+   radar shape a polygon, where a bounding box is the wrong outline. A ring at
+   the click point says the same thing without claiming a shape. */
+.vz-chart-pulse {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 2px solid var(--blockr-color-primary, #2563eb);
+  /* The mark under the ring is usually painted in the same palette, so the
+     ring needs an edge that does not depend on what it lands on. */
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  z-index: 5;
+  animation: vz-chart-pulse 700ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+/* Full strength while it is still small (the frame the eye catches), then
+   out. */
+@keyframes vz-chart-pulse {
+  0% {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  35% { opacity: 0.9; }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+/* Reduced motion still needs the acknowledgement, just not the travel. The
+   flash only changes colour, so it stands. */
+@media (prefers-reduced-motion: reduce) {
+  .vz-chart-pulse { animation: vz-chart-fade 700ms linear forwards; }
+  @keyframes vz-chart-fade {
+    from { opacity: 0.9; }
+    to { opacity: 0; }
+  }
+}
+
+/* ===== Legend band =====
+   One legend for the whole chart (chart/legend.js), shown
+   once under a facet grid, or above it with `legend = "top"`. Left-aligned on
+   the title's and the caption's edge, in the chart text's size
+   (--blockr-mark-font-size, as the axes and the names on the marks) and the
+   secondary ink. The swatch follows the chart's mark: a short line for lines
+   and bands, a dot for scatter and point range, a square for the rest. A chip
+   click filters its level across every panel. */
+.vz-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 4px;
+  padding: 6px 2px 2px;
+}
+/* Between the title band and the plot; the grid's head gap follows it. */
+.vz-chart-legend--top { padding: 8px 2px 0; }
+.vz-chart-legend-title {
+  font-size: var(--blockr-mark-font-size, 12px);
+  font-weight: var(--blockr-font-weight-semibold, 600);
+  color: var(--blockr-color-text-muted, #6b7280);
+}
+.vz-chart-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--blockr-mark-font-size, 12px);
+  color: var(--blockr-color-text-secondary, #374151);
+  cursor: pointer;
+}
+.vz-chart-legend-chip:focus-visible {
+  outline: var(--blockr-focus-outline, 2px solid #2563eb);
+  outline-offset: var(--blockr-focus-offset, 2px);
+  border-radius: var(--blockr-radius-sm, 4px);
+}
+.vz-chart-legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex: none;
+}
+.vz-chart-legend-swatch--line {
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+}
+.vz-chart-legend-swatch--dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+/* A `shape` column's markers: a group after the colour chips, its swatch
+   the marker in the chip's ink. They select nothing. */
+.vz-chart-legend-title--shape:not(:first-child) { margin-left: 10px; }
+.vz-chart-legend-chip--shape { cursor: default; }
+.vz-chart-legend-shape {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  fill: currentColor;
+}
+/* The level a chip filter selects: a ring round the chip. */
+.vz-chart-legend-chip--on {
+  box-shadow: 0 0 0 1px var(--blockr-color-border-strong, #9ca3af);
+  border-radius: var(--blockr-radius-sm, 4px);
+  color: var(--blockr-color-text-default, #111827);
+}

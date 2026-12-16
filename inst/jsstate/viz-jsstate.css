@@ -1,0 +1,23 @@
+/* js-state: what the page no longer gives viz. The views draw in the new
+   blockr.ui face, since the page sets none on its body. */
+.blockr-viz-output { font-family: var(--bk-font-sans); }
+
+/* The dock gives a block's output a fixed height, the size at which a plot
+   is drawn. A viz view sizes itself, as in the main dock, so its output
+   takes the height the view needs. */
+.blockr-card-output:has(.blockr-viz-output) {
+  height: auto;
+}
+
+/* A table holds as many rows as it has, so its output keeps a height of its
+   own and the table scrolls inside it. */
+.blockr-card-output:has(.blockr-viz-output[data-viz-view="table"]) {
+  height: 640px;
+}
+.blockr-card-output div:has(> .blockr-viz-output[data-viz-view="table"]),
+.blockr-viz-output[data-viz-view="table"] {
+  height: 100%;
+}
+.blockr-viz-output[data-viz-view="table"] {
+  overflow: auto;
+}

@@ -116,7 +116,7 @@ table_structured_widths <- function(data, data_cols, stub_col,
     }
     extra <- c(8L + 16L * as.integer(max_indent), extra)
   }
-  as.numeric(blockr.ui::column_widths_px(
+  as.numeric(ui_column_widths_px(
     col_names = header_texts,
     col_labels = character(length(header_texts)),
     formatted = lapply(cells, as.character),

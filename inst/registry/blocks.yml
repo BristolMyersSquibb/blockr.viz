@@ -1,0 +1,12 @@
+new_viz_chart_block:
+  id: viz_chart_block
+  name: Chart
+  description: Chart of a table (js-state spike)
+  category: plot
+  icon: bar-chart
+new_viz_table_block:
+  id: viz_table_block
+  name: Table
+  description: Table of a data frame (js-state spike)
+  category: plot
+  icon: table

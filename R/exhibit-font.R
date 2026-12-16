@@ -34,7 +34,7 @@ exhibit_min_font_size <- function(x = NULL) {
 # options, or a board without this one.
 board_min_font_size <- function() {
   tryCatch(
-    blockr.core::get_board_option_or_null(
+    viz_option_or_null(
       "exhibit_min_font_size", blockr.core::get_session()
     ),
     error = function(e) NULL

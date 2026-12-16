@@ -11,9 +11,9 @@
   )
 
   viz_input_handlers(lapply(names(VIZ_BLOCK_SPECS), viz_block_spec))
-  register_viz_blocks()
-  register_assistant_effect()
-  viz_register_exporters()
+  # js-state: blocks are listed in ._BLOCKR_MODULES_, not registered.
+  ._BLOCKR_MODULES_$blocks <- blockr.core::read_blocks_yml(pkgname)
+  try(viz_register_exporters(), silent = TRUE)
 
   invisible(NULL)
 } # nocov end

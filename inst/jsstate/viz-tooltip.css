@@ -1,0 +1,81 @@
+/* The content of every data tooltip: the ECharts cards (core/tooltip.js
+   head / row), the summarize table's, the heatmap's and blockr.pharma's
+   patient profile. One file so each of them loads the same rules
+   (tooltip_card_dep()). Headline 13px/600, rows 12px with the label muted and
+   the value at 500 in tabular figures, a swatch where a headline or a row
+   stands for one series. */
+.vz-tt-head,
+.vz-tt-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.vz-tt-head {
+  margin-bottom: 3px;
+  font-size: 13px;
+  font-weight: var(--blockr-font-weight-semibold, 600);
+  color: var(--blockr-color-text-default, #111827);
+}
+.vz-tt-row {
+  font-size: 12px;
+  line-height: 20px;
+}
+/* On a card with a max width (chart/tooltip.js) a long value wraps in its
+   own column. The label keeps its line up to half the card. */
+.vz-tt-row > .vz-tt-label {
+  flex: 0 0 auto;
+  max-width: 50%;
+  align-self: flex-start;
+}
+.vz-tt-value {
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+/* A muted line of its own (core/tooltip.js note()); under a row with a
+   swatch it starts where that row's label does. */
+.vz-tt-row.vz-tt-label {
+  display: block;
+  line-height: 16px;
+  margin-bottom: 3px;
+}
+.vz-tt-row:has(> .vz-tt-sw) + .vz-tt-row.vz-tt-label {
+  padding-left: 16px;
+}
+.vz-tt-sw {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.vz-tt-label {
+  color: var(--blockr-color-text-muted, #6b7280);
+}
+.vz-tt-value {
+  margin-left: auto;
+  padding-left: 16px;
+  font-weight: var(--blockr-font-weight-medium, 500);
+  font-variant-numeric: tabular-nums;
+  color: var(--blockr-color-text-default, #111827);
+}
+.vz-tt-sep {
+  margin: 3px 0 2px;
+  border-top: 1px solid var(--blockr-color-border-default, #e5e7eb);
+}
+/* A card listing every level of a colour split: the level under the pointer
+   stands out, the others step back. */
+.vz-tt-row.is-hit .vz-tt-label,
+.vz-tt-row.is-hit .vz-tt-value {
+  color: var(--blockr-color-text-default, #111827);
+  font-weight: var(--blockr-font-weight-semibold, 600);
+}
+.vz-tt-row.is-dim {
+  opacity: 0.55;
+}
+/* Muted text after a value: the date after a study day, the duration after
+   an end. */
+.vz-tt-meta {
+  margin-left: 6px;
+  font-weight: var(--blockr-font-weight-normal, 400);
+  color: var(--blockr-color-text-muted, #6b7280);
+}

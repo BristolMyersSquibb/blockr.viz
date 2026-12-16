@@ -6,7 +6,7 @@
 board_echart_theme <- function() {
   shiny::reactive({
     sess <- blockr.core::get_session()
-    blockr.core::get_board_option_or_null("echart_theme", sess) %||% "default"
+    viz_option_or_null("echart_theme", sess) %||% "default"
   })
 }
 

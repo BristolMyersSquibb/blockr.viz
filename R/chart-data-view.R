@@ -442,7 +442,7 @@ chart_data_rows_output <- function(kit, rows, showing) {
     }
     r <- rows()
     page_size <- tryCatch(
-      blockr.core::get_board_option_or_default("page_size",
+      viz_option_or_default("page_size",
                                                session = kit$session),
       error = function(e) 5L
     )

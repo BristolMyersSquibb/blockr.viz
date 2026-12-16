@@ -52,69 +52,6 @@ chart_set_args <- function(state, nms) {
   Filter(Negate(is.null), vals)
 }
 
-#' Describe a chart block for the assistant
-#'
-#' Reports what the chart is currently plotting rather than the constructor
-#' argument dump the default method produces: the chart type, the column
-#' mappings, the aggregation, and whether a drill filter is narrowing the data
-#' it passes downstream.
-#'
-#' Falls back to the default method when no live state is supplied, which
-#' happens for a block that was never built, or against a `blockr.assistant`
-#' that does not yet pass state.
-#'
-#' @param x A `chart_block`.
-#' @param board Board snapshot, for link metadata.
-#' @param id Block id on the board.
-#' @param ... Passed on.
-#' @param state Live block state, or `NULL`. Argument order follows the
-#'   generic, which takes it after the dots, so it is always named.
-#'
-#' @return Character vector of lines.
-#'
-#' @exportS3Method blockr.assistant::describe_block
-#' @name describe_block.chart_block
-describe_block.chart_block <- function(x, board, id, ..., state = NULL) {
-  if (!length(state)) {
-    return(NextMethod())
-  }
-  defaults <- chart_ctor_defaults()
-  maps <- chart_set_args(state, chart_mapping_args(state$type))
-
-  c(
-    sprintf("Block id: %s", id),
-    sprintf(
-      "Chart block \"%s\"", coal_chr(attr(x, "block_name"), "<unnamed>")
-    ),
-    chart_type_line(state, defaults),
-    if (length(maps)) {
-      c(
-        "Plots (column mappings):",
-        sprintf("  %s = %s", names(maps), unlist(maps))
-      )
-    } else {
-      "Plots: nothing mapped yet -- no column is assigned to any channel."
-    },
-    chart_value_line(state, defaults),
-    chart_filter_lines(state),
-    chart_chrome_lines(state),
-    chart_other_lines(state, defaults),
-    # The commonest cause of an empty chart is a mapped column the data no
-    # longer has (renamed or dropped upstream). The renderer reports it inside
-    # the canvas, where the assistant cannot see it, and this method has the
-    # block arguments but not the data: so name the columns and say where to
-    # check.
-    if (length(maps)) {
-      paste(
-        "If the chart looks empty, check these mapped columns against the",
-        "block's own data with get_block_result: a column renamed or dropped",
-        "upstream leaves the block valid and the canvas blank."
-      )
-    },
-    chart_ctrl_line(x),
-    chart_link_lines(board, id)
-  )
-}
 
 # The default method's line on which arguments the model may write; without it
 # the model does not know which of them it is allowed to change. A chart

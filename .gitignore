@@ -6,3 +6,6 @@
 node_modules
 results/
 coverage/
+dev/js-state/*.log
+dev/js-state/shots/
+dev/js-state/heat-check.R

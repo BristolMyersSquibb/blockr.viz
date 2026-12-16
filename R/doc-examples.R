@@ -164,7 +164,3 @@ NULL
 #' @keywords internal
 NULL
 
-#' @name describe_block.chart_block
-#' @rdname describe_block.chart_block
-#' @keywords internal
-NULL

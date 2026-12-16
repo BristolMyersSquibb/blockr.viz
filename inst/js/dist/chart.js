@@ -1,4 +1,4 @@
-// blockr.viz bundle 42ed2b48917f58955d3949046fdba73b, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle f9ed9dcf755b0c4ee7762927a10484e9, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -280,7 +280,8 @@
     const ink = /** @type {Record<string, any>} */ ({ ...INK_DEFAULT });
     for (const [key, name] of Object.entries(INK_TOKENS)) ink[key] = tok(name) || ink[key];
     ink.fontSize = parseFloat(tok('mark-font-size')) || 12;
-    ink.face = getComputedStyle(document.body).fontFamily || INK_DEFAULT.face;
+    // The view's own face: a page may set none on its body.
+    ink.face = cs.fontFamily || getComputedStyle(document.body).fontFamily || INK_DEFAULT.face;
     return /** @type {Ink} */ (ink);
   };
 

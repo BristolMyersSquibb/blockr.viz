@@ -43,7 +43,8 @@
     const ink = /** @type {Record<string, any>} */ ({ ...INK_DEFAULT });
     for (const [key, name] of Object.entries(INK_TOKENS)) ink[key] = tok(name) || ink[key];
     ink.fontSize = parseFloat(tok('mark-font-size')) || 12;
-    ink.face = getComputedStyle(document.body).fontFamily || INK_DEFAULT.face;
+    // The view's own face: a page may set none on its body.
+    ink.face = cs.fontFamily || getComputedStyle(document.body).fontFamily || INK_DEFAULT.face;
     return /** @type {Ink} */ (ink);
   };
 
