@@ -1,4 +1,4 @@
-// blockr.viz bundle 42ed2b48917f58955d3949046fdba73b, built by tools/bundle.js. Do not edit.
+// blockr.viz bundle c571c110ae010195ef11377a6a8b605a, built by tools/bundle.js. Do not edit.
 // sources: drilldown-theme-register.js chart/common.js chart/memo.js chart/chart-types.js chart/colors.js chart/drill.js chart/tooltip.js chart/legend.js chart/format.js chart/agg.js chart/chart-index.js chart/chart-keys.js chart/axes-time.js chart/axes-labels.js chart/model-common.js chart/model-timeline.js chart/model-aggregated.js chart/model-individual.js chart/option-timeline.js chart/option-bar-marks.js chart/option-bar.js chart/option-radial.js chart/option-distribution.js chart/option-aggregated.js chart/option-points.js chart/option-band.js chart/option-domains.js chart/option-individual.js chart/ticks.js chart/zoom-option.js chart/gear.js chart/selection.js chart/family-aggregated.js chart/family-timeline.js chart/family-individual.js chart/zoom.js chart/export.js chart/panels.js chart/view.js
 // --- drilldown-theme-register.js
 // @ts-check
@@ -198,10 +198,12 @@
     : type === 'gantt' ? 'timeline' : 'individual';
 
   /** Which axes, as drawn, each panel fits to its own data: `facet_scales` "free_x", "free_y",
-   * or "free" for both. @param {Record<string, any>} cfg @returns {{ x: boolean, y: boolean }} */
+   * or "free" and "free_grid" for both. @param {Record<string, any>} cfg
+   * @returns {{ x: boolean, y: boolean }} */
   const facetFree = (cfg) => {
     const s = cfg.facet_scales;
-    return { x: s === 'free' || s === 'free_x', y: s === 'free' || s === 'free_y' };
+    const both = s === 'free' || s === 'free_grid';
+    return { x: both || s === 'free_x', y: both || s === 'free_y' };
   };
 
   /** The axis that lists the categories: x on a vertical aggregated chart, y on a horizontal
@@ -1992,6 +1994,29 @@
     return i < 0 ? { row: String(key), col: '' } : { row: key.slice(0, i), col: key.slice(i + 1) };
   };
 
+  /** With "free_grid" a grid's category axis lists the categories of its whole column (x) or
+   * row (y), as ggplot2's facet_grid() does, so the panels of a column line up visit by visit.
+   * Null otherwise, else a panel key's categories: `order` applied to the `items` whose key
+   * (`keyOf`) falls on the same column or row.
+   * @param {Record<string, any>} cfg @param {any[]} items @param {(it: any) => any} keyOf
+   * @param {(items: any[]) => string[]} order @returns {((key: any) => string[]) | null} */
+  const lineCategories = (cfg, items, keyOf, order) => {
+    if (!cfg.facet_grid || cfg.facet_scales !== 'free_grid' || !NS.freeCategories(cfg)) return null;
+    const byRow = NS.categoryAxis(cfg) === 'y';
+    const lineOf = (/** @type {any} */ key) => (byRow ? gridLevels(key).row : gridLevels(key).col);
+    /** @type {Map<string, string[]>} */ const memo = new Map();
+    return (key) => {
+      const line = lineOf(key);
+      if (!memo.has(line)) {
+        memo.set(line, order(items.filter((it) => {
+          const k = keyOf(it);
+          return k != null && k !== '' && lineOf(k) === line;
+        })));
+      }
+      return /** @type {string[]} */ (memo.get(line));
+    };
+  };
+
   /**
    * `keys` with the facet panel's key: the facet column and its level, or in
    * a grid the row and column columns and their levels. Mutates `keys`.
@@ -2164,7 +2189,7 @@
 
   Object.assign(model, { settings, defaultLie, FIXED, defaults, gate, emptyState, facetLabels,
                          tooltipFields, GRID_COL, gridKey, gridKeepsMissing, gridLevels, facetKeys,
-                         facetLevels });
+                         facetLevels, lineCategories });
 })();
 // --- chart/model-timeline.js
 // @ts-check
@@ -2307,12 +2332,13 @@
     const facetLabel = model.facetLabels(rows, cfg, out.nFacets);
     // A shared y gives every panel the same lanes; a free y keeps each its own.
     const sharedTerms = !NS.freeCategories(cfg) ? sortTerms(rows) : null;
+    const lineTerms = model.lineCategories(cfg, rows, (/** @type {any} */ r) => r[facet], sortTerms);
     const countAxis = NS.countOn(cfg, 'axis');
 
     for (const fv of facets) {
       const prow = fv === '__all__' ? rows : ix.get(rows, facet, 'raw', fv);
       if (!prow.length) continue;
-      const terms = sharedTerms || sortTerms(prow);
+      const terms = sharedTerms || (lineTerms ? lineTerms(fv) : sortTerms(prow));
       /** @type {Map<string, number>} */
       const laneOf = new Map();
       terms.forEach((t, i) => laneOf.set(t, i));
@@ -2578,7 +2604,8 @@
     const facetRows = (facetCol && facet !== '__all__')
       ? ix.get(rows, facetCol, 'nz', String(facet)) : rows;
     const split = levels.length > 0;
-    const keepEmpty = !!facetCol && panels > 1 && !freeCategories(cfg);
+    const keepEmpty = !!facetCol && panels > 1 &&
+      (!freeCategories(cfg) || (!!cfg.facet_grid && cfg.facet_scales === 'free_grid'));
     const outliersOn = isBox && cfg.box_points === 'outliers';
     const idCol = cfg.id;
 
@@ -2684,6 +2711,8 @@
     // grid) each panel its own; pie and treemap label their own slices.
     const sharedGroups = (!freeCategories(cfg) && ct !== 'pie' && ct !== 'treemap')
       ? orderGroups(agg, rows, columns, cfg, derived) : null;
+    const lineGroups = sharedGroups ? null : model.lineCategories(cfg, agg, (/** @type {any} */ a) => a.facet,
+      (/** @type {any[]} */ c) => orderGroups(c, rows, columns, cfg, derived));
 
     const isBar = (ct === 'bar' || ct === 'waterfall');
     out.ttFields = (isBar && !out.cumulative) ? model.tooltipFields(cfg) : [];
@@ -2699,8 +2728,8 @@
 
     for (const fv of facets) {
       const cells = ix.get(agg, 'facet', 'raw', fv);
-      const groups = sharedGroups ||
-        orderGroups(cells, rows, columns, cfg, derived);
+      const groups = sharedGroups || (lineGroups ? lineGroups(fv) :
+        orderGroups(cells, rows, columns, cfg, derived));
       const restrict = !!facet && fv !== '__all__';
       let axisCounts = null;
       if (countAxis) {
@@ -8747,15 +8776,16 @@
 
   /** In a grid, how each axis is shared: with "free" each panel keeps its own axes, so a shift
    * plot stays square around its identity line. "free_x" shares x down a column, "free_y" y
-   * along a row, else an axis is shared across all panels. A free category axis lists each
-   * panel's own categories (model), so its title shows on every panel. Null outside a grid.
+   * along a row, "free_grid" both, as ggplot2's facet_grid() does, else an axis is shared
+   * across all panels. A free category axis lists each panel's own categories (model), so its
+   * title shows on every panel. Null outside a grid.
    * @param {ChartSettings} cfg
    * @returns {{ xBy: 'col' | 'panel' | 'all', yBy: 'row' | 'panel' | 'all', xOwn: boolean, yOwn: boolean } | null} */
   const share = (cfg) => {
     if (!cfg.facet_grid) return null;
     const free = NS.facetFree(cfg);
     const cat = NS.freeCategories(cfg) ? NS.categoryAxis(cfg) : null;
-    const both = free.x && free.y;
+    const both = free.x && free.y && cfg.facet_scales !== 'free_grid';
     return { xBy: both ? 'panel' : (free.x ? 'col' : 'all'),
              yBy: both ? 'panel' : (free.y ? 'row' : 'all'),
              xOwn: cat === 'x', yOwn: cat === 'y' };

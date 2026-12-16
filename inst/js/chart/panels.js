@@ -121,15 +121,16 @@
 
   /** In a grid, how each axis is shared: with "free" each panel keeps its own axes, so a shift
    * plot stays square around its identity line. "free_x" shares x down a column, "free_y" y
-   * along a row, else an axis is shared across all panels. A free category axis lists each
-   * panel's own categories (model), so its title shows on every panel. Null outside a grid.
+   * along a row, "free_grid" both, as ggplot2's facet_grid() does, else an axis is shared
+   * across all panels. A free category axis lists each panel's own categories (model), so its
+   * title shows on every panel. Null outside a grid.
    * @param {ChartSettings} cfg
    * @returns {{ xBy: 'col' | 'panel' | 'all', yBy: 'row' | 'panel' | 'all', xOwn: boolean, yOwn: boolean } | null} */
   const share = (cfg) => {
     if (!cfg.facet_grid) return null;
     const free = NS.facetFree(cfg);
     const cat = NS.freeCategories(cfg) ? NS.categoryAxis(cfg) : null;
-    const both = free.x && free.y;
+    const both = free.x && free.y && cfg.facet_scales !== 'free_grid';
     return { xBy: both ? 'panel' : (free.x ? 'col' : 'all'),
              yBy: both ? 'panel' : (free.y ? 'row' : 'all'),
              xOwn: cat === 'x', yOwn: cat === 'y' };

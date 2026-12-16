@@ -63,7 +63,7 @@ interface ChartConfig {
   show_n: 'none' | 'axis' | 'facet' | 'both';
   missing: 'level' | 'drop';
   percent_of: 'facet' | 'category' | 'color' | 'total';
-  facet_scales: 'fixed' | 'free_x' | 'free_y' | 'free';
+  facet_scales: 'fixed' | 'free_x' | 'free_y' | 'free' | 'free_grid';
   facet_cols: number | null;
   download: boolean;
   title: string | null;

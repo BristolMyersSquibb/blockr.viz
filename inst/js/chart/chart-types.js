@@ -23,10 +23,12 @@
     : type === 'gantt' ? 'timeline' : 'individual';
 
   /** Which axes, as drawn, each panel fits to its own data: `facet_scales` "free_x", "free_y",
-   * or "free" for both. @param {Record<string, any>} cfg @returns {{ x: boolean, y: boolean }} */
+   * or "free" and "free_grid" for both. @param {Record<string, any>} cfg
+   * @returns {{ x: boolean, y: boolean }} */
   const facetFree = (cfg) => {
     const s = cfg.facet_scales;
-    return { x: s === 'free' || s === 'free_x', y: s === 'free' || s === 'free_y' };
+    const both = s === 'free' || s === 'free_grid';
+    return { x: both || s === 'free_x', y: both || s === 'free_y' };
   };
 
   /** The axis that lists the categories: x on a vertical aggregated chart, y on a horizontal

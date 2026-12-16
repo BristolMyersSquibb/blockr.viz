@@ -6,11 +6,11 @@ chart_spec_facets <- function() {
   list(
     facet_scales = chart_arg(
       type = "enum", default = "fixed",
-      values = c("fixed", "free_x", "free_y", "free"),
+      values = c("fixed", "free_x", "free_y", "free", "free_grid"),
       applies = except("pie", "treemap"),
       gear = gear("Look", "select", "Panel scales",
                   labels = c("Shared across panels", "Free x", "Free y",
-                             "Free x and y"),
+                             "Free x and y", "Free per row and column"),
                   help = paste("Shared keeps panels comparable. A free axis fits",
                                "each panel's own data; free categories list only",
                                "the panel's own.")),
@@ -23,7 +23,11 @@ chart_spec_facets <- function() {
         "in a wrap and in a grid: a waterfall of subjects faceted by arm takes",
         "\"free_x\". In a grid (`facet_row`) \"free\" gives each panel its own",
         "axes; \"free_x\" shares a numeric x within a column and \"free_y\" a",
-        "numeric y within a row."
+        "numeric y within a row. \"free_grid\" follows ggplot2's facet_grid():",
+        "x is shared within a column and y within a row, and a category axis",
+        "lists the categories of its column or row, so a box plot by visit in",
+        "a treatment by parameter grid lines up each treatment's visits on one",
+        "value range per parameter row. Outside a grid it is \"free\"."
       )
     ),
 

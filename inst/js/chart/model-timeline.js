@@ -138,12 +138,13 @@
     const facetLabel = model.facetLabels(rows, cfg, out.nFacets);
     // A shared y gives every panel the same lanes; a free y keeps each its own.
     const sharedTerms = !NS.freeCategories(cfg) ? sortTerms(rows) : null;
+    const lineTerms = model.lineCategories(cfg, rows, (/** @type {any} */ r) => r[facet], sortTerms);
     const countAxis = NS.countOn(cfg, 'axis');
 
     for (const fv of facets) {
       const prow = fv === '__all__' ? rows : ix.get(rows, facet, 'raw', fv);
       if (!prow.length) continue;
-      const terms = sharedTerms || sortTerms(prow);
+      const terms = sharedTerms || (lineTerms ? lineTerms(fv) : sortTerms(prow));
       /** @type {Map<string, number>} */
       const laneOf = new Map();
       terms.forEach((t, i) => laneOf.set(t, i));

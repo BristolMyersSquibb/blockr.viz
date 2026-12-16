@@ -52,6 +52,29 @@
     return i < 0 ? { row: String(key), col: '' } : { row: key.slice(0, i), col: key.slice(i + 1) };
   };
 
+  /** With "free_grid" a grid's category axis lists the categories of its whole column (x) or
+   * row (y), as ggplot2's facet_grid() does, so the panels of a column line up visit by visit.
+   * Null otherwise, else a panel key's categories: `order` applied to the `items` whose key
+   * (`keyOf`) falls on the same column or row.
+   * @param {Record<string, any>} cfg @param {any[]} items @param {(it: any) => any} keyOf
+   * @param {(items: any[]) => string[]} order @returns {((key: any) => string[]) | null} */
+  const lineCategories = (cfg, items, keyOf, order) => {
+    if (!cfg.facet_grid || cfg.facet_scales !== 'free_grid' || !NS.freeCategories(cfg)) return null;
+    const byRow = NS.categoryAxis(cfg) === 'y';
+    const lineOf = (/** @type {any} */ key) => (byRow ? gridLevels(key).row : gridLevels(key).col);
+    /** @type {Map<string, string[]>} */ const memo = new Map();
+    return (key) => {
+      const line = lineOf(key);
+      if (!memo.has(line)) {
+        memo.set(line, order(items.filter((it) => {
+          const k = keyOf(it);
+          return k != null && k !== '' && lineOf(k) === line;
+        })));
+      }
+      return /** @type {string[]} */ (memo.get(line));
+    };
+  };
+
   /**
    * `keys` with the facet panel's key: the facet column and its level, or in
    * a grid the row and column columns and their levels. Mutates `keys`.
@@ -224,5 +247,5 @@
 
   Object.assign(model, { settings, defaultLie, FIXED, defaults, gate, emptyState, facetLabels,
                          tooltipFields, GRID_COL, gridKey, gridKeepsMissing, gridLevels, facetKeys,
-                         facetLevels });
+                         facetLevels, lineCategories });
 })();

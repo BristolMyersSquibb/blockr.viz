@@ -197,7 +197,8 @@
     const facetRows = (facetCol && facet !== '__all__')
       ? ix.get(rows, facetCol, 'nz', String(facet)) : rows;
     const split = levels.length > 0;
-    const keepEmpty = !!facetCol && panels > 1 && !freeCategories(cfg);
+    const keepEmpty = !!facetCol && panels > 1 &&
+      (!freeCategories(cfg) || (!!cfg.facet_grid && cfg.facet_scales === 'free_grid'));
     const outliersOn = isBox && cfg.box_points === 'outliers';
     const idCol = cfg.id;
 
@@ -303,6 +304,8 @@
     // grid) each panel its own; pie and treemap label their own slices.
     const sharedGroups = (!freeCategories(cfg) && ct !== 'pie' && ct !== 'treemap')
       ? orderGroups(agg, rows, columns, cfg, derived) : null;
+    const lineGroups = sharedGroups ? null : model.lineCategories(cfg, agg, (/** @type {any} */ a) => a.facet,
+      (/** @type {any[]} */ c) => orderGroups(c, rows, columns, cfg, derived));
 
     const isBar = (ct === 'bar' || ct === 'waterfall');
     out.ttFields = (isBar && !out.cumulative) ? model.tooltipFields(cfg) : [];
@@ -318,8 +321,8 @@
 
     for (const fv of facets) {
       const cells = ix.get(agg, 'facet', 'raw', fv);
-      const groups = sharedGroups ||
-        orderGroups(cells, rows, columns, cfg, derived);
+      const groups = sharedGroups || (lineGroups ? lineGroups(fv) :
+        orderGroups(cells, rows, columns, cfg, derived));
       const restrict = !!facet && fv !== '__all__';
       let axisCounts = null;
       if (countAxis) {

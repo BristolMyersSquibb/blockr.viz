@@ -103,3 +103,67 @@ test('grid shift plot, free: each panel keeps its own square x = y range', () =>
     r.env.close();
   }
 });
+
+// "free_grid": ggplot2's facet_grid() scales. x shared down a column, y along a row, and a
+// category axis lists its column's categories.
+const byLine = (slots, key, read) => {
+  const out = new Map();
+  for (const s of slots) {
+    if (!out.has(s[key])) out.set(s[key], new Set());
+    out.get(s[key]).add(read(s));
+  }
+  return [...out.values()];
+};
+
+test('grid box plot by visit, free_grid: a column lines up its visits, a row shares y', () => {
+  const r = h.draw({ ...BASE, type: 'boxplot', category: 'AVISIT', value: 'AVAL', orientation: 'vertical',
+                     facet: 'ARM', facet_row: 'SEX', facet_scales: 'free_grid' }, F.data, F.columns,
+                   { width: 900, keepOpen: true });
+  try {
+    assert.strictEqual(r.error, null);
+    const slots = r.block._slots.filter((s) => s && s.chart);
+    const y = (s) => {
+      const a = s.chart.getOption().yAxis[0];
+      assert.ok(a.min != null);
+      return a.min + ':' + a.max;
+    };
+    assert.ok(byLine(slots, 'gridRow', y).every((d) => d.size === 1));
+    const x = (s) => JSON.stringify(s.chart.getOption().xAxis[0].data);
+    assert.ok(byLine(slots, 'gridCol', x).every((d) => d.size === 1));
+  } finally {
+    r.env.close();
+  }
+});
+
+test("grid waterfall, free_grid: each column lists its arm's subjects", () => {
+  const r = h.draw({ ...WATERFALL, facet_row: 'SEX', facet_scales: 'free_grid' }, F.data, F.columns,
+                   { width: 900, keepOpen: true });
+  try {
+    assert.strictEqual(r.error, null);
+    const slots = r.block._slots.filter((s) => s && s.chart);
+    const cats = byLine(slots, 'gridCol', (s) => JSON.stringify(s.chart.getOption().xAxis[0].data));
+    assert.ok(cats.every((d) => d.size === 1));
+    const perArm = [...own(false).values()].map((x) => x.size).sort();
+    assert.deepStrictEqual(cats.map((d) => JSON.parse([...d][0]).length).sort(), perArm);
+  } finally {
+    r.env.close();
+  }
+});
+
+test('grid scatter, free_grid: x shared down each column, y along each row', () => {
+  const r = h.draw({ ...SHIFT, identity_line: false, facet_scales: 'free_grid' }, F.data, F.columns,
+                   { width: 900, keepOpen: true });
+  try {
+    assert.strictEqual(r.error, null);
+    const slots = r.block._slots.filter((s) => s && s.chart);
+    const ax = (key) => (s) => {
+      const a = s.chart.getOption()[key][0];
+      assert.ok(a.min != null);
+      return a.min + ':' + a.max;
+    };
+    assert.ok(byLine(slots, 'gridCol', ax('xAxis')).every((d) => d.size === 1));
+    assert.ok(byLine(slots, 'gridRow', ax('yAxis')).every((d) => d.size === 1));
+  } finally {
+    r.env.close();
+  }
+});
